@@ -2367,7 +2367,7 @@
         if (res.bonus) lines.push('🎁 ' + res.stairs + '단계 돌파! 💡 힌트 ' + res.bonus + '개를 받았어요');
         else lines.push('다음 선물까지 ' + Progress.stairsToBonus(res.stairs) + '단계');
         if (res.noFast) lines.push('⏱️ 시간 단축권을 써서 이번 기록은 ⚡ 번개냥 순위에 오르지 않아요');
-        else if (res.fastBest) lines.push('⚡ 오늘 가장 빠른 기록! 번개냥 기록을 ' + formatTime(seconds * 1000) + '로 바꿨어요');
+        else if (res.fastBest) lines.push('⚡ 오늘 가장 빠른 기록! 번개냥 기록을 ' + formatTime(Math.floor(finished.elapsedMs / 1000) * 1000) + '로 바꿨어요');
         if (res.bonus || res.month) S.Sound.play('hint');
       } else {
         lines.push('등급에는 영향이 없어요\n같은 단계를 다시 도전할 수 있어요');
