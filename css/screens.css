@@ -559,6 +559,13 @@ body[data-screen="game"]::after {
 .rk-retry { white-space: pre-line; cursor: pointer; }
 .rk-sec { margin-top: 10px; font-size: 19px; }
 .rk-sec:first-child { margin-top: 0; }
+.rk-more { text-align: center; }
+.rk-more .link { font-size: 16px; font-weight: 800; padding: 8px 12px; }
+/* 오늘 칸 아래쪽 ⚡ 오늘의 번개냥 */
+.rank-fast { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding-top: 18px; border-top: 2px dashed var(--line); }
+.rank-fast[hidden] { display: none; }
+.rk-fast-me { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink-soft); }
+.rk-fast-me b { font-size: 20px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
 .rk-month { margin-top: 4px; font-size: 15px; font-weight: 800; color: var(--ink-soft); }
 /* 이름을 누르면 기록 창 */
 .rk-row.tap { cursor: pointer; transition: transform 0.12s ease, background-color 0.12s ease; -webkit-tap-highlight-color: transparent; }

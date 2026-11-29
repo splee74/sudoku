@@ -2049,6 +2049,7 @@
         res.bonus = up.bonus;
         res.month = up.month;
         S.Ranking.addStairs(data, finished.daily, up.stairs); // 오늘의 계단왕
+        if (up.stairs === 1) S.Ranking.addFast(data, finished.daily, seconds); // 오늘의 번개냥 (1단계를 깬 시간)
       }
       data.dailyGame = null;
     } else {

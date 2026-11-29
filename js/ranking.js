@@ -2,6 +2,7 @@
  * 랭킹 : 오늘 · 주간 · 월간 · 명예의 전당.
  *
  *   오늘의 계단왕    오늘의 퍼즐 계단을 오른 단계 수 (많을수록 위)  밤 12시에 새로 시작
+ *   오늘의 번개냥    오늘의 퍼즐 1단계를 깬 시간 (빠를수록 위)      밤 12시에 새로 시작 (오늘 칸에서 계단왕 아래)
  *   이번 주 부지런냥  이번 주(월~일)에 모은 점수               월요일 0시(한국 시간)에 새로 시작
  *   이달의 왕냥이    이번 달에 모은 점수                       1일 0시(한국 시간)에 새로 시작
  *   냥이 명예의 전당 지난 달들의 1~3위 + 가장 높은 등급을 처음 찍은 사람들
@@ -15,7 +16,7 @@
  * Firestore 에 저장하는 곳 (보안 규칙은 firestore.rules)
  *   players/{uid}                 { nick, at }                닉네임
  *   boards/{판}/rows/{uid}         { nick, grade, v, crown, at } 랭킹 한 줄
- *      판 이름 : s_2026-11-23 (오늘 계단) · w_2026-11-23 (그 주 월요일) · m_2026-11 (달)
+ *      판 이름 : s_2026-11-23 (오늘 계단) · d_2026-11-23 (오늘 1단계 시간, 초) · w_2026-11-23 (그 주 월요일) · m_2026-11 (달)
  *               뒤에 _g3 이 붙으면 그 등급 묶음만 (3 = 등급 순서)
  *   hall/{등급id}/rows/{uid}       { nick, at }                가장 높은 등급을 처음 찍은 사람
  *   cards/{uid}                    { nick, g, cur, games, wins, score, streak, perfect, badges, daily, stairs, sec, days, at }
@@ -26,6 +27,8 @@
   var C = S.Config;
 
   var TOP = 50; // 한 번에 보여 주는 순위 수
+  var DAY_SHOW = 10; // 오늘 칸은 계단왕 · 번개냥 두 줄이라 처음에는 이만큼만 보여 주고 "더 보기"
+  var FAST_MIN = 10; // 번개냥에 올릴 수 있는 가장 짧은 시간 (초, 보안 규칙과 같게)
   var CACHE_MS = 60 * 1000; // 같은 랭킹을 다시 열 때 이 시간 안이면 다시 받지 않음 (무료 사용량 아끼기)
   var SYNC_WAIT_MS = 20 * 1000; // 내 기록 올리기를 한 번에 기다리는 가장 긴 시간
   var LOAD_WAIT_MS = 15 * 1000; // 랭킹 받아 오기를 기다리는 시간 (넘으면 "다시 불러오기")
@@ -37,6 +40,7 @@
 
   var BOARD = {
     day: { title: '오늘의 계단왕', icon: '🪜', note: '오늘의 퍼즐 계단을 가장 높이 오른 순서예요. 밤 12시에 새로 시작해요.' },
+    fast: { title: '오늘의 번개냥', icon: '⚡', low: true, note: '오늘의 퍼즐 1단계를 가장 빨리 깬 순서예요. 하루에 한 번, 처음 깬 기록이 올라가요.' },
     week: { title: '이번 주 부지런냥', icon: '🐾', note: '이번 주(월~일)에 모은 점수예요. 월요일 0시에 새로 시작해요.\n상위 10%에 들면 다음 주에 힌트 1장을 받아요.' },
     month: { title: '이달의 왕냥이', icon: '👑', note: '이번 달에 모은 점수예요. 1일 0시에 새로 시작해요.\n1~3위는 👑 왕냥이 배지와 힌트 3장을 받아요.' },
     hall: { title: '냥이 명예의 전당', icon: '🏛️', note: '한 번 이름이 오르면 사라지지 않아요.' }
@@ -61,12 +65,17 @@
   }
   function dayKey() { return S.Progress.dateKey(); } // 오늘의 퍼즐과 같은 날짜 (이 기기 기준)
   function boardId(kind, key, g) {
-    return (kind === 'day' ? 's_' : kind === 'week' ? 'w_' : 'm_') + key + (g == null ? '' : '_g' + g);
+    return (kind === 'day' ? 's_' : kind === 'fast' ? 'd_' : kind === 'week' ? 'w_' : 'm_') + key + (g == null ? '' : '_g' + g);
   }
 
   /* ---------------- 보여 주기 도우미 ---------------- */
   function fmtScore(n) { return Math.floor(n || 0).toLocaleString('ko-KR'); }
-  function fmtValue(kind, v) { return kind === 'day' ? fmtScore(v) + '단계' : fmtScore(v) + '점'; }
+  function fmtSec(v) {
+    v = Math.max(0, Math.floor(v || 0));
+    var h = Math.floor(v / 3600), m = Math.floor(v % 3600 / 60), s = v % 60;
+    return h ? h + '시간 ' + m + '분' : m ? m + '분 ' + two(s) + '초' : s + '초';
+  }
+  function fmtValue(kind, v) { return kind === 'day' ? fmtScore(v) + '단계' : kind === 'fast' ? fmtSec(v) : fmtScore(v) + '점'; }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -128,6 +137,16 @@
     if (r.sk !== key || n > r.sv) {
       r.sk = key;
       r.sv = Math.min(STAIR_MAX, Math.floor(n));
+    }
+    later();
+  }
+  /* 오늘의 퍼즐 1단계를 깨면 (ui.js) : sec = 걸린 시간(초). 오늘 처음 깬 기록만 (더 빠르면 바꿈) */
+  function addFast(d, key, sec) {
+    var r = d.rank;
+    sec = Math.max(FAST_MIN, Math.floor(sec || 0));
+    if (r.dk !== key || !r.dv || sec < r.dv) {
+      r.dk = key;
+      r.dv = Math.min(86400, sec);
     }
     later();
   }
@@ -254,6 +273,9 @@
       if (kind === 'day') {
         if (cur && cur.v >= value && same) return false;
         next = cur ? Math.max(cur.v, value) : value;
+      } else if (kind === 'fast') {
+        if (cur && cur.v <= value && same) return false;
+        next = cur ? Math.min(cur.v, value) : value;
       } else {
         if (cur && cur.v >= value && same) return false;
         next = cur ? Math.min(value, cur.v + STEP_MAX) : Math.min(value, CREATE_MAX);
@@ -263,7 +285,7 @@
       return rows(id).doc(u.uid).set({ nick: r.nick, grade: g, v: Math.floor(next), crown: crown, at: stamp() }).then(function () {
         server[id] = { v: Math.floor(next), nick: r.nick, crown: crown, t: Date.now() };
         delete cache[id];
-        return kind !== 'day' && next < value;
+        return kind !== 'day' && kind !== 'fast' && next < value;
       });
     }).catch(function (e) {
       if (e && e.code === 'permission-denied') bad[id] = true;
@@ -315,7 +337,7 @@
         // 등급 묶음이 바뀌었으면 예전 묶음의 이번 기간 줄은 지웁니다
         if (r.g >= 0 && r.g !== g) {
           var old = r.g;
-          [['week', r.wk], ['month', r.mk], ['day', r.sk]].forEach(function (b) {
+          [['week', r.wk], ['month', r.mk], ['day', r.sk], ['fast', r.dk]].forEach(function (b) {
             if (!b[1]) return;
             var id = boardId(b[0], b[1], old);
             delete server[id];
@@ -334,6 +356,13 @@
         if (r.ws > 0) { go(boardId('week', r.wk), 'week', r.ws); go(boardId('week', r.wk, g), 'week', r.ws); }
         if (r.ms > 0) { go(boardId('month', r.mk), 'month', r.ms); go(boardId('month', r.mk, g), 'month', r.ms); }
         if (r.sk === dayKey() && r.sv > 0) { go(boardId('day', r.sk), 'day', r.sv); go(boardId('day', r.sk, g), 'day', r.sv); }
+        // 이 기능이 생기기 전에 오늘 1단계를 깬 사람 : 오늘 처음 깬 시간(daily.seconds)으로 채움
+        var dl = d.daily || {};
+        if (r.dk !== dayKey() && dl.last === dayKey() && dl.seconds > 0) {
+          r.dk = dl.last;
+          r.dv = Math.min(86400, Math.max(FAST_MIN, Math.floor(dl.seconds)));
+        }
+        if (r.dk === dayKey() && r.dv > 0) { go(boardId('fast', r.dk), 'fast', r.dv); go(boardId('fast', r.dk, g), 'fast', r.dv); }
         jobs.push(claimHall());
         jobs.push(pushCard());
         return Promise.all(jobs).then(function () {
@@ -438,7 +467,7 @@
       jobs.push(fb.db.collection('players').doc(uid).delete());
       jobs.push(fb.db.collection('cards').doc(uid).delete());
       jobs.push(fb.db.collection('hall').doc(topGrade().id).collection('rows').doc(uid).delete());
-      [['week', r.wk], ['month', r.mk], ['day', r.sk]].forEach(function (b) {
+      [['week', r.wk], ['month', r.mk], ['day', r.sk], ['fast', r.dk]].forEach(function (b) {
         if (!b[1]) return;
         jobs.push(rows(boardId(b[0], b[1])).doc(uid).delete());
         if (g != null) jobs.push(rows(boardId(b[0], b[1], g)).doc(uid).delete());
@@ -582,6 +611,7 @@
 
   /* ---------------- 화면 ---------------- */
   var tab = 'day', scope = 'all', drawn = 0;
+  var more = { day: false, fast: false }; // 오늘 칸 : "더 보기"를 눌렀는지 (다른 칸에 다녀오면 다시 접힘)
 
   function $(id) { return document.getElementById(id); }
 
@@ -738,11 +768,85 @@
     return '랭킹을 불러오지 못했어요. 인터넷 연결을 확인해 주세요';
   }
 
+  /* 순위 줄들. fold 가 있으면 (오늘 칸) 처음에는 DAY_SHOW 줄만 보이고 "더 보기" */
+  function fillList(list, kind, rowsIn, fold) {
+    var u = user();
+    var n = fold && !more[fold] ? Math.min(rowsIn.length, DAY_SHOW) : rowsIn.length;
+    for (var i = 0; i < n; i++) list.appendChild(rowEl(kind, rowsIn[i], i + 1, u && rowsIn[i].uid === u.uid));
+    if (n < rowsIn.length) {
+      var li = el('li', 'rk-more');
+      var b = el('button', 'link', '▾ ' + rowsIn.length + '위까지 더 보기');
+      b.type = 'button';
+      b.setAttribute('data-rank-more', fold);
+      li.appendChild(b);
+      list.appendChild(li);
+    }
+  }
+
+  /* 오늘 칸 아래쪽 : ⚡ 오늘의 번개냥 (오늘의 퍼즐 1단계를 깬 시간) */
+  function renderFast(my) {
+    var box = $('rank-fast');
+    box.hidden = tab !== 'day';
+    if (tab !== 'day') return null;
+    var info = BOARD.fast;
+    $('rank-fast-title').textContent = info.icon + ' ' + info.title;
+    $('rank-fast-note').textContent = info.note;
+    var id = boardId('fast', dayKey(), scope === 'grade' ? Math.max(0, D().reach || 0) : null);
+    var list = $('rank-fast-list'), meBox = $('rank-fast-me');
+    function mineLine(data) {
+      meBox.innerHTML = '';
+      var u = user(), r = R();
+      if (!u || !r.nick || !S.Account.configured()) return; // 로그인 · 닉네임 안내는 위쪽 카드에서
+      var me = data && data.me, p = el('p', 'rk-fast-me');
+      if (me) {
+        p.appendChild(document.createTextNode('내 기록 '));
+        p.appendChild(el('b', '', fmtSec(me.v)));
+        if (me.rank != null) p.appendChild(document.createTextNode(' · ' + fmtScore(me.rank) + '위' + (data.total ? ' (상위 ' + Math.max(1, Math.ceil(me.rank / data.total * 100)) + '%)' : '')));
+      } else {
+        p.textContent = r.dk === dayKey() && r.dv > 0 ? '내 기록 ' + fmtSec(r.dv) + ' · 올리는 중이에요…' : '오늘의 퍼즐 1단계를 빨리 깰수록 위에 올라요';
+      }
+      meBox.appendChild(p);
+    }
+    function draw(data) {
+      mineLine(data);
+      list.innerHTML = '';
+      if (!data.list.length) {
+        list.appendChild(el('li', 'rk-empty', '아직 오늘 1단계를 깬 사람이 없어요. 가장 먼저 번개처럼 깨 보세요!'));
+        return;
+      }
+      fillList(list, 'fast', data.list, 'fast');
+      // 보이는 줄 밖에 내가 있으면 맨 아래에 내 줄을 붙여요
+      var me = data.me, u = user(), shown = more.fast ? data.list.length : Math.min(data.list.length, DAY_SHOW);
+      if (me && u && (me.rank == null || me.rank > shown)) {
+        list.appendChild(rowEl('fast', { uid: u.uid, nick: R().nick, grade: D().reach, v: me.v, crown: R().crowns > 0 }, me.rank, true));
+      }
+    }
+    var old = cache[id] ? cache[id].data : savedBoard(id);
+    if (old) draw(old);
+    else {
+      mineLine(null);
+      list.innerHTML = '';
+      list.appendChild(el('li', 'rk-empty', '불러오는 중…'));
+    }
+    function load() {
+      return within(fetchBoard('fast', id), LOAD_WAIT_MS).then(function (data) {
+        if (my === drawn) draw(data);
+      });
+    }
+    load().catch(function () {
+      if (my !== drawn || old) return;
+      list.innerHTML = '';
+      list.appendChild(el('li', 'rk-empty', '번개냥 기록을 불러오지 못했어요'));
+    });
+    return { id: id, load: load };
+  }
+
   function render() {
     if (!hooks.data) return;
     var my = ++drawn;
     drawTabs();
     $('rank-me').innerHTML = '';
+    var fast = renderFast(my);
     if (tab === 'hall') return renderHall(my);
     var kind = tab, r = R();
     roll(r);
@@ -753,8 +857,7 @@
       var list = $('rank-list');
       list.innerHTML = '';
       if (!data.list.length) return status(kind === 'day' ? '아직 오늘 계단을 오른 사람이 없어요. 첫 번째가 되어 보세요!' : '아직 아무도 없어요. 첫 번째가 되어 보세요!');
-      var u = user();
-      data.list.forEach(function (x, i) { list.appendChild(rowEl(kind, x, i + 1, u && x.uid === u.uid)); });
+      fillList(list, kind, data.list, kind === 'day' ? 'day' : '');
     }
     // 지난번에 받아 둔 랭킹이 있으면 바로 보여 주고, 새로 받아 오면 바꿉니다
     var old = cache[id] ? cache[id].data : savedBoard(id);
@@ -777,6 +880,7 @@
     if (user() && r.nick) {
       sync().then(function () {
         if (my === drawn && !cache[id]) load().catch(function () {});
+        if (fast && my === drawn && !cache[fast.id]) fast.load().catch(function () {});
       });
     }
   }
@@ -980,6 +1084,7 @@
     if (to === from) { paneTo(0, 0, true); return; }
     var dir = to > from ? 1 : -1;
     tab = name;
+    more.day = more.fast = false;
     var on = document.querySelector('[data-rank-tab="' + name + '"]');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (calm) { paneTo(0, 0, false); return render(); }
@@ -1045,6 +1150,8 @@
       var sc = t.closest('[data-rank-scope]');
       if (sc) { scope = sc.getAttribute('data-rank-scope'); return render(); }
       if (t.closest('[data-rank-nick]')) return openNick(false);
+      var mo = t.closest('[data-rank-more]');
+      if (mo) { more[mo.getAttribute('data-rank-more')] = true; return render(); }
       if (t.closest('[data-rank-daily]') && hooks.playDaily) return hooks.playDaily();
       var who = t.closest('[data-rk-uid]');
       if (who) return openProfile(who.getAttribute('data-rk-uid'));
@@ -1094,6 +1201,7 @@
     render: render,
     addScore: addScore,
     addStairs: addStairs,
+    addFast: addFast,
     sync: sync,
     checkRewards: checkRewards,
     forget: forget,
