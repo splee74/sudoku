@@ -2049,7 +2049,9 @@
         res.bonus = up.bonus;
         res.month = up.month;
         S.Ranking.addStairs(data, finished.daily, up.stairs); // 오늘의 계단왕
-        if (up.stairs === 1) S.Ranking.addFast(data, finished.daily, seconds); // 오늘의 번개냥 (1단계를 깬 시간)
+        // 오늘의 번개냥 (1단계를 깬 시간) : 시간 단축권을 쓴 판은 순위에 오르지 않음
+        if (up.stairs === 1 && !finished.timeCut) S.Ranking.addFast(data, finished.daily, seconds);
+        if (up.stairs === 1 && finished.timeCut) res.noFast = true;
       }
       data.dailyGame = null;
     } else {
@@ -2360,6 +2362,7 @@
         if (res.month) lines.push('👑 이번 달 ' + res.month.days + '일 달성!\n' + res.month.goal.name + '왕관과 💡 힌트 ' + res.month.hints + '개를 받았어요');
         if (res.bonus) lines.push('🎁 ' + res.stairs + '단계 돌파! 💡 힌트 ' + res.bonus + '개를 받았어요');
         else lines.push('다음 선물까지 ' + Progress.stairsToBonus(res.stairs) + '단계');
+        if (res.noFast) lines.push('⏱️ 시간 단축권을 써서 이번 기록은 ⚡ 번개냥 순위에 오르지 않아요');
         if (res.bonus || res.month) S.Sound.play('hint');
       } else {
         lines.push('등급에는 영향이 없어요\n같은 단계를 다시 도전할 수 있어요');
@@ -2671,9 +2674,17 @@
   }
 
   /* 아이템을 쓰기 전에 한 번 묻습니다 */
+  /* 오늘의 퍼즐 1단계에서 시간 단축권을 쓰려 할 때 : 번개냥 순위에서 빠진다고 알려 줌 */
+  function fastAtStake() {
+    return !!(game && game.daily && (game.stage || 1) === 1 && !game.timeCut && Progress.stairs(data, game.daily) === 0);
+  }
   function askItem(id, fn) {
     var it = itemInfo(id);
-    ask(it.icon + ' ' + it.name + eulReul(it.name) + ' 쓸까요?\n' + itemDesc(it) + '\n(남은 ' + Progress.itemCount(data, id) + '장)', '쓰기', function () {
+    var warn = id === 'time' && fastAtStake();
+    var text = it.icon + ' ' + it.name + eulReul(it.name) + ' 쓸까요?\n' + itemDesc(it) + '\n(남은 ' + Progress.itemCount(data, id) + '장)';
+    if (warn) text += '\n\n⚠️ 오늘의 퍼즐 1단계에서 시간 단축권을 쓰면\n이번 기록은 ⚡ 오늘의 번개냥 순위에 오르지 않아요!';
+    // 경고가 있으면 "물어보기" 설정을 꺼 두었어도 꼭 물어봄
+    (warn ? function (t, o, f) { showModal(t, o, '아니요', f); } : ask)(text, warn ? '그래도 쓰기' : '쓰기', function () {
       if (game && game.status === 'playing' && !ending && Progress.itemCount(data, id) > 0) fn();
     });
   }

@@ -57,6 +57,7 @@
       itemsUsed: 0, // 이번 판에서 쓴 아이템 수
       double: false, // 점수 2배권을 썼는지
       comboGuard: false, // 콤보 지킴이를 썼는지 (이번 판은 틀려도 콤보가 이어짐)
+      timeCut: false, // 시간 단축권을 썼는지 (썼으면 오늘의 번개냥 순위에 오르지 않음)
       elapsedMs: 0,
       history: [],
       score: 0, // 이번 판 점수
@@ -95,6 +96,7 @@
     if (typeof st.itemsUsed !== 'number') st.itemsUsed = 0;
     st.double = st.double === true;
     st.comboGuard = st.comboGuard === true;
+    st.timeCut = st.timeCut === true;
     if (!Array.isArray(st.scored) || st.scored.length !== st.cells.length) {
       st.scored = [];
       for (var i = 0; i < st.cells.length; i++) {
@@ -329,7 +331,10 @@
     if (st.status !== 'playing') return 0;
     var cut = Math.min(st.elapsedMs, ms);
     st.elapsedMs -= cut;
-    if (cut > 0) st.itemsUsed++;
+    if (cut > 0) {
+      st.itemsUsed++;
+      st.timeCut = true;
+    }
     return cut;
   }
 
