@@ -491,6 +491,8 @@
         ['flag', '가장 긴 연속', dd.bestStreak + '일'],
         ['avg', '오늘 계단', Progress.stairs(data, today) + '단계'],
         ['star', '최고 계단', (dd.bestStairs || 0) + '단계'],
+        ['clock', '오늘 1단계 시간', data.rank && data.rank.dk === today && data.rank.dv ? formatTime(data.rank.dv * 1000) : '-'],
+        ['clock', '가장 빠른 1단계', dd.bestFast ? formatTime(dd.bestFast * 1000) : '-'],
         ['thumb', '받은 왕관', (function (c) { return c[0] + c[1] + c[2] ? '금' + c[2] + ' 은' + c[1] + ' 동' + c[0] : '0'; })(Progress.crownCounts(data))]
       ];
     }
@@ -2050,7 +2052,10 @@
         res.month = up.month;
         S.Ranking.addStairs(data, finished.daily, up.stairs); // 오늘의 계단왕
         // 오늘의 번개냥 (1단계를 깬 시간) : 시간 단축권을 쓴 판은 순위에 오르지 않음
-        if (up.stairs === 1 && !finished.timeCut) S.Ranking.addFast(data, finished.daily, seconds);
+        if (up.stairs === 1 && !finished.timeCut) {
+          S.Ranking.addFast(data, finished.daily, seconds);
+          Progress.recordFast(data, seconds); // 내 기록 : 가장 빠른 1단계
+        }
         if (up.stairs === 1 && finished.timeCut) res.noFast = true;
       }
       data.dailyGame = null;

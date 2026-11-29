@@ -62,6 +62,7 @@
         stairKey: '', // 계단을 오른 날짜
         stairs: 0, // 그날 오른 단계 수 (밤 12시에 0부터)
         bestStairs: 0, // 하루에 가장 높이 오른 단계 수
+        bestFast: 0, // 1단계를 가장 빨리 깬 시간(초, 시간 단축권을 안 쓴 판만) : 오늘의 번개냥
         days: {}, // 달력 : { '2026-11-24': 그날 오른 단계 수 }
         crowns: {} // 달마다 받은 왕관 : { '2026-11': 1 동 · 2 은 · 3 금 } (C.DAILY_MONTH_GOALS 순서)
       },
@@ -190,6 +191,7 @@
             data.daily.stairKey = typeof sd.stairKey === 'string' ? sd.stairKey : '';
             data.daily.stairs = num(sd.stairs, 0);
             data.daily.bestStairs = num(sd.bestStairs, 0);
+            data.daily.bestFast = num(sd.bestFast, 0);
             data.daily.days = cleanMap(sd.days, /^\d{4}-\d{2}-\d{2}$/);
             data.daily.crowns = cleanMap(sd.crowns, /^\d{4}-\d{2}$/);
             // 계단이 생기기 전에 오늘의 퍼즐을 푼 날 : 1단계를 오른 것으로 칩니다
@@ -457,6 +459,12 @@
     return { streak: d.streak, guarded: guarded, first: true };
   }
 
+  /* 1단계를 깬 시간 (시간 단축권을 안 쓴 판) : 가장 빠른 기록이면 바꿈 */
+  function recordFast(data, seconds) {
+    var s = Math.floor(seconds || 0), d = data.daily;
+    if (s > 0 && (!d.bestFast || s < d.bestFast)) d.bestFast = s;
+  }
+
   /* 오늘 오른 단계 수 (날짜가 바뀌면 0) */
   function stairs(data, today) {
     return data.daily.stairKey === today ? data.daily.stairs : 0;
@@ -594,6 +602,8 @@
       var src = other.daily[f] || {};
       for (var dk in src) out.daily[f][dk] = Math.max(num(out.daily[f][dk], 0), num(src[dk], 0));
     });
+    var fa = num(out.daily.bestFast, 0), fb2 = num(other.daily.bestFast, 0);
+    out.daily.bestFast = fa && fb2 ? Math.min(fa, fb2) : fa || fb2;
     var os = other.daily.stairKey || '';
     if (os > (out.daily.stairKey || '')) {
       out.daily.stairKey = os;
@@ -798,6 +808,7 @@
     dailyStreak: dailyStreak,
     recordDaily: recordDaily,
     stairs: stairs,
+    recordFast: recordFast,
     stairsToBonus: stairsToBonus,
     recordStair: recordStair,
     takeGifts: takeGifts,

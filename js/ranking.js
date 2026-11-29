@@ -8,7 +8,8 @@
  *   냥이 명예의 전당 지난 달들의 1~3위 + 가장 높은 등급을 처음 찍은 사람들
  *
  * 각 랭킹은 "전체"와 "내 등급"(열린 가장 높은 등급이 같은 사람끼리) 두 가지로 볼 수 있습니다.
- * 상 : 지난주 상위 10% → 힌트 1장,  지난달 1~3위 → 👑 왕냥이 배지 + 힌트 3장 (다음에 들어올 때 받음)
+ * 상 : 지난주 상위 10% → 힌트 1장,  지난달 1~3위 → 👑 왕냥이 배지 + 힌트 3장,
+ *      그날 계단왕 1위 · 번개냥 1위 → 각각 힌트 5장 (1위가 여럿이면 모두) (다음에 들어올 때 받음)
  *
  * 로그인하고 닉네임을 정한 사람만 랭킹에 오릅니다. (구글 계정의 실제 이름은 보이지 않음)
  * 점수는 로그인하지 않아도 이 기기에 모아 두었다가, 로그인하면 이번 주 · 이번 달 것을 올립니다.
@@ -37,10 +38,12 @@
   var GAP_MS = 11000; // 같은 줄을 다시 올리려면 기다리는 시간 (보안 규칙은 10초)
   var STAIR_MAX = 1000; // 하루에 오를 수 있는 단계 수 (보안 규칙과 같게)
   var MONTHS_IN_HALL = 6; // 명예의 전당에 보여 줄 지난 달 수
+  var DAY_PRIZE = 5; // 계단왕 · 번개냥 그날 1위가 받는 힌트 수
+  var DAY_LOOK_BACK = 7; // 오늘 칸 1위 상을 며칠 전까지 확인할지 (그 뒤로 안 들어오면 사라짐)
 
   var BOARD = {
-    day: { title: '오늘의 계단왕', icon: '🪜', note: '오늘의 퍼즐 계단을 가장 높이 오른 순서예요. 밤 12시에 새로 시작해요.' },
-    fast: { title: '오늘의 번개냥', icon: '⚡', low: true, note: '오늘의 퍼즐 1단계를 가장 빨리 깬 순서예요. 하루에 한 번, 처음 깬 기록이 올라가요.\n⏱️ 시간 단축권을 쓴 기록은 오르지 않아요.' },
+    day: { title: '오늘의 계단왕', icon: '🪜', note: '오늘의 퍼즐 계단을 가장 높이 오른 순서예요. 밤 12시에 새로 시작해요.\n🏆 1위는 다음 날 힌트 5장을 받아요.' },
+    fast: { title: '오늘의 번개냥', icon: '⚡', low: true, note: '오늘의 퍼즐 1단계를 가장 빨리 깬 순서예요. 하루에 한 번, 처음 깬 기록이 올라가요.\n🏆 1위는 다음 날 힌트 5장을 받아요.\n⏱️ 시간 단축권을 쓴 기록은 오르지 않아요.' },
     week: { title: '이번 주 부지런냥', icon: '🐾', note: '이번 주(월~일)에 모은 점수예요. 월요일 0시에 새로 시작해요.\n상위 10%에 들면 다음 주에 힌트 1장을 받아요.' },
     month: { title: '이달의 왕냥이', icon: '👑', note: '이번 달에 모은 점수예요. 1일 0시에 새로 시작해요.\n1~3위는 👑 왕냥이 배지와 힌트 3장을 받아요.' },
     hall: { title: '냥이 명예의 전당', icon: '🏛️', note: '한 번 이름이 오르면 사라지지 않아요.' }
@@ -244,6 +247,8 @@
 
   /* ---------------- 내 기록 올리기 ---------------- */
   var server = {}; // 판 이름 → 서버에 있는 내 줄 { v, nick, crown, t(올린 시각) } (null = 없음)
+  var wroteAt = {}; // 판 이름 → 마지막으로 내 줄을 올린 시각 (그 전에 받기 시작한 랭킹은 낡은 것)
+  var onScreen = {}; // 판 이름 → 지금 화면에 보이는 판을 다시 받아 오는 함수
   var bad = {}; // 올리다가 거절된 판 (이번에 켠 동안은 다시 안 함)
   var chain = Promise.resolve();
   var laterTimer = 0;
@@ -284,7 +289,9 @@
       if (cur && Date.now() - cur.t < GAP_MS) return true; // 조금 뒤에 다시
       return rows(id).doc(u.uid).set({ nick: r.nick, grade: g, v: Math.floor(next), crown: crown, at: stamp() }).then(function () {
         server[id] = { v: Math.floor(next), nick: r.nick, crown: crown, t: Date.now() };
+        wroteAt[id] = Date.now();
         delete cache[id];
+        if (onScreen[id]) onScreen[id](); // 보고 있는 랭킹이면 바로 새로 받아 옴
         return kind !== 'day' && kind !== 'fast' && next < value;
       });
     }).catch(function (e) {
@@ -361,6 +368,7 @@
         if (r.dk !== dayKey() && dl.last === dayKey() && dl.seconds > 0) {
           r.dk = dl.last;
           r.dv = Math.min(86400, Math.max(FAST_MIN, Math.floor(dl.seconds)));
+          S.Progress.recordFast(d, r.dv);
         }
         if (r.dk === dayKey() && r.dv > 0) { go(boardId('fast', r.dk), 'fast', r.dv); go(boardId('fast', r.dk, g), 'fast', r.dv); }
         jobs.push(claimHall());
@@ -516,8 +524,47 @@
         });
       });
     }
+    /* 지난 날의 계단왕 · 번개냥 1위 : 1위 한 줄과 내 줄만 읽어서 값이 같으면 (같은 1위가 여럿이어도) 상 */
+    var today = dayKey(), yesterday = S.Progress.dateKey(new Date(Date.now() - 86400000));
+    function dayName(k) {
+      if (k === yesterday) return '어제';
+      var p = k.split('-');
+      return Number(p[1]) + '월 ' + Number(p[2]) + '일';
+    }
+    function checkDay(kind, k) {
+      var id = boardId(kind, k);
+      if (r.checked[id]) return Promise.resolve();
+      var info = BOARD[kind];
+      return Promise.all([
+        boardRows(id, info.low ? 'ASCENDING' : 'DESCENDING', 1),
+        restGet('boards/' + id + '/rows/' + u.uid)
+      ]).then(function (res) {
+        changed = true;
+        r.checked[id] = 1;
+        var top = res[0][0], me = res[1];
+        if (!top || !me || typeof me.v !== 'number' || me.v !== top.v) return;
+        S.Progress.addItem(D(), 'hint', DAY_PRIZE);
+        got.push('🏆 ' + dayName(k) + ' ' + info.icon + ' ' + info.title + ' 1위! (' + fmtValue(kind, me.v) + ')\n💡 힌트 ' + DAY_PRIZE + '장을 드려요');
+      }).catch(function () { /* 인터넷이 안 되면 다음에 다시 확인 */ });
+    }
+    function checkDays() {
+      var days = (D().daily && D().daily.days) || {}, list = [];
+      for (var i = 1; i <= DAY_LOOK_BACK; i++) {
+        var k = S.Progress.dateKey(new Date(Date.now() - i * 86400000));
+        if (k < today && days[k] > 0) list.push(k); // 그날 계단을 오른 날만 (안 한 날은 읽지 않음)
+      }
+      // 오래된 확인 표시는 지움 (계정 저장이 끝없이 커지지 않게)
+      var old = S.Progress.dateKey(new Date(Date.now() - (DAY_LOOK_BACK + 7) * 86400000));
+      for (var ck in r.checked) {
+        var m = /^[sd]_(\d{4}-\d{2}-\d{2})$/.exec(ck);
+        if (m && m[1] < old) { delete r.checked[ck]; changed = true; }
+      }
+      return list.reduce(function (p, k) {
+        return p.then(function () { return checkDay('day', k); }).then(function () { return checkDay('fast', k); });
+      }, Promise.resolve());
+    }
     checking = db().then(function () {
-      return check(lastWeek, 'week').then(function () { return check(lastMonth, 'month'); });
+      return check(lastWeek, 'week').then(function () { return check(lastMonth, 'month'); }).then(checkDays);
     }).then(function () {
       if (!changed) return got; // 바뀐 것이 없으면 저장하지 않음 (저장 → 계정에 올림 → 다시 확인… 이 되풀이되지 않게)
       if (S.Badges) S.Badges.check(D());
@@ -559,7 +606,7 @@
   function fetchBoard(kind, id) {
     var hit = cache[id];
     if (hit && Date.now() - hit.t < CACHE_MS) return Promise.resolve(hit.data);
-    var low = BOARD[kind].low, u = user();
+    var low = BOARD[kind].low, u = user(), t0 = Date.now();
     var top = boardRows(id, low ? 'ASCENDING' : 'DESCENDING', TOP);
     var me = u && u.uid ? restGet('boards/' + id + '/rows/' + u.uid).catch(function () { return null; }) : Promise.resolve(null);
     var total = count(id).catch(function () { return null; });
@@ -582,6 +629,7 @@
         return out;
       });
     }).then(function (data) {
+      if ((wroteAt[id] || 0) >= t0) return data; // 받는 동안 내 기록을 올렸음 : 낡았으니 남겨 두지 않음
       cache[id] = { t: Date.now(), data: data };
       saveBoard(id, data);
       return data;
@@ -828,11 +876,14 @@
       list.innerHTML = '';
       list.appendChild(el('li', 'rk-empty', '불러오는 중…'));
     }
+    var seq = 0;
     function load() {
+      var n = ++seq; // 가장 나중에 부른 것만 그림 (먼저 보낸 낡은 것이 늦게 와도 덮어쓰지 않게)
       return within(fetchBoard('fast', id), LOAD_WAIT_MS).then(function (data) {
-        if (my === drawn) draw(data);
+        if (my === drawn && n === seq) draw(data);
       });
     }
+    onScreen[id] = function () { if (my === drawn) load().catch(function () {}); };
     load().catch(function () {
       if (my !== drawn || old) return;
       list.innerHTML = '';
@@ -846,7 +897,8 @@
     var my = ++drawn;
     drawTabs();
     $('rank-me').innerHTML = '';
-    var fast = renderFast(my);
+    onScreen = {};
+    renderFast(my);
     if (tab === 'hall') return renderHall(my);
     var kind = tab, r = R();
     roll(r);
@@ -866,23 +918,21 @@
       status('불러오는 중…');
       meCard(kind, null);
     }
+    var seq = 0;
     function load() {
+      var n = ++seq;
       return within(fetchBoard(kind, id), LOAD_WAIT_MS).then(function (data) {
-        if (my === drawn) draw(data);
+        if (my === drawn && n === seq) draw(data);
       });
     }
+    onScreen[id] = function () { if (my === drawn) load().catch(function () {}); };
     load().catch(function (e) {
       if (my !== drawn || old) return; // 보여 준 랭킹이 있으면 그대로 둠
       meCard(kind, null);
       retry(failText(e));
     });
-    // 내 기록 올리기는 따로 : 올리고 나서 내 줄이 바뀌었으면 (push 가 cache 를 지움) 조용히 다시 받아 옴
-    if (user() && r.nick) {
-      sync().then(function () {
-        if (my === drawn && !cache[id]) load().catch(function () {});
-        if (fast && my === drawn && !cache[fast.id]) fast.load().catch(function () {});
-      });
-    }
+    // 내 기록 올리기는 따로 : 내 줄을 올리면 (push) 보고 있는 판을 onScreen 으로 조용히 다시 받아 옴
+    if (user() && r.nick) sync();
   }
 
   function renderHall(my) {
