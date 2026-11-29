@@ -1497,6 +1497,7 @@
     var board = $('board');
     board.innerHTML = '';
     board.style.setProperty('--n', n);
+    board.setAttribute('data-n', n); // 스킨용 : 9×9 판에만 판 그림을 깔 때 (css/skins.css 의 고양이 도장)
     board.style.setProperty('--cols', game.boxCols);
     board.classList.toggle('small-pad', n <= 6);
     cellEls = [];

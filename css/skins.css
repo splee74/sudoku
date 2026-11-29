@@ -223,3 +223,305 @@
   box-shadow: inset 0 0 0 3px #ffffff, 0 0 0 3px var(--wrong);
   z-index: 2;
 }
+
+/* ------------------------------------------------------------
+   고양이 도장 : 나무 액자 안에 하늘색 · 크림색 상자가 번갈아 나오는 판,
+   빈칸에는 흐린 고양이 발바닥, 아래 단추들은 말랑한 색 단추
+   ------------------------------------------------------------ */
+:root[data-skin="cat"] {
+  --ink: #1f3566;
+  --ink-soft: #5d6f8f;
+  --line-strong: #2f8cf0;          /* 판 테두리 : 판 그림(img/cat-skin/board.webp)의 파란 테두리와 맞춤 */
+  --board-bg: #2a78dc;             /* 칸 사이로 보이는 파랑 */
+  --cell-bg: #fcdcc6;              /* 살구색 상자 */
+  --cell-alt: #b5dbf8;             /* 하늘색 상자 */
+  --peer: #fff0e4;
+  --peer-alt: #dcefff;
+  --same: #ffe58a;
+  --sel: #ffcf4d;
+  --given: #1f3566;
+  --user: #2a6be0;
+  --wrong-bg: #ffe1e1;
+  --accent: #f0619a;
+  --accent-shadow: #c43f74;
+  --wave: #ffffff;
+  --gap: 2px;
+  --tile-radius: 18%;
+  --box-line: #1a5fc4;
+  --box-line-w: 4px;
+  --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%235b86c4' fill-opacity='.2'%3E%3Cellipse cx='20' cy='26' rx='8' ry='6.5'/%3E%3Cellipse cx='10.5' cy='17' rx='3.3' ry='4.2'/%3E%3Cellipse cx='16.5' cy='11.5' rx='3.3' ry='4.3'/%3E%3Cellipse cx='23.5' cy='11.5' rx='3.3' ry='4.3'/%3E%3Cellipse cx='29.5' cy='17' rx='3.3' ry='4.2'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 나무 액자 : 밝은 나무결 테두리 + 그림자 */
+:root[data-skin="cat"] .board {
+  border-width: 8px;
+  border-radius: 16px;
+  border-color: #4aa3ff #2a7fe6 #1f6fd6 #3a92f5;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 0 12px rgba(80, 170, 255, 0.7), 0 8px 16px rgba(20, 50, 110, 0.3);
+}
+/* 둥근 타일 : 위는 밝게, 아래는 살짝 그늘 */
+:root[data-skin="cat"] .cell {
+  font-weight: 800;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 -2px 0 rgba(90, 70, 40, 0.12), 0 1px 1px rgba(90, 60, 20, 0.2);
+}
+/* 빈칸에는 흐린 고양이 발바닥 */
+:root[data-skin="cat"] .cell[data-v=""] {
+  background-image: var(--paw), linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+  background-size: 62% 62%, 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+:root[data-skin="cat"] .cell .val { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
+:root[data-skin="cat"] .cell.sel { box-shadow: inset 0 0 0 2.5px #e8a400, 0 1px 1px rgba(90, 60, 20, 0.2); z-index: 2; }
+:root[data-skin="cat"] .cell.dup { box-shadow: inset 0 0 0 2.5px var(--wrong); }
+
+/* 숫자 단추 : 분홍 고양이 귀 키 그림 (img/cat-skin/nobt.webp, 가로:세로 = 0.87)
+   단추가 넓을 때는 그림을 늘리지 않고 가운데에 둡니다 */
+:root[data-skin="cat"] .numpad { row-gap: 10px; }
+:root[data-skin="cat"] .num {
+  border: 0;
+  border-radius: 0;
+  background: url("../img/cat-skin/nobt.webp") center / contain no-repeat;
+  color: #2459c4;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 3px rgba(120, 50, 40, 0.28));
+  padding: 0.32em 0 0;            /* 숫자를 귀 아래 얼굴 가운데로 (글자 크기 기준) */
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+:root[data-skin="cat"] .num:active { transform: translateY(2px) scale(0.96); }
+:root[data-skin="cat"] .num.on { color: #c2185b; filter: drop-shadow(0 0 5px #ffd23f) drop-shadow(0 0 2px #ffb300) brightness(1.04); }
+/* 남은 개수 : 키 그림 바깥, 단추 오른쪽 위 빈자리 */
+:root[data-skin="cat"] .num .left,
+:root[data-skin="cat"] #screen-game .num .left {
+  top: -2px; right: 0; bottom: auto;
+  color: #fff4e0;
+  text-shadow: 0 1px 2px rgba(90, 40, 10, 0.8);
+}
+
+/* ---------- 고양이 도장 : 그림 (img/cat-skin/, tools/make_cat_skin.py 로 만듦) ---------- */
+
+/* 게임 배경 : 벚꽃 숫자도장 마당 */
+:root[data-skin="cat"] body[data-screen="game"]::before {
+  background:
+    linear-gradient(rgba(255, 250, 240, 0), rgba(255, 250, 240, 0.15)),
+    url("../img/cat-skin/bg.webp") 50% 12% / cover no-repeat;
+}
+:root[data-skin="cat"] body[data-screen="game"]::after {
+  background:
+    linear-gradient(rgba(255, 246, 236, 0.35), rgba(255, 246, 236, 0.5)),
+    url("../img/cat-skin/bg.webp") 50% 12% / cover no-repeat;
+  filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 55%);
+  mask-image: linear-gradient(to bottom, transparent 30%, #000 55%);
+}
+:root[data-theme="dark"][data-skin="cat"] body[data-screen="game"]::before {
+  background:
+    linear-gradient(rgba(12, 14, 22, 0.5), rgba(12, 14, 22, 0.6)),
+    url("../img/cat-skin/bg.webp") 50% 12% / cover no-repeat;
+}
+:root[data-theme="dark"][data-skin="cat"] body[data-screen="game"]::after {
+  background:
+    linear-gradient(rgba(14, 16, 24, 0.72), rgba(14, 16, 24, 0.8)),
+    url("../img/cat-skin/bg.webp") 50% 12% / cover no-repeat;
+}
+
+/* 9×9 판 : 판 그림 위에 숫자만 올립니다 (그림의 칸 81개와 숫자 칸이 딱 겹치게 맞춘 그림)
+   그림 한 변 1300 중 둘레 여백이 110 → 8.46% */
+:root[data-skin="cat"] .board[data-n="9"] {
+  --gap: 0px;
+  padding: 8.46%;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: url("../img/cat-skin/board.webp") 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 10px rgba(30, 60, 120, 0.3));
+}
+:root[data-skin="cat"] .board[data-n="9"] .cell {
+  margin: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  border-radius: 16%;
+  /* 그림의 타일이 칸보다 조금 작아서, 강조 색도 타일 크기에 맞춤 */
+  background-clip: content-box;
+  padding: 3%;
+}
+:root[data-skin="cat"] .board[data-n="9"] .cell.edge-r::after,
+:root[data-skin="cat"] .board[data-n="9"] .cell.edge-b::before { content: none; }
+:root[data-skin="cat"] .board[data-n="9"] .cell.peer { background-color: rgba(255, 255, 255, 0.55); }
+:root[data-skin="cat"] .board[data-n="9"] .cell.same { background-color: rgba(255, 205, 50, 0.75); }
+:root[data-skin="cat"] .board[data-n="9"] .cell.sel { background-color: rgba(255, 196, 40, 0.85); box-shadow: inset 0 0 0 3px #e08a00; }
+:root[data-skin="cat"] .board[data-n="9"] .cell.wrong { background-color: rgba(255, 120, 120, 0.45); }
+:root[data-skin="cat"] .board[data-n="9"] .cell.dup { background-color: rgba(255, 120, 120, 0.45); box-shadow: inset 0 0 0 2.5px var(--wrong); }
+:root[data-skin="cat"] .board[data-n="9"] .cell .val { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.7); }
+
+/* 판 위 고양이 : 동그란 얼굴 대신 큰 고양이가 판 위로 몸을 내밀고 손을 흔듭니다
+   ::before 흔드는 앞발 (몸 뒤) · ::after 몸 (가끔 눈 깜빡) */
+:root[data-skin="cat"] .hero { overflow: visible; }
+:root[data-skin="cat"] .hero-face {
+  position: relative;
+  align-self: flex-end;
+  width: 112px; height: 114px;
+  margin: -44px 0 -6px -4px;
+  border: 0; border-radius: 0;
+  box-shadow: none !important;
+  /* 눈 감은 그림을 미리 불러 두기 (화면 밖) */
+  background: url("../img/cat-skin/cat-blink.webp") -9999px 0 / 1px no-repeat !important;
+  z-index: 1;
+}
+:root[data-skin="cat"] .hero-face::before,
+:root[data-skin="cat"] .hero-face::after {
+  content: ""; position: absolute; pointer-events: none;
+}
+:root[data-skin="cat"] .hero-face::after {
+  inset: 0;
+  background: url("../img/cat-skin/cat-body.webp") center bottom / contain no-repeat;
+  animation: cat-blink 4.5s infinite;
+}
+:root[data-skin="cat"] .hero-face::before {
+  width: 40%; height: 52%;
+  left: 6%; top: 18%;
+  background: url("../img/cat-skin/cat-paw.webp") center bottom / contain no-repeat;
+  transform-origin: 50% 95%;
+  animation: cat-wave 1.6s ease-in-out infinite;
+  z-index: -1;
+}
+:root[data-skin="cat"] .hero-face { isolation: isolate; }
+/* 휴대폰 크기 규칙(#screen-game .hero-face)보다 앞서게 */
+:root[data-skin="cat"] #screen-game .hero-face {
+  width: 104px; height: 106px;
+  margin: -58px 0 -4px -6px;
+}
+@keyframes cat-blink {
+  0%, 93%, 100% { background-image: url("../img/cat-skin/cat-body.webp"); }
+  94%, 97% { background-image: url("../img/cat-skin/cat-blink.webp"); }
+}
+@keyframes cat-wave {
+  0%, 100% { transform: rotate(-24deg); }
+  50% { transform: rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="cat"] .hero-face::before,
+  :root[data-skin="cat"] .hero-face::after { animation: none; }
+}
+
+/* 단추 뒤 나무판 */
+:root[data-skin="cat"] #screen-game .side {
+  background: url("../img/cat-skin/wood.webp") 0 0 / 100% 100% no-repeat;
+  padding: 14px 12px 12px;
+  border-radius: 18px;
+}
+
+/* 도구 단추 : 그림 단추 (아이콘은 그림에 있어서 원래 아이콘은 숨김) */
+:root[data-skin="cat"] .tool {
+  aspect-ratio: 1.6;
+  min-height: 0 !important;
+  padding: 0 0 9% !important;
+  justify-content: flex-end;
+  border: 0;
+  background: transparent center / 100% 100% no-repeat;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: clamp(13px, 3.6vw, 16px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 3px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
+}
+:root[data-skin="cat"] .tool img.tool-img,
+:root[data-skin="cat"] .tool svg { display: none; }
+:root[data-skin="cat"] .tool-undo  { background-image: url("../img/cat-skin/bt01.webp"); }
+:root[data-skin="cat"] .tool-erase { background-image: url("../img/cat-skin/bt02.webp"); }
+:root[data-skin="cat"] .tool-memo  { background-image: url("../img/cat-skin/bt03.webp"); }
+:root[data-skin="cat"] .tool-hint  { background-image: url("../img/cat-skin/bt04.webp"); color: #6a4300; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+:root[data-skin="cat"] .tool:active:not(:disabled) { transform: translateY(2px) scale(0.97); filter: brightness(0.95); }
+:root[data-skin="cat"] .tool.on { filter: brightness(1.08) drop-shadow(0 0 6px #fff3a0); }
+:root[data-skin="cat"] .tool.on b { color: #fff36b; }
+
+/* 새 게임 : 분홍 그림 단추 (양 끝 발바닥은 그대로, 가운데만 늘림) */
+:root[data-skin="cat"] #btn-new {
+  border: solid transparent;
+  border-width: 0 56px;
+  border-image: url("../img/cat-skin/imgbt01.webp") 0 200 fill / 0 56px stretch;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(150, 20, 70, 0.55);
+  padding-left: 0; padding-right: 0;
+}
+:root[data-skin="cat"] #btn-new:active { transform: translateY(2px) scale(0.98); }
+
+/* 다크 모드에서도 단추 그림 그대로 (css/dark.css 의 어두운 단추 색보다 앞서게) */
+:root[data-skin="cat"][data-theme="dark"] .tool { color: #ffffff; background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; border: 0; }
+:root[data-skin="cat"][data-theme="dark"] .tool-undo  { background-image: url("../img/cat-skin/bt01.webp"); }
+:root[data-skin="cat"][data-theme="dark"] .tool-erase { background-image: url("../img/cat-skin/bt02.webp"); }
+:root[data-skin="cat"][data-theme="dark"] .tool-memo  { background-image: url("../img/cat-skin/bt03.webp"); }
+:root[data-skin="cat"][data-theme="dark"] .tool-hint  { background-image: url("../img/cat-skin/bt04.webp"); color: #6a4300; }
+
+/* ---------- 고양이 도장 : 틀림 · 점수 · 시간 막대 (img/cat-skin/hud.webp, 가로:세로 = 900:111) ----------
+   그림 위 자리 (막대 너비 기준 %) : 틀림 6~31 | 점수 31.5~52.7 | 시계 그림 뒤 시간 60.5~77 | 보석(가방) 78~88 | 멈춤 89.7~98 */
+:root[data-skin="cat"] body #screen-game .info {
+  position: relative; z-index: 2;
+  aspect-ratio: 900 / 111;
+  height: auto; min-height: 0;
+  padding: 0; gap: 0;
+  background: url("../img/cat-skin/hud.webp") 0 0 / 100% 100% no-repeat;
+  border-radius: 0; box-shadow: none;
+  color: #5a3a1a;
+  font-size: clamp(13px, 3.7vw, 17px);
+}
+:root[data-skin="cat"] #screen-game .info > *,
+:root[data-skin="cat"] #screen-game .info .time > * {
+  position: absolute; top: 53%; transform: translateY(-50%);
+  margin: 0;
+}
+:root[data-skin="cat"] #screen-game .info .time { display: contents; }
+:root[data-skin="cat"] #screen-game .info .mistakes { left: 5%; width: 26.5%; display: flex; align-items: center; justify-content: center; gap: 4px; }
+:root[data-skin="cat"] #screen-game .info .mistakes .mark { width: 0.95em; height: 0.95em; margin-right: 2px; }
+:root[data-skin="cat"] #screen-game .info .score { left: 31.5%; width: 21.2%; text-align: center; }
+:root[data-skin="cat"] #screen-game .info .score b { font-size: 1.15em; }
+:root[data-skin="cat"] #screen-game .info .timer { left: 60.5%; width: 17%; text-align: left; font-size: 1.25em; font-weight: 800; }
+:root[data-skin="cat"] #screen-game .info .pause-btn {
+  height: 72%; padding: 0;
+  background: transparent; border: 0; box-shadow: none;
+  color: transparent;
+}
+:root[data-skin="cat"] #screen-game .info #btn-bag { left: 78.3%; width: 10%; }
+:root[data-skin="cat"] #screen-game .info #btn-pause { left: 89.7%; width: 8.4%; }
+:root[data-skin="cat"] #screen-game .info .pause-btn > span,
+:root[data-skin="cat"] #screen-game .info .pause-btn > svg { visibility: hidden; }
+/* 아이템 개수 : 그림 속 보석 위 빨간 방울 자리에 숫자만 */
+:root[data-skin="cat"] #screen-game .info .bag-count {
+  top: -6%; right: auto; left: 78%;
+  transform: translate(-50%, -50%);
+  min-width: 0; height: auto; padding: 0;
+  background: none; color: #ffffff;
+  font-size: 11px; line-height: 1;
+  text-shadow: 0 1px 1px rgba(120, 0, 0, 0.6);
+}
+:root[data-skin="cat"] #screen-game .info .pause-btn:active { background: rgba(255, 255, 255, 0.25); }
+
+/* ---------- 고양이 도장 : 휴대폰에서 고양이 · 막대 · 판 · 나무판을 틈 없이 붙이기 ----------
+   판 칸(.board-fit)이 남는 세로 공간을 다 차지하면 판 위아래에 틈이 생기므로,
+   판 크기를 직접 계산하고 남는 공간은 맨 위(고양이 머리 쪽)로 보냅니다.
+   판 크기 = 가로 폭과 (세로 공간 − 고양이 줄 − 막대) 중 작은 쪽 */
+@media (max-width: 899px) {
+  :root[data-skin="cat"] {
+    --cat-hero-h: clamp(38px, 6.6dvh, 60px);
+    --hud-h: calc(100cqw * 111 / 900);
+  }
+  :root[data-skin="cat"] #screen-game .game { gap: 0; }
+  :root[data-skin="cat"] #screen-game .board-col { container-type: size; gap: 0; justify-content: flex-end; }
+  :root[data-skin="cat"] #screen-game .hero { height: var(--cat-hero-h); }
+  :root[data-skin="cat"] #screen-game .board-fit {
+    flex: none; min-height: 0;
+    height: min(100cqw, 100cqh - var(--cat-hero-h) - var(--hud-h));
+  }
+  /* 고양이 아랫단은 막대 뒤로 살짝 숨김 (몸이 막대 위에 얹힌 모양) */
+  :root[data-skin="cat"] #screen-game .hero-face { margin-bottom: calc(var(--hud-h) * -0.3); }
+  /* 판 그림 위아래의 투명한 여백만큼 막대 · 나무판을 판 쪽으로 당깁니다 (9×9 판 그림일 때) */
+  :root[data-skin="cat"] #screen-game .board-col:has(.board[data-n="9"]) .info { margin-bottom: -3cqw; }
+  :root[data-skin="cat"] #screen-game .game:has(.board[data-n="9"]) .side { margin-top: -12px; }
+  :root[data-skin="cat"] #screen-game .game:not(:has(.board[data-n="9"])) .side { margin-top: 6px; }
+  :root[data-skin="cat"] #screen-game .board-col:not(:has(.board[data-n="9"])) .info { margin-bottom: 6px; }
+}

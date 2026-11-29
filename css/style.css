@@ -1277,3 +1277,11 @@ img.ico, img.tool-img, img.pill-ico, img.btn-ico, img.tab-ico { display: block; 
 }
 .result-box.share-shot, .result-box.share-shot * { animation: none !important; transition: none !important; }
 .btn-kakao:disabled { opacity: 0.7; }
+
+/* 맨 위 제목 글씨 그림 (img/cat-skin/logo.webp) : 좁은 화면에서 아이콘을 숨기는 규칙보다 앞서게 */
+.site-head .logo { min-width: 0; flex: 0 1 auto; }
+.site-head .logo img.logo-img {
+  display: block;
+  width: clamp(120px, 40vw, 180px); height: auto; max-width: 100%;
+  border-radius: 0;
+}

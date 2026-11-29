@@ -28,7 +28,9 @@
     { id: 'ivory', name: '아이보리 타일', tile: true, swatch: { bg: '#cfc5b2', cells: ['#f4efe4', '#f4efe4', '#f4efe4', '#f4efe4', '#efc463', '#f4efe4', '#f4efe4', '#f4efe4', '#f4efe4'] } },
     // 나무판 미리보기는 사진을 씁니다 (img/sudoku_img01.png 을 작게 줄인 그림)
     { id: 'wood', name: '나무판', tile: true, swatch: { image: 'img/skin-wood.jpg' } },
-    { id: 'colorful', name: '알록달록', tile: true, swatch: { bg: '#b89b7a', cells: ['#2fa84f', '#ff6fae', '#6b2a86', '#22b8dc', '#e3173e', '#f0b90b', '#1456c8', '#ff8a2a', '#7fbf2a'] } }
+    { id: 'colorful', name: '알록달록', tile: true, swatch: { bg: '#b89b7a', cells: ['#2fa84f', '#ff6fae', '#6b2a86', '#22b8dc', '#e3173e', '#f0b90b', '#1456c8', '#ff8a2a', '#7fbf2a'] } },
+    // 고양이 도장 : 파란 테두리 판 그림 · 손 흔드는 고양이 · 그림 단추 (img/cat-skin/)
+    { id: 'cat', name: '고양이 도장', tile: true, swatch: { bg: '#2a78dc', cells: ['#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8'] } }
   ];
 
   function find(id) {

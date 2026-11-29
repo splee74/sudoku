@@ -1,0 +1,126 @@
+"""
+고양이 도장 스킨 그림 만들기 : python tools/make_cat_skin.py
+
+GPT 로 만든 원본 그림(img/ 바로 아래의 큰 png)을 정리해서 img/cat-skin/ 에 작은 webp 로 저장합니다.
+  - 투명 그림 둘레에 흩어진 자잘한 색 점(투명 처리 찌꺼기)을 지우고, 그림 크기에 딱 맞게 자릅니다
+  - 판 그림(board01.png)은 칸 81개가 화면의 숫자 칸과 정확히 겹치도록
+    상자 단위로 늘이고 줄여서 정사각형으로 맞춥니다 (네 둘레 여백도 똑같이)
+
+원본 파일 이름 (img/ 안)
+  bg.png(.png)        배경            cat-body / cat-paw / cat-blink   판 위 고양이
+  board01.png         스도쿠 판        bt01~bt04                        되돌리기 · 지우개 · 메모 · 힌트 단추
+  wood01.png          단추 뒤 나무판    imgbt01~03                       분홍 · 주황 · 파랑 큰 단추
+  nobt01.png          숫자 고르는 단추 (고양이 귀 키)
+"""
+import os
+from PIL import Image, ImageChops, ImageFilter
+
+ROOT = os.path.join(os.path.dirname(__file__), '..', 'img')
+OUT = os.path.join(ROOT, 'cat-skin')
+
+
+def src(name):
+    for n in (name + '.png', name + '.png.png'):
+        p = os.path.join(ROOT, n)
+        if os.path.exists(p):
+            return p
+    raise SystemExit('원본 그림이 없습니다 : img/' + name + '.png')
+
+
+def clean(im):
+    """흩어진 작은 점을 지운 투명 그림 (큰 덩어리와 그 둘레의 부드러운 가장자리만 남김)"""
+    im = im.convert('RGBA')
+    a = im.getchannel('A')
+    solid = a.point(lambda v: 255 if v > 110 else 0)
+    # 작은 점 지우기 (줄였다가 다시 넓히기) → 가장자리가 잘리지 않게 조금 더 넓힘
+    keep = solid.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MaxFilter(7))
+    keep = keep.filter(ImageFilter.GaussianBlur(2))
+    a = ImageChops.multiply(a, keep)
+    a = a.point(lambda v: 0 if v < 12 else v)
+    im.putalpha(a)
+    return im
+
+
+def bbox(im, pad=4):
+    l, t, r, b = im.getchannel('A').getbbox()
+    w, h = im.size
+    return (max(0, l - pad), max(0, t - pad), min(w, r + pad), min(h, b + pad))
+
+
+def save(im, name, width, q=84):
+    if im.width > width:
+        im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    p = os.path.join(OUT, name + '.webp')
+    im.save(p, 'WEBP', quality=q, method=6)
+    print('%-16s %4dx%-4d %4d KB' % (name, im.width, im.height, os.path.getsize(p) // 1024))
+    return im
+
+
+def warp(im, xs, ys, txs, tys):
+    """칸 위치 맞추기 : 원본의 xs · ys 경계를 txs · tys 로 옮기며 구간마다 늘이고 줄입니다"""
+    out = Image.new('RGBA', (txs[-1], tys[-1]))
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            piece = im.crop((xs[i], ys[j], xs[i + 1], ys[j + 1]))
+            piece = piece.resize((txs[i + 1] - txs[i], tys[j + 1] - tys[j]), Image.LANCZOS)
+            out.paste(piece, (txs[i], tys[j]))
+    return out
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+
+    # 배경 (투명 아님)
+    save(Image.open(src('bg')).convert('RGB'), 'bg', 900, q=76)
+
+    # 스도쿠 판 : 원본에서 잰 칸 경계 (상자 사이 틈의 가운데)
+    #   가로 칸 109~1188, 세로 칸 123~1136 / 상자 사이 틈 가운데 x 470.5, 827 · y 468.5, 815
+    board = clean(Image.open(src('board01')))
+    W, H = board.size
+    xs = [0, 109, 470, 827, 1188, W]
+    ys = [0, 123, 468, 815, 1136, H]
+    M, B = 110, 360  # 바깥 여백, 상자 한 변 → 전체 110 + 360×3 + 110 = 1300 (정사각형)
+    t = [0, M, M + B, M + 2 * B, M + 3 * B, M * 2 + 3 * B]
+    save(warp(board, xs, ys, t, t), 'board', 900, q=86)
+
+    # 고양이 : 몸과 눈 감은 몸은 같은 자리로 잘라야 겹칩니다
+    body = clean(Image.open(src('cat-body')))
+    blink = clean(Image.open(src('cat-blink')))
+    l1, t1, r1, b1 = bbox(body)
+    l2, t2, r2, b2 = bbox(blink)
+    box = (min(l1, l2), min(t1, t2), max(r1, r2), max(b1, b2))
+    print('cat box', box)
+    save(body.crop(box), 'cat-body', 520)
+    save(blink.crop(box), 'cat-blink', 520)
+    paw = clean(Image.open(src('cat-paw')))
+    save(paw.crop(bbox(paw)), 'cat-paw', 260)
+
+    # 단추들
+    for n in ('bt01', 'bt02', 'bt03', 'bt04'):
+        im = clean(Image.open(src(n)))
+        save(im.crop(bbox(im)), n, 360)
+    wood = clean(Image.open(src('wood01')))
+    save(wood.crop(bbox(wood)), 'wood', 1000, q=80)
+    # 틀림 · 점수 · 시간 막대 : 그림에 그려진 빨간 ○○○ 는 지우고(옆의 빈 곳을 늘려 덮음),
+    # 게임이 그리는 동그라미(틀리면 채워짐)를 그 자리에 올립니다
+    hub = clean(Image.open(src('hub-bar01')))
+    hub = hub.crop(bbox(hub))
+    hub.paste(hub.crop((575, 92, 655, 184)).resize((260, 92), Image.LANCZOS), (300, 92))
+    save(hub, 'hud', 900)
+
+    # 맨 위 제목 글씨 (시작 화면 제목도 이 그림 : tools/make_gate_dojo.py)
+    logo = clean(Image.open(src('logo01')))
+    save(logo.crop(bbox(logo)), 'logo', 900)
+
+    # 랭킹 화면 배경 (밤 마당)
+    save(Image.open(src('bg01')).convert('RGB'), 'bg-night', 900, q=74)
+
+    key = clean(Image.open(src('nobt01')))
+    save(key.crop(bbox(key)), 'nobt', 220)
+    for n in ('imgbt01', 'imgbt02', 'imgbt03'):
+        im = clean(Image.open(src(n)))
+        save(im.crop(bbox(im)), n, 760)
+
+
+if __name__ == '__main__':
+    main()

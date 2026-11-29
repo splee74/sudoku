@@ -116,3 +116,16 @@
 :root[data-theme="dark"][data-skin="colorful"] .num.on { color: #1b5aa6; }
 
 :root[data-theme="dark"] .score-rows b { color: #ff9e5e; }
+
+/* ---------- 고양이 도장 : 판과 단추는 밝은 색 그대로 ---------- */
+:root[data-theme="dark"][data-skin="cat"] .board {
+  --ink: #1f3566;
+  --ink-soft: #5d6f8f;
+  --user: #2a6be0;
+  --wrong: #c0362a;
+  --peer: #fff0e4;
+  --same: #ffe58a;
+  --sel: #ffcf4d;
+  --wrong-bg: #ffe1e1;
+  --wave: #ffffff;
+}

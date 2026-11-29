@@ -13,15 +13,15 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="스도쿠 승급전">
-  <link rel="stylesheet" href="css/style.css?v=94">
-  <link rel="stylesheet" href="css/skins.css?v=94">
-  <link rel="stylesheet" href="css/screens.css?v=94">
-  <link rel="stylesheet" href="css/about.css?v=94">
-  <link rel="stylesheet" href="css/fx.css?v=94">
-  <link rel="stylesheet" href="css/story.css?v=94">
+  <link rel="stylesheet" href="css/style.css?v=95">
+  <link rel="stylesheet" href="css/skins.css?v=95">
+  <link rel="stylesheet" href="css/screens.css?v=95">
+  <link rel="stylesheet" href="css/about.css?v=95">
+  <link rel="stylesheet" href="css/fx.css?v=95">
+  <link rel="stylesheet" href="css/story.css?v=95">
   <link rel="preload" as="image" href="img/gate-dojo.webp">
   <link rel="preload" as="image" href="img/gate-cast.webp">
-  <link rel="stylesheet" href="css/dark.css?v=94">
+  <link rel="stylesheet" href="css/dark.css?v=95">
   <!-- 다크 모드와 스킨을 화면이 뜨기 전에 먼저 입힙니다 (밝은 화면이 번쩍이지 않게) -->
   <script>
     (function () {
@@ -94,9 +94,9 @@
       <button type="button" class="back-btn" id="btn-home" aria-label="홈으로">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
+      <!-- 제목 글씨 그림 : img/cat-skin/logo.webp (tools/make_cat_skin.py 가 img/logo01.png 로 만듦) -->
       <span class="logo">
-        <img src="icons/icon-192.png" alt="" width="34" height="34">
-        <span>스도쿠 승급전</span>
+        <img class="logo-img" src="img/cat-skin/logo.webp" alt="스도쿠 승급전" width="900" height="208" draggable="false">
       </span>
       <nav class="site-nav" aria-label="메뉴">
         <button type="button" class="nav-btn" data-open="rules">규칙</button>
@@ -110,9 +110,9 @@
 
     <!-- ================= 홈 화면 ================= -->
     <section class="screen screen-home" id="screen-home" aria-label="홈">
-      <!-- 배경 : 이야기 속 "숫자도장" 마당 그림을 화면에 꽉 차게 깔고, 넓은 화면에서 남는 양옆은 같은 그림을 흐리게 (css/screens.css 의 .home-bg)
+      <!-- 배경 : 밤의 "숫자도장" 마당 그림(img/cat-skin/bg-night.webp)을 화면에 꽉 차게 깔고, 넓은 화면에서 남는 양옆은 같은 그림을 흐리게 (css/screens.css 의 .home-bg)
            그림 : img/home-dojo.webp (img/story/bg_dojo.png 의 간판에 '숫자도장' 글씨를 넣어 만듦) -->
-      <div class="home-bg" aria-hidden="true"><img src="img/home-dojo.webp" alt="" width="880" height="1184"></div>
+      <div class="home-bg" aria-hidden="true"><img src="img/cat-skin/bg-night.webp" alt="" width="900" height="1350"></div>
       <div class="top-row">
         <button type="button" class="icon-btn music-btn" data-music aria-label="배경 음악"></button>
         <button type="button" class="icon-btn dark-btn" data-dark aria-label="어두운 화면"></button>
@@ -174,7 +174,7 @@
 
       <div class="home-hero">
         <!-- 제목은 그림 (길게 눌러도 글자가 선택되지 않게). 다시 만들기 : python tools/make_title.py -->
-        <h1 class="home-title"><img src="img/title.webp" alt="스도쿠 승급전" width="885" height="196" draggable="false"></h1>
+        <h1 class="home-title"><img src="img/cat-skin/logo.webp" alt="스도쿠 승급전" width="900" height="208" draggable="false"></h1>
         <div class="home-pills">
           <button type="button" class="pill-btn" data-open="rules">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>
@@ -868,23 +868,23 @@
 
   <canvas id="confetti" hidden></canvas>
 
-  <script src="js/config.js?v=94"></script>
-  <script src="js/engine.js?v=94"></script>
-  <script src="js/game.js?v=94"></script>
-  <script src="js/progress.js?v=94"></script>
-  <script src="js/settings.js?v=94"></script>
-  <script src="js/skins.js?v=94"></script>
-  <script src="js/sound.js?v=94"></script>
-  <script src="js/music.js?v=94"></script>
-  <script src="js/effects.js?v=94"></script>
-  <script src="js/badges.js?v=94"></script>
-  <script src="js/shop.js?v=94"></script>
-  <script src="js/account.js?v=94"></script>
-  <script src="js/ranking.js?v=94"></script>
-  <script src="js/tutorial.js?v=94"></script>
-  <script src="js/story.js?v=94"></script>
-  <script src="js/hero.js?v=94"></script>
-  <script src="js/remind.js?v=94"></script>
-  <script src="js/ui.js?v=94"></script>
+  <script src="js/config.js?v=95"></script>
+  <script src="js/engine.js?v=95"></script>
+  <script src="js/game.js?v=95"></script>
+  <script src="js/progress.js?v=95"></script>
+  <script src="js/settings.js?v=95"></script>
+  <script src="js/skins.js?v=95"></script>
+  <script src="js/sound.js?v=95"></script>
+  <script src="js/music.js?v=95"></script>
+  <script src="js/effects.js?v=95"></script>
+  <script src="js/badges.js?v=95"></script>
+  <script src="js/shop.js?v=95"></script>
+  <script src="js/account.js?v=95"></script>
+  <script src="js/ranking.js?v=95"></script>
+  <script src="js/tutorial.js?v=95"></script>
+  <script src="js/story.js?v=95"></script>
+  <script src="js/hero.js?v=95"></script>
+  <script src="js/remind.js?v=95"></script>
+  <script src="js/ui.js?v=95"></script>
 </body>
 </html>

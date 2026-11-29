@@ -1,6 +1,6 @@
 """시작 화면(대문) 그림을 숫자도장 마당으로 만듭니다.  (게임 폴더에서)  python tools/make_gate_dojo.py
 
-재료 : img/home-dojo.webp (도장 마당), img/title.webp (제목 글씨),
+재료 : img/bg.png (벚꽃 도장 마당, GPT 원본 · 없으면 img/cat-skin/bg.webp), img/cat-skin/logo.webp (제목 글씨, tools/make_cat_skin.py),
        img/story/hero_v1.png (주인공 원본), img/char_list.png (사부 · 깜냥 원본)
 결과 : img/gate-dojo.webp (941×1672, 예전 대문 img/gate.webp 와 같은 크기라 css 배치는 그대로) : 마당 + 제목
        img/gate-cast.webp (배경 투명) : 주인공 · 사부 · 깜냥
@@ -39,7 +39,8 @@ def shadow(canvas, cx, y, w):  # canvas : W×H 크기
 
 def main():
     # 1) 도장 마당 : 세로로 꽉 차게 (가운데 기준으로 양옆을 자름)
-    bg = Image.open(p('img', 'home-dojo.webp')).convert('RGB')
+    src = next((f for f in (p('img', 'bg.png'), p('img', 'bg.png.png')) if os.path.exists(f)), p('img', 'cat-skin', 'bg.webp'))
+    bg = Image.open(src).convert('RGB')
     s = H / bg.height
     bg = bg.resize((round(bg.width * s), H), Image.LANCZOS)
     x0 = (bg.width - W) // 2
@@ -82,9 +83,9 @@ def main():
     cast.alpha_composite(hr, (W // 2 - hr.width // 2 + 10, floor - hr.height))
 
     # 4) 제목 + 부제
-    title = Image.open(p('img', 'title.webp')).convert('RGBA')
-    t = title.resize((640, round(title.height * 640 / title.width)), Image.LANCZOS)  # 좁은 휴대폰은 양옆이 잘리므로 가운데 70% 안에
-    ty = 205  # 제목이 간판(숫자도장)을 덮게 : 부제와 간판 글씨가 겹쳐 보이지 않음
+    title = Image.open(p('img', 'cat-skin', 'logo.webp')).convert('RGBA')
+    t = title.resize((660, round(title.height * 660 / title.width)), Image.LANCZOS)  # 좁은 휴대폰은 양옆이 잘리므로 가운데 70% 안에
+    ty = 282  # 제목이 간판(숫자도장)을 완전히 덮게 : 간판 글씨가 제목 아래로 삐져나오지 않음
     canvas.alpha_composite(t, ((W - t.width) // 2, ty))
     sub = '~ 숫자 도장의 전설 ~'
     f = ImageFont.truetype('C:/Windows/Fonts/malgunbd.ttf', 44)

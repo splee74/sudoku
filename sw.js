@@ -10,7 +10,7 @@
  * 새 파일(그림, js, css)을 추가했으면 아래 FILES 목록에도 한 줄 넣어 주세요.
  * 버전을 올릴 때는  python tools/bump_version.py  를 쓰면 CACHE, 화면 버전, index.html 의 ?v= 가 한 번에 바뀝니다.
  */
-var CACHE = 'sudoku-files-v94';
+var CACHE = 'sudoku-files-v95';
 var FILES = [
   './',
   'index.html',
@@ -31,6 +31,22 @@ var FILES = [
   'img/story/c/master_joy.webp',
   'img/story/c/master_smile.webp',
   'img/title.webp',
+  // 새 로고 · 밤 마당(홈 · 배지 · 랭킹) · 고양이 도장 스킨 그림 (tools/make_cat_skin.py)
+  'img/cat-skin/logo.webp',
+  'img/cat-skin/bg-night.webp',
+  'img/cat-skin/bg.webp',
+  'img/cat-skin/board.webp',
+  'img/cat-skin/cat-body.webp',
+  'img/cat-skin/cat-blink.webp',
+  'img/cat-skin/cat-paw.webp',
+  'img/cat-skin/bt01.webp',
+  'img/cat-skin/bt02.webp',
+  'img/cat-skin/bt03.webp',
+  'img/cat-skin/bt04.webp',
+  'img/cat-skin/wood.webp',
+  'img/cat-skin/hud.webp',
+  'img/cat-skin/nobt.webp',
+  'img/cat-skin/imgbt01.webp',
   'audio/bgm01.mp3',
   'audio/bgm02.mp3',
   'audio/clear.mp3',

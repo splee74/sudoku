@@ -28,3 +28,5 @@ img/story/*
 !img/icons/
 !img/btn-continue.webp
 !img/btn-new.webp
+# 고양이 도장 스킨 그림 : tools/make_cat_skin.py 가 img/ 의 GPT 원본(png, 올리지 않음)으로 만듦
+!img/cat-skin/
