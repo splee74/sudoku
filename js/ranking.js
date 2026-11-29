@@ -40,6 +40,7 @@
   var MONTHS_IN_HALL = 6; // 명예의 전당에 보여 줄 지난 달 수
   var DAY_PRIZE = 5; // 계단왕 · 번개냥 그날 1위가 받는 힌트 수
   var DAY_LOOK_BACK = 7; // 오늘 칸 1위 상을 며칠 전까지 확인할지 (그 뒤로 안 들어오면 사라짐)
+  var DAY_PRIZE_FROM = '2026-11-29'; // 이 날 랭킹부터 1위 상을 줌 (상이 생기기 전 날들은 주지 않음)
 
   var BOARD = {
     day: { title: '오늘의 계단왕', icon: '🪜', note: '오늘의 퍼즐 계단을 가장 높이 오른 순서예요. 밤 12시에 새로 시작해요.\n🏆 1위는 다음 날 힌트 5장을 받아요.' },
@@ -551,7 +552,7 @@
       var days = (D().daily && D().daily.days) || {}, list = [];
       for (var i = 1; i <= DAY_LOOK_BACK; i++) {
         var k = S.Progress.dateKey(new Date(Date.now() - i * 86400000));
-        if (k < today && days[k] > 0) list.push(k); // 그날 계단을 오른 날만 (안 한 날은 읽지 않음)
+        if (k < today && k >= DAY_PRIZE_FROM && days[k] > 0) list.push(k); // 그날 계단을 오른 날만 (안 한 날은 읽지 않음)
       }
       // 오래된 확인 표시는 지움 (계정 저장이 끝없이 커지지 않게)
       var old = S.Progress.dateKey(new Date(Date.now() - (DAY_LOOK_BACK + 7) * 86400000));
