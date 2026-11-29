@@ -62,7 +62,7 @@
         stairKey: '', // 계단을 오른 날짜
         stairs: 0, // 그날 오른 단계 수 (밤 12시에 0부터)
         bestStairs: 0, // 하루에 가장 높이 오른 단계 수
-        bestFast: 0, // 1단계를 가장 빨리 깬 시간(초, 시간 단축권을 안 쓴 판만) : 오늘의 번개냥
+        bestFast: 0, // 오늘의 퍼즐을 가장 빨리 깬 시간(초, 어느 단계든, 시간 단축권을 안 쓴 판만) : 오늘의 번개냥
         days: {}, // 달력 : { '2026-11-24': 그날 오른 단계 수 }
         crowns: {} // 달마다 받은 왕관 : { '2026-11': 1 동 · 2 은 · 3 금 } (C.DAILY_MONTH_GOALS 순서)
       },
@@ -91,7 +91,7 @@
   /*
    * 랭킹에 올릴 기록 (js/ranking.js 가 씀)
    *   wk/ws : 이번 주(월요일 날짜)와 이번 주에 모은 점수,  mk/ms : 이번 달과 이번 달 점수
-   *   dk/dv : 오늘의 퍼즐 1단계를 깬 날과 걸린 시간(초) : 오늘의 번개냥
+   *   dk/dv : 오늘의 퍼즐을 가장 빨리 깬 날과 그 시간(초, 어느 단계든) : 오늘의 번개냥
    *   sk/sv : 오늘의 퍼즐 계단을 오른 날과 오른 단계 수
    *   nick : 랭킹에 보일 닉네임,  checked : 상을 확인한 지난 기간,  crowns : 월간 1~3위 횟수,  tops : 주간 상위 10% 횟수
    *   hall : 가장 높은 등급 달성을 명예의 전당에 올렸는지,  g : 마지막으로 기록을 올린 등급 묶음
@@ -459,7 +459,7 @@
     return { streak: d.streak, guarded: guarded, first: true };
   }
 
-  /* 1단계를 깬 시간 (시간 단축권을 안 쓴 판) : 가장 빠른 기록이면 바꿈 */
+  /* 오늘의 퍼즐을 깬 시간 (시간 단축권을 안 쓴 판) : 가장 빠른 기록이면 바꿈 */
   function recordFast(data, seconds) {
     var s = Math.floor(seconds || 0), d = data.daily;
     if (s > 0 && (!d.bestFast || s < d.bestFast)) d.bestFast = s;

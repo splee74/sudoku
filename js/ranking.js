@@ -2,7 +2,7 @@
  * 랭킹 : 오늘 · 주간 · 월간 · 명예의 전당.
  *
  *   오늘의 계단왕    오늘의 퍼즐 계단을 오른 단계 수 (많을수록 위)  밤 12시에 새로 시작
- *   오늘의 번개냥    오늘의 퍼즐 1단계를 깬 시간 (빠를수록 위)      밤 12시에 새로 시작 (오늘 칸에서 계단왕 아래)
+ *   오늘의 번개냥    오늘의 퍼즐을 가장 빨리 깬 시간 (어느 단계든, 빠를수록 위)  밤 12시에 새로 시작 (오늘 칸에서 계단왕 아래)
  *   이번 주 부지런냥  이번 주(월~일)에 모은 점수               월요일 0시(한국 시간)에 새로 시작
  *   이달의 왕냥이    이번 달에 모은 점수                       1일 0시(한국 시간)에 새로 시작
  *   냥이 명예의 전당 지난 달들의 1~3위 + 가장 높은 등급을 처음 찍은 사람들
@@ -17,7 +17,7 @@
  * Firestore 에 저장하는 곳 (보안 규칙은 firestore.rules)
  *   players/{uid}                 { nick, at }                닉네임
  *   boards/{판}/rows/{uid}         { nick, grade, v, crown, at } 랭킹 한 줄
- *      판 이름 : s_2026-11-23 (오늘 계단) · d_2026-11-23 (오늘 1단계 시간, 초) · w_2026-11-23 (그 주 월요일) · m_2026-11 (달)
+ *      판 이름 : s_2026-11-23 (오늘 계단) · d_2026-11-23 (오늘 가장 빠른 시간, 초) · w_2026-11-23 (그 주 월요일) · m_2026-11 (달)
  *               뒤에 _g3 이 붙으면 그 등급 묶음만 (3 = 등급 순서)
  *   hall/{등급id}/rows/{uid}       { nick, at }                가장 높은 등급을 처음 찍은 사람
  *   cards/{uid}                    { nick, g, cur, games, wins, score, streak, perfect, badges, daily, stairs, sec, days, at }
@@ -44,7 +44,7 @@
 
   var BOARD = {
     day: { title: '오늘의 계단왕', icon: '🪜', note: '오늘의 퍼즐 계단을 가장 높이 오른 순서예요. 밤 12시에 새로 시작해요.\n🏆 1위는 다음 날 힌트 5장을 받아요.' },
-    fast: { title: '오늘의 번개냥', icon: '⚡', low: true, note: '오늘의 퍼즐 1단계를 가장 빨리 깬 순서예요. 하루에 한 번, 처음 깬 기록이 올라가요.\n🏆 1위는 다음 날 힌트 5장을 받아요.\n⏱️ 시간 단축권을 쓴 기록은 오르지 않아요.' },
+    fast: { title: '오늘의 번개냥', icon: '⚡', low: true, note: '오늘의 퍼즐을 가장 빨리 깬 순서예요. 어느 단계든 더 빨리 깨면 기록이 바뀌어요.\n🏆 1위는 다음 날 힌트 5장을 받아요.\n⏱️ 시간 단축권을 쓴 기록은 오르지 않아요.' },
     week: { title: '이번 주 부지런냥', icon: '🐾', note: '이번 주(월~일)에 모은 점수예요. 월요일 0시에 새로 시작해요.\n상위 10%에 들면 다음 주에 힌트 1장을 받아요.' },
     month: { title: '이달의 왕냥이', icon: '👑', note: '이번 달에 모은 점수예요. 1일 0시에 새로 시작해요.\n1~3위는 👑 왕냥이 배지와 힌트 3장을 받아요.' },
     hall: { title: '냥이 명예의 전당', icon: '🏛️', note: '한 번 이름이 오르면 사라지지 않아요.' }
@@ -144,15 +144,17 @@
     }
     later();
   }
-  /* 오늘의 퍼즐 1단계를 깨면 (ui.js) : sec = 걸린 시간(초). 오늘 처음 깬 기록만 (더 빠르면 바꿈) */
+  /* 오늘의 퍼즐 한 단계를 깨면 (ui.js) : sec = 걸린 시간(초). 오늘 가장 빠른 기록이면 바꿈. 반환 : 바꿨는지 */
   function addFast(d, key, sec) {
-    var r = d.rank;
+    var r = d.rank, best = false;
     sec = Math.max(FAST_MIN, Math.floor(sec || 0));
     if (r.dk !== key || !r.dv || sec < r.dv) {
+      best = r.dk === key && r.dv > 0; // 오늘 두 번째 이후로 더 빨라졌을 때만 알림
       r.dk = key;
       r.dv = Math.min(86400, sec);
     }
     later();
+    return best;
   }
 
   /* ---------------- Firestore ---------------- */
@@ -832,7 +834,7 @@
     }
   }
 
-  /* 오늘 칸 아래쪽 : ⚡ 오늘의 번개냥 (오늘의 퍼즐 1단계를 깬 시간) */
+  /* 오늘 칸 아래쪽 : ⚡ 오늘의 번개냥 (오늘의 퍼즐을 가장 빨리 깬 시간) */
   function renderFast(my) {
     var box = $('rank-fast');
     box.hidden = tab !== 'day';
@@ -852,7 +854,7 @@
         p.appendChild(el('b', '', fmtSec(me.v)));
         if (me.rank != null) p.appendChild(document.createTextNode(' · ' + fmtScore(me.rank) + '위' + (data.total ? ' (상위 ' + Math.max(1, Math.ceil(me.rank / data.total * 100)) + '%)' : '')));
       } else {
-        p.textContent = r.dk === dayKey() && r.dv > 0 ? '내 기록 ' + fmtSec(r.dv) + ' · 올리는 중이에요…' : '오늘의 퍼즐 1단계를 빨리 깰수록 위에 올라요';
+        p.textContent = r.dk === dayKey() && r.dv > 0 ? '내 기록 ' + fmtSec(r.dv) + ' · 올리는 중이에요…' : '오늘의 퍼즐을 빨리 깰수록 위에 올라요';
       }
       meBox.appendChild(p);
     }
@@ -860,7 +862,7 @@
       mineLine(data);
       list.innerHTML = '';
       if (!data.list.length) {
-        list.appendChild(el('li', 'rk-empty', '아직 오늘 1단계를 깬 사람이 없어요. 가장 먼저 번개처럼 깨 보세요!'));
+        list.appendChild(el('li', 'rk-empty', '아직 오늘의 퍼즐을 깬 사람이 없어요. 가장 먼저 번개처럼 깨 보세요!'));
         return;
       }
       fillList(list, 'fast', data.list, 'fast');
