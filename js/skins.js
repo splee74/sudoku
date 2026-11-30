@@ -19,7 +19,10 @@
   }
 
   var LIST = [
-    { id: 'default', name: '기본', tile: false, swatch: { bg: '#2c4568', cells: ['#ffffff', '#dfecfa', '#ffffff', '#dfecfa', '#ffd35c', '#dfecfa', '#ffffff', '#dfecfa', '#ffe9a6'] } },
+    // 기본 : 파란 테두리 판 그림 (img/cat-skin/board-basic.webp). 스킨은 판만 바꾸고, 막대 · 단추 · 배경 그림은 모든 스킨이 같이 씀
+    { id: 'default', name: '기본', tile: true, swatch: { bg: '#2a78dc', cells: ['#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8'] } },
+    // 클래식 : 예전 기본 판 (css/style.css 맨 위의 색 그대로)
+    { id: 'classic', name: '클래식', tile: false, swatch: { bg: '#2c4568', cells: ['#ffffff', '#dfecfa', '#ffffff', '#dfecfa', '#ffd35c', '#dfecfa', '#ffffff', '#dfecfa', '#ffe9a6'] } },
     { id: 'pastel-green', name: '파스텔 초록', tile: false, swatch: { bg: '#8a9a88', cells: pastel('#c9e8c4') } },
     { id: 'pastel-yellow', name: '파스텔 노랑', tile: false, swatch: { bg: '#9a947a', cells: pastel('#f5e793') } },
     { id: 'pastel-purple', name: '파스텔 보라', tile: false, swatch: { bg: '#8c88a6', cells: pastel('#c5bdef') } },

@@ -10,7 +10,7 @@
  * 새 파일(그림, js, css)을 추가했으면 아래 FILES 목록에도 한 줄 넣어 주세요.
  * 버전을 올릴 때는  python tools/bump_version.py  를 쓰면 CACHE, 화면 버전, index.html 의 ?v= 가 한 번에 바뀝니다.
  */
-var CACHE = 'sudoku-files-v99';
+var CACHE = 'sudoku-files-v100';
 var FILES = [
   './',
   'index.html',
@@ -43,10 +43,13 @@ var FILES = [
   'img/cat-skin/bt02.webp',
   'img/cat-skin/bt03.webp',
   'img/cat-skin/bt04.webp',
-  'img/cat-skin/wood.webp',
-  'img/cat-skin/hud.webp',
+  'img/cat-skin/board-basic.webp',
+  'img/cat-skin/hud-basic.webp',
+  'img/cat-skin/cat-face.webp',
   'img/cat-skin/nobt.webp',
   'img/cat-skin/imgbt01.webp',
+  'img/cat-skin/imgbt02.webp',
+  'img/cat-skin/imgbt03.webp',
   'audio/bgm01.mp3',
   'audio/bgm02.mp3',
   'audio/clear.mp3',

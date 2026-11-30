@@ -1018,6 +1018,7 @@
       $('grade-dots').innerHTML = '';
       $('btn-daily').textContent = '승급전으로';
       $('btn-new').textContent = '승급전으로 돌아가기';
+      $('btn-new').classList.add('back'); // 주황 단추 (css/skins.css)
       return;
     }
     var grade = C.GRADES[data.gradeIndex];
@@ -1029,6 +1030,7 @@
     $('gradebar-label').textContent = '내 등급';
     $('btn-daily').textContent = '오늘의 퍼즐' + (Progress.stairs(data, today) ? ' ' + Progress.stairs(data, today) + '단계' : '');
     $('btn-new').textContent = '새 게임';
+    $('btn-new').classList.remove('back');
     if (next) {
       $('grade-text').textContent = missionShort();
       renderDots($('grade-dots'));
@@ -1640,6 +1642,7 @@
     var useTicket = game.hintsLeft <= 0 && tickets > 0;
     $('hint-left').parentNode.firstChild.nodeValue = useTicket ? '힌트권 ' : '힌트 ';
     $('hint-left').textContent = useTicket ? tickets : game.hintsLeft;
+    $('btn-hint').setAttribute('data-left', useTicket ? tickets : game.hintsLeft); // 그림 단추의 작은 방울 (css/skins.css)
     $('btn-hint').classList.toggle('ticket', useTicket);
     $('btn-hint').disabled = !live || (game.hintsLeft <= 0 && tickets <= 0);
     var bag = Progress.itemTotal(data);
@@ -3121,6 +3124,8 @@
           col.style.setProperty('--col-h', h + 'px');
         } else {
           fit.style.setProperty('--fit', Math.max(0, Math.min(w, h)) + 'px');
+          fit.style.setProperty('--fit-w', w + 'px'); // 판 그림의 투명한 둘레를 밖으로 내보낼 때 씀 (css/skins.css)
+          fit.style.setProperty('--fit-h', h + 'px');
         }
       });
     });

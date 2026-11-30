@@ -123,6 +123,23 @@ def main():
     hub.paste(hub.crop((575, 92, 655, 184)).resize((260, 92), Image.LANCZOS), (300, 92))
     save(hub, 'hud', 900)
 
+    # 기본 게임(모든 스킨)의 막대 : 고양이 귀 없는 막대 (hud02.png). 빨간 ○○○ 는 위와 같이 덮음
+    hud2 = clean(Image.open(src('hud02')))
+    hud2 = hud2.crop(bbox(hud2))
+    hud2.paste(hud2.crop((565, 72, 650, 172)).resize((275, 100), Image.LANCZOS), (290, 72))
+    save(hud2, 'hud-basic', 900)
+
+    # 기본 스킨의 9×9 판 : 모서리 발바닥 없는 판 (bgtable01.png). 고양이 판과 같은 방법으로 칸을 맞춤
+    #   원본에서 잰 칸 경계 : 가로 칸 82~1167, 세로 칸 111~1168 / 상자 사이 틈 가운데 x 444, 804 · y 477, 828
+    #   (바깥 경계는 첫 칸 · 끝 칸에서 칸 사이 틈의 반만큼 바깥)
+    table = clean(Image.open(src('bgtable01')))
+    W, H = table.size
+    xs = [0, 71, 444, 804, 1178, W]
+    ys = [0, 105, 477, 828, 1174, H]
+    M, B = 70, 360  # 바깥 여백 70, 상자 한 변 360 → 전체 70 + 360×3 + 70 = 1220 (정사각형)
+    t = [0, M, M + B, M + 2 * B, M + 3 * B, M * 2 + 3 * B]
+    save(warp(table, xs, ys, t, t), 'board-basic', 900, q=86)
+
     # 맨 위 제목 글씨 (시작 화면 제목도 이 그림 : tools/make_gate_dojo.py)
     logo = clean(Image.open(src('logo01')))
     save(logo.crop(bbox(logo)), 'logo', 900)

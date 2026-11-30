@@ -2,7 +2,8 @@
    다크 모드 : <html data-theme="dark"> 일 때 입히는 어두운 색.
    설정 창의 "화면 밝기"에서 고르고, "휴대폰 따라가기"면 휴대폰 설정을 따릅니다.
 
-   - 기본 스킨 : 판까지 모두 어둡게
+   - 클래식 스킨 : 판까지 모두 어둡게
+   - 기본 · 고양이 도장 : 그림 판이라 판은 밝은 그대로
    - 파스텔 6가지 : 스킨 색을 살린 어두운 판
    - 아이보리 타일 · 나무판 · 알록달록 : 판은 원래 모습 그대로, 판 바깥만 어둡게
      (진짜 타일과 나무 느낌이 나는 스킨이라 판까지 어둡게 하면 어색합니다)
@@ -25,8 +26,7 @@
   --peer: #34312a;
   --wave: #2a4a72;
 }
-:root[data-theme="dark"]:not([data-skin]),
-:root[data-theme="dark"][data-skin="default"] {
+:root[data-theme="dark"] {
   --accent: #3f82e6;
   --accent-shadow: #234f96;
 }
@@ -51,7 +51,7 @@
 :root[data-theme="dark"] .tool.on { background: #2e6cbd; border-color: #2e6cbd; color: #fff; }
 
 /* ---------- 파스텔 6가지 : 스킨 색(--tint)을 섞은 어두운 판 ---------- */
-:root[data-theme="dark"][data-skin^="pastel-"] {
+:root[data-theme="dark"][data-skin^="pastel-"] .board {
   --bg: color-mix(in srgb, var(--tint) 7%, #18181c);
   --surface: #25252b;
   --ink: #ececf1;
@@ -72,7 +72,6 @@
 :root[data-theme="dark"][data-skin="ivory"],
 :root[data-theme="dark"][data-skin="wood"],
 :root[data-theme="dark"][data-skin="colorful"] { --user: #8cbdff; }
-:root[data-theme="dark"][data-skin="colorful"] body { --ink-soft: #aaa394; }
 
 /* 판 안쪽은 원래 스킨 색으로 되돌립니다 (css/skins.css 와 같은 값) */
 :root[data-theme="dark"][data-skin="ivory"] .board {
@@ -117,15 +116,4 @@
 
 :root[data-theme="dark"] .score-rows b { color: #ff9e5e; }
 
-/* ---------- 고양이 도장 : 판과 단추는 밝은 색 그대로 ---------- */
-:root[data-theme="dark"][data-skin="cat"] .board {
-  --ink: #1f3566;
-  --ink-soft: #5d6f8f;
-  --user: #2a6be0;
-  --wrong: #c0362a;
-  --peer: #fff0e4;
-  --same: #ffe58a;
-  --sel: #ffcf4d;
-  --wrong-bg: #ffe1e1;
-  --wave: #ffffff;
-}
+/* 기본 · 고양이 도장 (그림 판) : 판은 밝은 그림 그대로 (css/skins.css 에서 .board 안의 색을 정해 둠) */
