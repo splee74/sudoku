@@ -87,8 +87,34 @@ def cut_button(src, box):
     return t.resize((BTN_W, round(t.height * BTN_W / t.width)), Image.LANCZOS)
 
 
+"""
+새 홈 단추 그림 (2026-11-30) : 투명 바탕 그림이라 둘레의 자잘한 점만 지우고 그대로 줄입니다.
+  주의 : 파일 이름과 그림이 서로 바뀌어 있음 — bt-cont01.png 에 '새 게임 시작', btn-new01.png 에 '이어서 하기'
+"""
+NEW_BUTTONS = {'btn-continue': 'btn-new01.png', 'btn-new': 'bt-cont01.png'}
+
+
+def new_buttons():
+    sys.path.insert(0, HERE)
+    from make_cat_skin import clean, bbox
+    done = False
+    for name, src in NEW_BUTTONS.items():
+        p = os.path.join(HERE, '..', 'img', src)
+        if not os.path.exists(p):
+            continue
+        t = clean(Image.open(p))
+        t = t.crop(bbox(t, 2))
+        t = t.resize((BTN_W, round(t.height * BTN_W / t.width)), Image.LANCZOS)
+        t.save(os.path.join(HERE, '..', 'img', name + '.webp'), 'WEBP', quality=88, method=6)
+        print(name, t.size)
+        done = True
+    return done
+
+
 def main():
-    if os.path.exists(SRC2):
+    if new_buttons():
+        pass
+    elif os.path.exists(SRC2):
         src2 = Image.open(SRC2).convert('RGBA')
         for name, box in BUTTONS.items():
             cut_button(src2, box).save(os.path.join(HERE, '..', 'img', name + '.webp'), 'WEBP', quality=88, method=6)

@@ -527,8 +527,9 @@
 @media (max-width: 400px) {
   :root[data-skin] { --page-pad: 6px; }    /* css/style.css 의 게임 화면 .page 좌우 여백과 같게 */
 }
-/* 세로가 짧은 휴대폰 (아이폰 SE 등) : 두 줄이면 판이 너무 작아져서, 숫자 단추는 한 줄로 (대신 전보다 키를 크게) */
-@media (max-width: 899px) and (max-height: 720px) {
+/* 세로가 아주 길지 않은 휴대폰 (가로 : 세로 가 1 : 2.13 보다 짧음) : 숫자 단추 두 줄이면 판이 화면 너비를 못 채워서 한 줄로
+   (두 줄은 390×844 · 412×915 처럼 세로가 긴 휴대폰에서만. 그래야 판이 화면 너비에 꽉 참) */
+@media (max-width: 899px) and (min-aspect-ratio: 47/100) {
   :root[data-skin] #screen-game .numpad:not(.few) { flex-wrap: nowrap; column-gap: clamp(2px, 1vw, 5px); }
   :root[data-skin] #screen-game .numpad:not(.few) .num {
     flex: 1 1 0; min-width: 0;
