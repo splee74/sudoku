@@ -122,15 +122,16 @@ button.chip:disabled { cursor: default; }
 .game { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .board-col { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
-/* 판 글씨 크기 (게임 화면 Aa 단추) */
+/* 판 글씨 크기 (게임 화면 스킨 단추) */
 :root[data-font="s"] { --cell-fs: 0.5; --note-fs: 0.66; }
 :root[data-font="l"] { --cell-fs: 0.76; --note-fs: 0.92; }
 
-/* Aa 단추와 그 창 */
-.view-btn { font-size: 17px; font-weight: 800; color: var(--ink); }
+/* 스킨 단추와 그 창 */
+.view-btn { width: auto !important; padding: 0 9px; font-size: 15px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+#screen-game .hero-tools .view-btn { padding: 0 11px; }
 .view-btn[aria-expanded="true"] { background: var(--sel); border-color: var(--accent); }
 .view-pop {
-  position: absolute; z-index: 6; top: calc(var(--hero-h, 78px) - 8px); right: 0; /* Aa 단추(캐릭터 줄 오른쪽) 바로 아래 */
+  position: absolute; z-index: 6; top: calc(var(--hero-h, 78px) - 8px); right: 0; /* 스킨 단추(캐릭터 줄 오른쪽) 바로 아래 */
   width: min(330px, 100%);
   display: flex; flex-direction: column; gap: 8px;
   padding: 12px; border-radius: 18px;
@@ -163,6 +164,48 @@ button.chip:disabled { cursor: default; }
 }
 .view-skin[aria-pressed="true"] { border: 3px solid var(--accent); }
 .view-skin[aria-pressed="true"]::after { content: '✓'; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+
+/* 특별 스킨 (고양이 도장) : 고양이 얼굴 + 빙글 도는 금빛 · 분홍 테 + NEW
+   테는 테두리 자리(border-box)에 그린 무지개 원이고, --spin 각도를 돌려 빙글 돕니다 */
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.view-skins { align-items: center; }
+.view-skin.special,
+.skin-btn.special .skin-swatch {
+  position: relative;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background:
+    url("../img/cat-skin/cat-face.webp") 50% 40% / 92% no-repeat padding-box,
+    radial-gradient(circle at 50% 40%, #fffaf0, #ffd9ea 70%, #ffc1dc) padding-box,
+    conic-gradient(from var(--spin), #ffd23f, #ff8fc0, #fff3a0, #7cc8ff, #ffd23f) border-box !important;
+  animation: special-spin 3s linear infinite;
+}
+.view-skin.special {
+  width: 52px; height: 52px; margin: 0 2px;
+  box-shadow: 0 2px 8px rgba(240, 97, 154, 0.45);
+  animation: special-spin 3s linear infinite, special-bob 2.4s ease-in-out infinite;
+}
+/* 고른 상태 : 얼굴을 가리지 않게 오른쪽 아래 작은 ✓ */
+.view-skin.special[aria-pressed="true"] { border: 3px solid transparent; box-shadow: 0 0 0 3px var(--accent), 0 2px 10px rgba(240, 97, 154, 0.6); }
+.view-skin.special[aria-pressed="true"]::after {
+  position: absolute; right: -4px; bottom: -4px;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-size: 12px; text-shadow: none;
+}
+.view-new, .skin-new {
+  font-style: normal; font-weight: 900; line-height: 1;
+  color: #fff; background: linear-gradient(#ff6fa8, #e33d80);
+  border: 1.5px solid #fff; border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(150, 20, 70, 0.4);
+}
+.view-new { position: absolute; top: -8px; right: -10px; padding: 2px 4px; font-size: 9px; letter-spacing: 0.02em; }
+.view-skin.special[aria-pressed="true"] .view-new { display: none; }
+@keyframes special-spin { to { --spin: 1turn; } }
+@keyframes special-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .view-skin.special, .skin-btn.special .skin-swatch { animation: none; }
+}
 .side { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; }
 
 .info {
@@ -626,6 +669,10 @@ button.grade-row:hover, button.grade-row:active { background: var(--peer); }
 }
 .skin-swatch span { border-radius: 2px; }
 .skin-swatch.skin-photo { background-size: cover; background-position: center; padding: 0; }
+/* 설정 화면의 특별 스킨 (고양이 도장) : 동그란 고양이 얼굴 + 빙글 도는 금빛 테 + NEW */
+.skin-btn.special { background: linear-gradient(100deg, #fff4fa, #fffbe8); }
+:root[data-theme="dark"] .skin-btn.special { background: linear-gradient(100deg, #3a2233, #3a3322); }
+.skin-new { display: inline-block; margin-left: 6px; padding: 2px 5px; font-size: 11px; vertical-align: 2px; }
 .skin-name { font-size: 18px; font-weight: 700; line-height: 1.25; }
 
 /* 설정 한 줄 (줄 전체를 누르면 켜고 꺼집니다) */
@@ -1033,7 +1080,7 @@ button.grade-row:hover, button.grade-row:active { background: var(--peer); }
    ============================================================ */
 .game { --hero-h: 78px; }            /* 캐릭터 줄 높이 + 간격 (판 크기 계산에 씀) */
 .game.no-hero { --hero-h: 44px; }
-/* 캐릭터를 꺼도 오른쪽의 음악 · Aa 단추는 남습니다 */
+/* 캐릭터를 꺼도 오른쪽의 음악 · 스킨 단추는 남습니다 */
 .game.no-hero .hero { height: 38px; }
 .game.no-hero .hero-face, .game.no-hero .hero-bubble { display: none !important; }
 .hero { width: 100%; height: 70px; display: flex; align-items: center; gap: 12px; padding-left: 2px; }
@@ -1202,7 +1249,7 @@ button.grade-row:hover, button.grade-row:active { background: var(--peer); }
 
 /* 폭이 좁은 휴대폰 (갤럭시 S25 등, 너비 400px 이하) : 판을 최대한 크게
    - 좌우 여백을 줄이고, 캐릭터 · 도구 · 숫자 · 새 게임 단추 높이를 조금씩 줄여 판에 자리를 줍니다
-   - 칸 숫자도 한 단계 크게 (Aa 의 작게 · 보통 · 크게 모두) */
+   - 칸 숫자도 한 단계 크게 (스킨 단추의 글씨 작게 · 보통 · 크게 모두) */
 @media (max-width: 400px) {
   :root { --cell-fs: 0.7; --note-fs: 0.84; }
   :root[data-font="s"] { --cell-fs: 0.58; --note-fs: 0.72; }

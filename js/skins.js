@@ -7,6 +7,7 @@
  *   tile   : true 이면 칸이 하나하나 떨어진 "타일" 모양
  *   swatch : 설정 창의 작은 미리보기 (바탕색 + 3×3 아홉 칸의 색)
  *            색 대신 image: '그림 파일 위치' 를 적으면 그 그림을 보여 줍니다
+ *   special: true 이면 고르는 곳에서 특별한 모양 (금빛 테 · NEW, css/style.css 의 .special)
  */
 (function (root) {
   var S = (root.SUDOKU = root.SUDOKU || {});
@@ -30,7 +31,8 @@
     { id: 'wood', name: '나무판', tile: true, swatch: { image: 'img/skin-wood.jpg' } },
     { id: 'colorful', name: '알록달록', tile: true, swatch: { bg: '#b89b7a', cells: ['#2fa84f', '#ff6fae', '#6b2a86', '#22b8dc', '#e3173e', '#f0b90b', '#1456c8', '#ff8a2a', '#7fbf2a'] } },
     // 고양이 도장 : 파란 테두리 판 그림 · 손 흔드는 고양이 · 그림 단추 (img/cat-skin/)
-    { id: 'cat', name: '고양이 도장', tile: true, swatch: { bg: '#2a78dc', cells: ['#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8', '#fcdcc6', '#b5dbf8'] } }
+    //   special : 고르는 곳에서 동그라미 대신 고양이 얼굴 · 빛나는 금빛 테 · NEW 표시로 특별하게 보여 줍니다
+    { id: 'cat', name: '고양이 도장', tile: true, special: true, swatch: { image: 'img/cat-skin/cat-face.webp' } }
   ];
 
   function find(id) {

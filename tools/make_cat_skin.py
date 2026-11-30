@@ -105,6 +105,8 @@ def main():
     print('cat box', box)
     save(body.crop(box), 'cat-body', 520)
     save(blink.crop(box), 'cat-blink', 520)
+    # 스킨 고르는 단추에 쓰는 고양이 얼굴 (동그라미 안에 넣음, 투명 바탕)
+    save(body.crop((330, 10, 1130, 810)), 'cat-face', 128, q=86)
     paw = clean(Image.open(src('cat-paw')))
     save(paw.crop(bbox(paw)), 'cat-paw', 260)
 

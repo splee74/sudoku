@@ -869,7 +869,7 @@
     S.Skins.LIST.forEach(function (skin) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'skin-btn';
+      btn.className = 'skin-btn' + (skin.special ? ' special' : '');
       btn.setAttribute('data-skin-id', skin.id);
       btn.setAttribute('aria-pressed', skin.id === now ? 'true' : 'false');
       var sw = document.createElement('span');
@@ -889,6 +889,12 @@
       var name = document.createElement('span');
       name.className = 'skin-name';
       name.textContent = skin.name;
+      if (skin.special) {
+        var nw = document.createElement('b');
+        nw.className = 'skin-new';
+        nw.textContent = 'NEW';
+        name.appendChild(nw);
+      }
       btn.appendChild(sw);
       btn.appendChild(name);
       grid.appendChild(btn);
@@ -2926,7 +2932,7 @@
   $('btn-hint').addEventListener('click', pressHint);
   $('home-attend').addEventListener('click', openAttend);
 
-  /* 게임 화면 Aa 단추 : 글씨 크기 · 화면 밝기 · 판 색 */
+  /* 게임 화면 스킨 단추 : 스킨 · 화면 밝기 · 글씨 크기 */
   function renderView() {
     var sk = $('view-skins');
     sk.innerHTML = '';
@@ -2934,13 +2940,14 @@
     S.Skins.LIST.forEach(function (skin) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'view-skin';
+      b.className = 'view-skin' + (skin.special ? ' special' : '');
       b.setAttribute('data-view-skin', skin.id);
       b.setAttribute('aria-label', skin.name);
       b.setAttribute('aria-pressed', skin.id === now ? 'true' : 'false');
       var sw = skin.swatch || {};
-      if (sw.image) b.style.backgroundImage = 'url(' + sw.image + ')';
+      if (sw.image && !skin.special) b.style.backgroundImage = 'url(' + sw.image + ')'; // 특별 스킨은 css 의 .special 그림
       else if (sw.cells) b.style.setProperty('--sw', 'linear-gradient(135deg, ' + sw.cells[0] + ' 0 50%, ' + sw.cells[4] + ' 50% 100%)');
+      if (skin.special) b.innerHTML = '<i class="view-new" aria-hidden="true">NEW</i>';
       sk.appendChild(b);
     });
     var marks = [['view-theme', 'data-view-theme', Settings.get('theme')], ['view-font', 'data-view-font', Settings.get('fontSize')]];
