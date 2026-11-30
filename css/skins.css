@@ -326,10 +326,10 @@
 }
 
 /* 9×9 판 : 판 그림 위에 숫자만 올립니다 (그림의 칸 81개와 숫자 칸이 딱 겹치게 맞춘 그림)
-   그림 한 변 1300 중 둘레 여백이 110 → 8.46% */
+   그림 한 변 1240 중 둘레 여백이 80 → 6.45% */
 :root[data-skin="cat"] .board[data-n="9"] {
   --gap: 0px;
-  padding: 8.46%;
+  padding: 6.45%;
   border: 0;
   border-radius: 0;
   overflow: visible;
@@ -509,6 +509,7 @@
   :root[data-skin="cat"] {
     --cat-hero-h: clamp(38px, 6.6dvh, 60px);
     --hud-h: calc(100cqw * 111 / 900);
+    --cat-page-pad: 12px;            /* css/style.css 의 게임 화면 .page 좌우 여백 */
   }
   :root[data-skin="cat"] #screen-game .game { gap: 0; }
   :root[data-skin="cat"] #screen-game .board-col { container-type: size; gap: 0; justify-content: flex-end; }
@@ -519,9 +520,19 @@
   }
   /* 고양이 아랫단은 막대 뒤로 살짝 숨김 (몸이 막대 위에 얹힌 모양) */
   :root[data-skin="cat"] #screen-game .hero-face { margin-bottom: calc(var(--hud-h) * -0.3); }
+  /* 9×9 판 그림은 화면 양옆 여백(.page 의 좌우 여백)까지 넓혀 칸을 최대한 크게
+     (판 그림 둘레는 투명 여백 · 모서리 발바닥이라 화면 끝에 닿아도 괜찮음) */
+  :root[data-skin="cat"] #screen-game .board-col:has(.board[data-n="9"]) .board-fit {
+    width: calc(100% + 2 * var(--cat-page-pad));
+    margin-inline: calc(-1 * var(--cat-page-pad));
+    height: min(100cqw + 2 * var(--cat-page-pad), 100cqh - var(--cat-hero-h) - var(--hud-h));
+  }
   /* 판 그림 위아래의 투명한 여백만큼 막대 · 나무판을 판 쪽으로 당깁니다 (9×9 판 그림일 때) */
   :root[data-skin="cat"] #screen-game .board-col:has(.board[data-n="9"]) .info { margin-bottom: -3cqw; }
   :root[data-skin="cat"] #screen-game .game:has(.board[data-n="9"]) .side { margin-top: -12px; }
   :root[data-skin="cat"] #screen-game .game:not(:has(.board[data-n="9"])) .side { margin-top: 6px; }
   :root[data-skin="cat"] #screen-game .board-col:not(:has(.board[data-n="9"])) .info { margin-bottom: 6px; }
+}
+@media (max-width: 400px) {
+  :root[data-skin="cat"] { --cat-page-pad: 6px; }
 }
