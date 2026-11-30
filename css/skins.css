@@ -357,7 +357,7 @@
 :root[data-skin="cat"] .board[data-n="9"] .cell .val { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.7); }
 
 /* 판 위 고양이 : 동그란 얼굴 대신 큰 고양이가 판 위로 몸을 내밀고 손을 흔듭니다
-   ::before 흔드는 앞발 (몸 뒤) · ::after 몸 (가끔 눈 깜빡) */
+   ::before 흔드는 앞발 (몸 앞) · ::after 몸 (가끔 눈 깜빡) */
 :root[data-skin="cat"] .hero { overflow: visible; }
 :root[data-skin="cat"] .hero-face {
   position: relative;
@@ -381,11 +381,11 @@
 }
 :root[data-skin="cat"] .hero-face::before {
   width: 40%; height: 52%;
-  left: 6%; top: 18%;
+  left: 2%; top: 22%;
   background: url("../img/cat-skin/cat-paw.webp") center bottom / contain no-repeat;
   transform-origin: 50% 95%;
   animation: cat-wave 1.6s ease-in-out infinite;
-  z-index: -1;
+  z-index: 1;                      /* 소매가 목도리 · 몸 위로 오게 */
 }
 :root[data-skin="cat"] .hero-face { isolation: isolate; }
 /* 휴대폰 크기 규칙(#screen-game .hero-face)보다 앞서게 */

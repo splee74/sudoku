@@ -13,7 +13,7 @@ GPT 로 만든 원본 그림(img/ 바로 아래의 큰 png)을 정리해서 img/
   nobt01.png          숫자 고르는 단추 (고양이 귀 키)
 """
 import os
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'img')
 OUT = os.path.join(ROOT, 'cat-skin')
@@ -67,6 +67,17 @@ def warp(im, xs, ys, txs, tys):
     return out
 
 
+def blink_eyes(body_path, blink_path):
+    """몸 그림에 눈 감은 그림의 두 눈 자리만 덮은 그림 (원본 1254×1254 기준 눈 자리)"""
+    body = Image.open(body_path).convert('RGBA')
+    blink = Image.open(blink_path).convert('RGBA')
+    mask = Image.new('L', body.size, 0)
+    d = ImageDraw.Draw(mask)
+    for cx, cy, rx, ry in ((645, 440, 130, 105), (950, 545, 100, 92)):  # 왼눈, 오른눈
+        d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), 255)
+    return Image.composite(blink, body, mask.filter(ImageFilter.GaussianBlur(14)))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
 
@@ -83,12 +94,12 @@ def main():
     t = [0, M, M + B, M + 2 * B, M + 3 * B, M * 2 + 3 * B]
     save(warp(board, xs, ys, t, t), 'board', 900, q=86)
 
-    # 고양이 : 몸과 눈 감은 몸은 같은 자리로 잘라야 겹칩니다
+    # 고양이 : 눈 감은 그림은 옷 · 목도리 모양이 몸 그림과 달라서,
+    # 몸 그림 위에 눈 감은 그림의 눈 부분만 (가장자리를 흐리게) 덮어 만듭니다.
+    # 두 원본은 머리 자리가 같습니다 (눈 밖 머리 부분을 맞춰 보니 어긋남 0)
     body = clean(Image.open(src('cat-body')))
-    blink = clean(Image.open(src('cat-blink')))
-    l1, t1, r1, b1 = bbox(body)
-    l2, t2, r2, b2 = bbox(blink)
-    box = (min(l1, l2), min(t1, t2), max(r1, r2), max(b1, b2))
+    blink = clean(blink_eyes(src('cat-body'), src('cat-blink')))
+    box = bbox(body)
     print('cat box', box)
     save(body.crop(box), 'cat-body', 520)
     save(blink.crop(box), 'cat-blink', 520)
