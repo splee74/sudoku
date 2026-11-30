@@ -1489,9 +1489,7 @@
       cellEls[i].style.setProperty('--id', ((r + c) * step + 150) + 'ms');
     }
     window.clearTimeout(introTimer);
-    board.classList.remove('intro');
-    void board.offsetWidth; // 움직임을 처음부터 다시 틀기 위한 한 줄
-    board.classList.add('intro');
+    S.Effects.restart(board, 'intro');
     introTimer = window.setTimeout(function () {
       board.classList.remove('intro');
     }, (2 * (n - 1)) * step + 1100);
@@ -1677,9 +1675,7 @@
       var dist = Math.abs(Math.floor(cells[i] / n) - or) + Math.abs(cells[i] % n - oc);
       if (dist > max) max = dist;
       el.style.setProperty('--d', dist * 30 + 'ms');
-      el.classList.remove('wave');
-      void el.offsetWidth;
-      el.classList.add('wave');
+      S.Effects.restart(el, 'wave');
     }
     return max * 30 + 500;
   }
@@ -1690,9 +1686,7 @@
     for (var i = 0; i < n * n; i++) {
       var el = cellEls[i];
       el.style.setProperty('--d', (Math.floor(i / n) + i % n) * STEP + 'ms');
-      el.classList.remove('win-flip');
-      void el.offsetWidth;
-      el.classList.add('win-flip');
+      S.Effects.restart(el, 'win-flip');
     }
     return (n - 1) * 2 * STEP + DUR;
   }
@@ -1817,9 +1811,7 @@
   function flash(idx, name) {
     var el = cellEls[idx];
     if (!el) return;
-    el.classList.remove(name);
-    void el.offsetWidth; // 효과를 처음부터 다시 틀기 위한 한 줄
-    el.classList.add(name);
+    S.Effects.restart(el, name); // 효과를 처음부터 다시 틀기 (js/effects.js)
   }
 
   /* ---------------- 시간 · 잠시 멈춤 ---------------- */
@@ -3110,6 +3102,31 @@
     // 창 바깥의 어두운 부분을 눌러도 닫힙니다
     if (t.id && t.id.indexOf('sheet-') === 0) closeSheets();
   });
+
+  /* 휴대폰 게임 화면의 판 크기 : 판 줄(.board-col)과 판 칸(.board-fit)의 크기를 재서 CSS 변수로 넣습니다
+       .board-col 에 --col-w · --col-h (고양이 스킨이 판 · 막대 크기 계산에 씀, css/skins.css)
+       .board-fit 에 --fit = 가로 · 세로 중 짧은 쪽 (그 정사각형이 판, css/style.css)
+     컨테이너 쿼리(cqw · cqh)로 하면 숫자를 누를 때마다 화면 계산이 15배쯤 느려져서 이렇게 합니다.
+     크기가 바뀔 때만 다시 재고, 화면을 그리기 전에 불리므로 깜빡이지 않습니다. */
+  (function fitBoard() {
+    if (typeof ResizeObserver === 'undefined') return;
+    var col = document.querySelector('#screen-game .board-col');
+    var fit = document.querySelector('#screen-game .board-fit');
+    if (!col || !fit) return;
+    var ro = new ResizeObserver(function (list) {
+      list.forEach(function (en) {
+        var w = en.contentRect.width, h = en.contentRect.height;
+        if (en.target === col) {
+          col.style.setProperty('--col-w', w + 'px');
+          col.style.setProperty('--col-h', h + 'px');
+        } else {
+          fit.style.setProperty('--fit', Math.max(0, Math.min(w, h)) + 'px');
+        }
+      });
+    });
+    ro.observe(col);
+    ro.observe(fit);
+  })();
 
   $('board').addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('.cell') : null;

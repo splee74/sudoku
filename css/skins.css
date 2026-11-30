@@ -504,19 +504,23 @@
 /* ---------- 고양이 도장 : 휴대폰에서 고양이 · 막대 · 판 · 나무판을 틈 없이 붙이기 ----------
    판 칸(.board-fit)이 남는 세로 공간을 다 차지하면 판 위아래에 틈이 생기므로,
    판 크기를 직접 계산하고 남는 공간은 맨 위(고양이 머리 쪽)로 보냅니다.
-   판 크기 = 가로 폭과 (세로 공간 − 고양이 줄 − 막대) 중 작은 쪽 */
+   판 크기 = 가로 폭과 (세로 공간 − 고양이 줄 − 막대) 중 작은 쪽
+   --col-w · --col-h : 판 줄(.board-col)의 너비 · 높이 (js/ui.js 의 fitBoard 가 재서 넣음.
+   컨테이너 쿼리 cqw · cqh 를 쓰면 숫자를 누를 때마다 화면 계산이 아주 느려져서 바꿈) */
 @media (max-width: 899px) {
   :root[data-skin="cat"] {
     --cat-hero-h: clamp(38px, 6.6dvh, 60px);
-    --hud-h: calc(100cqw * 111 / 900);
     --cat-page-pad: 12px;            /* css/style.css 의 게임 화면 .page 좌우 여백 */
   }
   :root[data-skin="cat"] #screen-game .game { gap: 0; }
-  :root[data-skin="cat"] #screen-game .board-col { container-type: size; gap: 0; justify-content: flex-end; }
+  :root[data-skin="cat"] #screen-game .board-col {
+    --hud-h: calc(var(--col-w, 100vw) * 111 / 900);
+    gap: 0; justify-content: flex-end;
+  }
   :root[data-skin="cat"] #screen-game .hero { height: var(--cat-hero-h); }
   :root[data-skin="cat"] #screen-game .board-fit {
     flex: none; min-height: 0;
-    height: min(100cqw, 100cqh - var(--cat-hero-h) - var(--hud-h));
+    height: min(var(--col-w, 100vw), var(--col-h, 100vh) - var(--cat-hero-h) - var(--hud-h));
   }
   /* 고양이 아랫단은 막대 뒤로 살짝 숨김 (몸이 막대 위에 얹힌 모양) */
   :root[data-skin="cat"] #screen-game .hero-face { margin-bottom: calc(var(--hud-h) * -0.3); }
@@ -525,10 +529,10 @@
   :root[data-skin="cat"] #screen-game .board-col:has(.board[data-n="9"]) .board-fit {
     width: calc(100% + 2 * var(--cat-page-pad));
     margin-inline: calc(-1 * var(--cat-page-pad));
-    height: min(100cqw + 2 * var(--cat-page-pad), 100cqh - var(--cat-hero-h) - var(--hud-h));
+    height: min(var(--col-w, 100vw) + 2 * var(--cat-page-pad), var(--col-h, 100vh) - var(--cat-hero-h) - var(--hud-h));
   }
   /* 판 그림 위아래의 투명한 여백만큼 막대 · 나무판을 판 쪽으로 당깁니다 (9×9 판 그림일 때) */
-  :root[data-skin="cat"] #screen-game .board-col:has(.board[data-n="9"]) .info { margin-bottom: -3cqw; }
+  :root[data-skin="cat"] #screen-game .board-col:has(.board[data-n="9"]) .info { margin-bottom: calc(var(--col-w, 100vw) * -0.03); }
   :root[data-skin="cat"] #screen-game .game:has(.board[data-n="9"]) .side { margin-top: -12px; }
   :root[data-skin="cat"] #screen-game .game:not(:has(.board[data-n="9"])) .side { margin-top: 6px; }
   :root[data-skin="cat"] #screen-game .board-col:not(:has(.board[data-n="9"])) .info { margin-bottom: 6px; }

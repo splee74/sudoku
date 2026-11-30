@@ -1186,11 +1186,15 @@ button.grade-row:hover, button.grade-row:active { background: var(--peer); }
   html body[data-screen="game"] #screen-game { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   body[data-screen="game"] .gradebar { flex: none; margin-bottom: 6px; }
   #screen-game .game { flex: 1 1 auto; min-height: 0; gap: 8px; }
-  #screen-game .board-col { flex: 1 1 auto; min-height: 0; gap: 6px; }
+  /* contain: size : 안에 든 것과 상관없이 남는 공간만큼 (판 크기 계산이 돌고 돌지 않게) */
+  #screen-game .board-col { flex: 1 1 auto; min-height: 0; gap: 6px; contain: size; }
   #screen-game .hero, #screen-game .info, #screen-game .side { flex: none; }
   /* 판 : 남는 공간의 가로·세로 중 짧은 쪽에 맞춘 정사각형 */
-  #screen-game .board-fit { flex: 1 1 auto; min-height: 120px; container-type: size; align-items: center; }
-  #screen-game .board-wrap { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+  /* --fit : .board-fit 의 가로 · 세로 중 짧은 쪽 (js/ui.js 의 fitBoard 가 재서 넣음)
+     예전에는 컨테이너 쿼리(container-type: size, cqw · cqh)로 했는데, 그러면 칸 하나만 바뀌어도
+     판 전체 화면 계산이 15배쯤 느려져서 숫자를 누른 뒤 반응이 늦었음 */
+  #screen-game .board-fit { flex: 1 1 auto; min-height: 120px; contain: size; align-items: center; }
+  #screen-game .board-wrap { width: var(--fit, 100%); height: var(--fit, auto); }
   #screen-game .board, #screen-game .board.small-pad { width: 100%; }
   #screen-game .side { gap: 8px; }
   #screen-game #btn-new { min-height: 52px; padding: 6px 20px; font-size: 21px; }

@@ -294,11 +294,27 @@
     if (board) board.classList.remove('fx-lose', 'fx-shake');
   }
 
+  /* 효과를 처음부터 다시 틀기 : 이름표(cls)를 떼고, 화면을 한 번 그린 뒤 다시 붙입니다.
+     (예전처럼 떼자마자 void el.offsetWidth 로 화면을 억지로 다시 계산하고 붙이면,
+      줄 · 상자를 채울 때 칸마다 화면 계산을 수십 번 해서 숫자 누른 뒤 반응이 1초 가까이 늦었음.
+      지금은 한 번에 모아서 다음 화면에 다 같이 붙이므로 계산은 한 번) */
+  var replayList = [];
   function restart(el, cls) {
     if (!el) return;
     el.classList.remove(cls);
-    void el.offsetWidth; // 효과를 처음부터 다시 틀기 위한 한 줄
-    el.classList.add(cls);
+    for (var i = 0; i < replayList.length; i++) {
+      if (replayList[i][0] === el && replayList[i][1] === cls) return;
+    }
+    replayList.push([el, cls]);
+    if (replayList.length === 1) {
+      // 한 번 기다리면 아직 떼기 전 화면이라, 두 번 기다립니다 (뗀 화면이 그려진 뒤 붙이기)
+      root.requestAnimationFrame(function () { root.requestAnimationFrame(replayNow); });
+    }
+  }
+  function replayNow() {
+    var list = replayList;
+    replayList = [];
+    for (var i = 0; i < list.length; i++) list[i][0].classList.add(list[i][1]);
   }
 
   /* ---------------- 그 밖의 꾸밈 효과 ----------------

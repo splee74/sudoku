@@ -52,9 +52,7 @@
   }
 
   function restart(el, cls) {
-    el.classList.remove(cls);
-    void el.offsetWidth; // 움직임을 처음부터 다시 틀기 위한 한 줄
-    el.classList.add(cls);
+    S.Effects.restart(el, cls); // 움직임을 처음부터 다시 틀기 (화면을 억지로 다시 계산하지 않게, js/effects.js)
   }
 
   function draw(m, animate) {
