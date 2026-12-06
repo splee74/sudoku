@@ -113,9 +113,8 @@
     root.clearTimeout(moodTimer);
     draw(m, true);
     if (els()) {
-      // 표정에 맞는 몸짓 (틀리면 흔들, 기쁘면 폴짝, 울면 들썩)
-      var move = m === 'angry' || m === 'surprise' ? 'hero-shake' : m === 'cry' ? 'hero-sob' : m === 'curious' ? 'hero-tilt' : 'hero-hop';
-      restart(face, move);
+      // 표정에 맞는 몸짓 (기쁘면 폴짝, 갸웃). 틀리거나 실패해서 놀란 고양이는 움직이지 않음
+      if (m !== 'angry' && m !== 'surprise' && m !== 'cry') restart(face, m === 'curious' ? 'hero-tilt' : 'hero-hop');
     }
     say(pick(LINES[kind] || ['']), ms === 0 ? 0 : Math.max(1400, (ms || 1400) + 400));
     if (ms === 0) return;
