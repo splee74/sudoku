@@ -487,6 +487,14 @@ button.chip:disabled { cursor: default; }
   text-align: center;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
 }
+.modal-icon {
+  width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 56px; line-height: 1;
+  border: 3px solid var(--tier, var(--line));
+  background: color-mix(in srgb, var(--tier, transparent) 15%, var(--surface));
+}
+.modal-icon.locked { filter: grayscale(1); opacity: 0.7; }
+.modal-icon:not([hidden]) + .modal-text { text-align: center; }
 .modal-text { margin: 0 0 20px; font-size: 22px; font-weight: 600; white-space: pre-line; }
 .modal-actions { display: flex; gap: 10px; }
 .modal-actions .btn { font-size: 22px; }
@@ -736,8 +744,10 @@ button.grade-row:hover, button.grade-row:active { background: var(--peer); }
 .badge-tile {
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
   padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  min-width: 0; opacity: 0.55;
+  min-width: 0; opacity: 0.55; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform 0.1s;
 }
+.badge-tile:active { transform: scale(0.95); }
 .badge-tile.got { opacity: 1; border: 2px solid var(--grade); }
 .badge-tile b { font-size: 16px; line-height: 1.25; }
 .badge-icon { font-size: 30px; line-height: 1.2; }

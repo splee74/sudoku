@@ -160,6 +160,7 @@
   /* ---------------- 확인 창 ---------------- */
   var modalOk = null, modalCancel = null;
   function showModal(text, okText, cancelText, onOk, onCancel) {
+    $('modal-icon').hidden = true;
     $('modal-text').textContent = text;
     $('modal-ok').textContent = okText;
     $('modal-cancel').textContent = cancelText || '';
@@ -799,11 +800,33 @@
     desc.className = 'badge-desc';
     desc.textContent = got ? dayLabel(got) + ' 받음' : b.desc;
     el.title = b.desc;
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
     el.setAttribute('aria-label', b.name + ', ' + b.desc + (got ? ', 받음' : ', 아직 못 받음'));
+    el.addEventListener('click', function () { showBadgeInfo(b); });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showBadgeInfo(b); }
+    });
     el.appendChild(icon);
     el.appendChild(name);
     el.appendChild(desc);
     return el;
+  }
+  /* 배지 칸을 누르면 : 큰 그림 · 이름 · 등급 · 받는 방법 · 받은 날 */
+  function showBadgeInfo(b) {
+    var got = data.badges[b.id];
+    var t = S.Badges.tierOf(b);
+    showModal(
+      b.name + '\n' + t.icon + ' ' + t.name + ' · ' + t.hint + '\n\n' +
+      (got ? '' : '받는 방법 : ') + b.desc + '\n\n' +
+      (got ? '🎉 ' + dayLabel(got) + ' 받았어요' : '🔒 아직 못 받았어요'),
+      '닫기'
+    );
+    var icon = $('modal-icon');
+    icon.textContent = got ? b.icon : '🔒';
+    icon.classList.toggle('locked', !got);
+    icon.style.setProperty('--tier', t.color);
+    icon.hidden = false;
   }
   function renderBadges() {
     $('record-badge-count').textContent = S.Badges.count(data) + ' / ' + S.Badges.LIST.length;
