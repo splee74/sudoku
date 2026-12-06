@@ -123,6 +123,10 @@
    *   withBest : 최고 기록을 같이 보여 줌
    *   pick     : 줄을 눌러서 등급을 고를 수 있게 함
    */
+  function gradeEmblem(g) {
+    var n = typeof g.char === 'number' ? g.char : 0;
+    return 'img/grades/e' + (n < 10 ? '0' : '') + n + '.webp';
+  }
   function renderGradeList(box, withBest, pick) {
     box.innerHTML = '';
     C.GRADES.forEach(function (g, i) {
@@ -134,10 +138,10 @@
       var locked = !Progress.isUnlocked(data, i);
       row.className = 'grade-row' + (pick ? ' grade-pick' : '') + (i === data.gradeIndex ? ' now' : '') + (locked ? ' locked' : '');
       var name = document.createElement('b');
-      // 등급 이름 앞에 왕관 그림 (img/icons/crown.webp)
+      // 등급 이름 앞에 등급 문장 (img/grades/e00~e13.webp : tools/make_grade_emblems.py, 번호는 등급의 char)
       var crown = document.createElement('img');
       crown.className = 'grade-crown';
-      crown.src = 'img/icons/crown.webp';
+      crown.src = gradeEmblem(g);
       crown.alt = '';
       crown.draggable = false;
       name.appendChild(crown);
