@@ -134,12 +134,19 @@
       var locked = !Progress.isUnlocked(data, i);
       row.className = 'grade-row' + (pick ? ' grade-pick' : '') + (i === data.gradeIndex ? ' now' : '') + (locked ? ' locked' : '');
       var name = document.createElement('b');
-      name.textContent = g.name;
+      // 등급 이름 앞에 왕관 그림 (img/icons/crown.webp)
+      var crown = document.createElement('img');
+      crown.className = 'grade-crown';
+      crown.src = 'img/icons/crown.webp';
+      crown.alt = '';
+      crown.draggable = false;
+      name.appendChild(crown);
+      name.appendChild(document.createTextNode(g.name));
       name.style.background = g.color;
       var info = document.createElement('span');
       // 9×9 등급이 여러 개라서 빈칸 수로 어려운 정도를 구분해 보여 줍니다
       info.textContent = (locked ? '🔒 ' : '') + g.size + '×' + g.size + ' · 빈칸 ' + (g.size * g.size - g.givens) + '칸' +
-        (!withBest && i === data.gradeIndex ? ' · 지금 하는 등급' : !withBest && pick && !locked ? ' · 눌러서 하기' : '');
+        (!withBest && i === data.gradeIndex ? ' · 지금 하는 등급' : !withBest && pick && !locked ? ' · 등급 바꿔하기' : '');
       row.appendChild(name);
       row.appendChild(info);
       if (withBest) {
