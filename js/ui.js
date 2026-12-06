@@ -3333,6 +3333,12 @@
   document.addEventListener('touchmove', function (e) {
     if (e.touches && e.touches.length > 1) e.preventDefault();
   }, { passive: false });
+  /* 길게 누르면 뜨는 휴대폰 메뉴(복사 · 번역 · 모두 선택 · 그림 저장)를 막습니다 (입력칸은 빼고) */
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
+    e.preventDefault();
+  });
   // 화면을 만지면 다시 뒤로 가기를 받을 준비를 합니다
   //   (손가락을 뗄 때 · 마우스를 누를 때 · 키를 누를 때 : 크롬이 "사용자가 만졌다"고 인정하는 때)
   ['pointerup', 'touchend', 'mousedown', 'click', 'keydown'].forEach(function (type) {

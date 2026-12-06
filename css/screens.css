@@ -785,19 +785,22 @@ body[data-screen="game"]::after {
 .crown-item.got .crown-cap { color: var(--ink); }
 :root[data-theme="dark"] .crown-cap { border-top-color: #4a4f58; }
 
-/* ---------- 랭킹 · 배지 화면 배경 : 홈과 같은 밤의 숫자도장 마당 (img/cat-skin/bg-night.webp) ----------
-   글씨가 잘 보이게 내용 뒤에 반투명 판을 깝니다 (내 기록 화면은 원래 바탕 그대로) */
+/* ---------- 랭킹 · 배지 · 내 기록 화면 배경 : 홈과 같은 밤의 숫자도장 마당 (img/cat-skin/bg-night.webp) ----------
+   글씨가 잘 보이게 내용 뒤에 반투명 판을 깝니다 */
 body[data-screen="ranking"],
-body[data-screen="badges"] { background: transparent; }
+body[data-screen="badges"],
+body[data-screen="record"] { background: transparent; }
 body[data-screen="ranking"]::before,
-body[data-screen="badges"]::before {
+body[data-screen="badges"]::before,
+body[data-screen="record"]::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     linear-gradient(rgba(20, 14, 30, 0.1), rgba(20, 14, 30, 0.35)),
     url("../img/cat-skin/bg-night.webp") 50% 20% / cover no-repeat;
 }
 body[data-screen="ranking"] #screen-ranking,
-body[data-screen="badges"] #screen-badges {
+body[data-screen="badges"] #screen-badges,
+body[data-screen="record"] #screen-record {
   background: rgba(255, 251, 244, 0.9);
   border-radius: 20px;
   padding: 12px 14px 16px;
@@ -805,7 +808,8 @@ body[data-screen="badges"] #screen-badges {
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 :root[data-theme="dark"] body[data-screen="ranking"] #screen-ranking,
-:root[data-theme="dark"] body[data-screen="badges"] #screen-badges { background: rgba(28, 27, 34, 0.9); }
+:root[data-theme="dark"] body[data-screen="badges"] #screen-badges,
+:root[data-theme="dark"] body[data-screen="record"] #screen-record { background: rgba(28, 27, 34, 0.9); }
 
 /* 휴대폰 게임 화면 등급 줄 : "11월 30일 · 1단계" 같은 오늘의 퍼즐 날짜가 잘리지 않게 양옆 여백을 조금 줄입니다 */
 @media (max-width: 899px) {
