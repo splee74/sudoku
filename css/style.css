@@ -505,6 +505,11 @@ button.chip:disabled { cursor: default; }
 }
 .modal-icon.locked { filter: grayscale(1); opacity: 0.7; }
 .modal-icon:not([hidden]) + .modal-text { text-align: center; }
+/* 배지 설명 창 : 보통 확인 창의 반 크기 */
+#modal.badge-info .modal-box { max-width: 240px; padding: 16px 14px 14px; border-radius: 16px; }
+#modal.badge-info .modal-icon { width: 56px; height: 56px; font-size: 32px; border-width: 2px; margin-bottom: 8px; }
+#modal.badge-info .modal-text { font-size: 15px; margin-bottom: 12px; line-height: 1.4; }
+#modal.badge-info .modal-actions .btn { font-size: 16px; padding-top: 8px; padding-bottom: 8px; min-height: 0; }
 .modal-text { margin: 0 0 20px; font-size: 22px; font-weight: 600; white-space: pre-line; }
 .modal-actions { display: flex; gap: 10px; }
 .modal-actions .btn { font-size: 22px; }

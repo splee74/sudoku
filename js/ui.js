@@ -161,6 +161,7 @@
   var modalOk = null, modalCancel = null;
   function showModal(text, okText, cancelText, onOk, onCancel) {
     $('modal-icon').hidden = true;
+    $('modal').classList.remove('badge-info');
     $('modal-text').textContent = text;
     $('modal-ok').textContent = okText;
     $('modal-cancel').textContent = cancelText || '';
@@ -827,6 +828,7 @@
     icon.classList.toggle('locked', !got);
     icon.style.setProperty('--tier', t.color);
     icon.hidden = false;
+    $('modal').classList.add('badge-info');
   }
   function renderBadges() {
     $('record-badge-count').textContent = S.Badges.count(data) + ' / ' + S.Badges.LIST.length;
