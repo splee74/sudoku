@@ -30,5 +30,7 @@ img/story/*
 !img/btn-new.webp
 # 고양이 도장 스킨 그림 : tools/make_cat_skin.py 가 img/ 의 GPT 원본(png, 올리지 않음)으로 만듦
 !img/cat-skin/
-# 등급 문장 : tools/make_grade_emblems.py 가 원본 img/18885.png(올리지 않음)에서 잘라 냄
+# 등급 왕관 : tools/make_grade_emblems.py 가 원본 img/crown01.png(올리지 않음)에서 잘라 냄
 !img/grades/
+# 홈 카드 : tools/make_home_cards.py 가 원본 img/ui01.png(올리지 않음)로 만듦
+!img/home/

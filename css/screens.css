@@ -155,43 +155,53 @@ body:not([data-screen="game"]) .page { padding-top: 8px; padding-bottom: 12px; }
 /* 홈 화면은 위아래로 밀어도 화면이 올라가지 않게 (스크롤 막기) */
 html:has(body[data-screen="home"]) { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body[data-screen="home"] { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
-.screen-home .hcard { min-height: 0; height: clamp(176px, 24dvh, 196px); }
-.screen-home .hcard-art { font-size: clamp(40px, 6dvh, 58px); }
-.screen-home .hcard-art.hcard-prog { font-size: 16px; }
-/* 화면이 낮으면 카드 안의 그림(트로피)이 줄어들고, 아래 단추는 늘 보이게 */
-.screen-home .hcard-art { min-height: 0; overflow: hidden; }
-.screen-home .hcard-btn { flex: none; }
-.home-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* ---------- 홈 카드 : 오늘의 퍼즐 · 내 등급 ----------
+   카드는 그림(img/home/card-*.webp, 420×592 · 420×588) 한 장, 그 위에 글과 왕관을 % 자리로 올립니다.
+   --ch : 카드 높이 (화면이 낮으면 작게 — 아래 제목 · 새 게임 단추 자리 540px 를 남김 —, 두 장이 화면 너비 안에 들어가게). 글씨 크기도 이 높이에 맞춰 커지고 작아짐 */
+.home-cards {
+  --ch: min(clamp(150px, calc(100dvh - 540px), 260px), calc((100vw - 48px) / 2 * 592 / 420), calc((560px - 48px) / 2 * 592 / 420));
+  display: flex; justify-content: center; gap: 6px; flex: none;
+}
 .hcard {
-  position: relative; overflow: hidden;
-  min-height: 190px; padding: 12px;
-  border: 0; border-radius: 20px;
-  display: flex; flex-direction: column; align-items: flex-start; text-align: left;
-  box-shadow: 0 4px 14px rgba(40, 30, 10, 0.12);
+  position: relative; flex: none;
+  height: var(--ch); width: calc(var(--ch) * 420 / 592);
+  padding: 0; border: 0; border-radius: 0;
+  background: transparent center / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 8px rgba(20, 10, 40, 0.35));
+  color: #fff; font-weight: 800;
+  transition: transform 0.12s;
 }
-.hcard:active { transform: scale(0.98); }
-.hcard-label { font-size: 15px; font-weight: 700; opacity: 0.85; }
-.hcard-title { font-size: 26px; font-weight: 800; line-height: 1.2; }
-.hcard-art { flex: 1; align-self: center; display: flex; align-items: center; justify-content: center; font-size: 58px; line-height: 1; padding: 6px 0; }
+.hcard:active { transform: scale(0.97); }
+.hcard-daily { background-image: url("../img/home/card-daily.webp"); }
+.hcard-grade { background-image: url("../img/home/card-grade.webp"); }
+.hcard > * { position: absolute; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; }
+/* 날짜 : 흰 글씨에 남색 테두리 */
+.hcard-daily .hcard-title {
+  top: 36.5%;
+  font-size: calc(var(--ch) * 0.105); line-height: 1;
+  -webkit-text-stroke: calc(var(--ch) * 0.012) #14286e; paint-order: stroke fill;
+  text-shadow: 0 calc(var(--ch) * 0.012) calc(var(--ch) * 0.02) rgba(0, 0, 0, 0.45);
+}
+/* 등급 왕관 · 이름 · 승급 미션 */
+.hcard-crown { top: 41%; width: 40%; height: auto; -webkit-user-drag: none; filter: drop-shadow(0 3px 6px rgba(40, 0, 60, 0.5)); }
+.hcard-grade .hcard-title {
+  top: 57.5%;
+  font-size: calc(var(--ch) * 0.1); line-height: 1;
+  color: #ffd640;
+  -webkit-text-stroke: calc(var(--ch) * 0.013) #4a1e08; paint-order: stroke fill;
+  text-shadow: 0 calc(var(--ch) * 0.012) calc(var(--ch) * 0.02) rgba(0, 0, 0, 0.5);
+}
+.hcard-sub { top: 66.9%; font-size: calc(var(--ch) * 0.047); line-height: 1; font-weight: 800; }
+/* 단추 글 (단추 모양은 그림에 있음) */
 .hcard-btn {
-  align-self: stretch; text-align: center;
-  background: #ffffff; color: #1d4fa8; border-radius: 12px;
-  padding: 7px 4px; font-size: 18px; font-weight: 800;
+  top: 79.6%; left: 51%;
+  font-size: calc(var(--ch) * 0.075); line-height: 1;
+  -webkit-text-stroke: calc(var(--ch) * 0.008) rgba(10, 20, 70, 0.55); paint-order: stroke fill;
+  text-shadow: 0 calc(var(--ch) * 0.008) calc(var(--ch) * 0.012) rgba(0, 0, 0, 0.35);
 }
+.hcard-grade .hcard-btn { left: 50%; -webkit-text-stroke-color: rgba(50, 0, 80, 0.55); }
+.hcard-btn::after { content: " ▶"; font-size: 0.8em; }
 .hcard-btn[hidden] { display: none; }
-.hcard-daily {
-  background: linear-gradient(165deg, var(--surface) 35%, color-mix(in srgb, #5fc0f0 32%, var(--surface)));
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-.hcard-daily .hcard-btn { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
-.hcard-daily.done .hcard-btn { color: var(--accent); }
-.hcard-grade { background: linear-gradient(165deg, var(--grade), color-mix(in srgb, var(--grade) 70%, #000)); color: #fff; }
-.hcard-grade .hcard-btn { background: rgba(255, 255, 255, 0.22); color: #fff; }
-.hcard-prog { flex-direction: column; gap: 8px; font-size: 16px; font-weight: 700; }
-.hcard-grade .dots { gap: 5px; }
-.hcard-grade .dot { width: 15px; height: 15px; border-color: #fff; }
-.hcard-grade .dot.on { background: #fff; }
 
 /* 가운데 : 제목과 플레이 방법 (판 그림은 배경 .home-bg 에 깔려 있음) */
 .home-hero { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 6px 0; }

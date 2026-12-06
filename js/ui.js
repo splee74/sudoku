@@ -123,9 +123,9 @@
    *   withBest : 최고 기록을 같이 보여 줌
    *   pick     : 줄을 눌러서 등급을 고를 수 있게 함
    */
-  function gradeEmblem(g) {
-    var n = typeof g.char === 'number' ? g.char : 0;
-    return 'img/grades/e' + (n < 10 ? '0' : '') + n + '.webp';
+  /* 등급 왕관 그림 (img/grades/g0~g9.webp : tools/make_grade_emblems.py 가 img/crown01.png 에서 잘라 냄, 번호 = 등급 순서) */
+  function gradeEmblem(i) {
+    return 'img/grades/g' + Math.max(0, Math.min(9, i)) + '.webp';
   }
   function renderGradeList(box, withBest, pick) {
     box.innerHTML = '';
@@ -138,10 +138,10 @@
       var locked = !Progress.isUnlocked(data, i);
       row.className = 'grade-row' + (pick ? ' grade-pick' : '') + (i === data.gradeIndex ? ' now' : '') + (locked ? ' locked' : '');
       var name = document.createElement('b');
-      // 등급 이름 앞에 등급 문장 (img/grades/e00~e13.webp : tools/make_grade_emblems.py, 번호는 등급의 char)
+      // 등급 이름 앞에 등급 왕관
       var crown = document.createElement('img');
       crown.className = 'grade-crown';
-      crown.src = gradeEmblem(g);
+      crown.src = gradeEmblem(i);
       crown.alt = '';
       crown.draggable = false;
       name.appendChild(crown);
@@ -377,6 +377,8 @@
     var card = $('home-grade');
     card.style.setProperty('--grade', grade.color);
     $('home-grade-name').textContent = grade.name;
+    var crownSrc = gradeEmblem(data.gradeIndex);
+    if ($('home-grade-crown').getAttribute('src') !== crownSrc) $('home-grade-crown').src = crownSrc;
     if (next) {
       renderDots($('home-grade-dots'));
       $('home-grade-left').textContent = missionShort();

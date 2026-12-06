@@ -13,15 +13,15 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="스도쿠 승급전">
-  <link rel="stylesheet" href="css/style.css?v=111">
-  <link rel="stylesheet" href="css/skins.css?v=111">
-  <link rel="stylesheet" href="css/screens.css?v=111">
-  <link rel="stylesheet" href="css/about.css?v=111">
-  <link rel="stylesheet" href="css/fx.css?v=111">
-  <link rel="stylesheet" href="css/story.css?v=111">
+  <link rel="stylesheet" href="css/style.css?v=112">
+  <link rel="stylesheet" href="css/skins.css?v=112">
+  <link rel="stylesheet" href="css/screens.css?v=112">
+  <link rel="stylesheet" href="css/about.css?v=112">
+  <link rel="stylesheet" href="css/fx.css?v=112">
+  <link rel="stylesheet" href="css/story.css?v=112">
   <link rel="preload" as="image" href="img/gate-dojo.webp">
   <link rel="preload" as="image" href="img/gate-cast.webp">
-  <link rel="stylesheet" href="css/dark.css?v=111">
+  <link rel="stylesheet" href="css/dark.css?v=112">
   <!-- 다크 모드와 스킨을 화면이 뜨기 전에 먼저 입힙니다 (밝은 화면이 번쩍이지 않게) -->
   <script>
     (function () {
@@ -131,43 +131,18 @@
         <span class="attend-bar-go" id="home-attend-go">받기</span>
       </button>
 
+      <!-- 오늘의 퍼즐 · 내 등급 카드 : 그림은 img/home/card-*.webp (tools/make_home_cards.py 가 img/ui01.png 로 만듦)
+           날짜 · 등급 왕관(img/grades/g0~g9.webp) · 등급 이름 · 승급 미션 · 단추 글은 게임이 그림 위에 올립니다 -->
       <div class="home-cards">
-        <button type="button" class="hcard hcard-daily" id="home-daily">
-          <span class="hcard-label">오늘의 퍼즐</span>
+        <button type="button" class="hcard hcard-daily" id="home-daily" aria-label="오늘의 퍼즐">
           <span class="hcard-title" id="home-daily-date">11월 14일</span>
-          <!-- 달력 그림 (작은 스도쿠판이 그려진 오늘 날짜 장). 다 풀면 초록 도장이 찍힙니다 -->
-          <span class="hcard-art" aria-hidden="true">
-            <svg class="cal-art" viewBox="0 0 64 64">
-              <rect x="6" y="9" width="52" height="50" rx="8" fill="#fff" stroke="#d9cfbf" stroke-width="2"/>
-              <path d="M6 17a8 8 0 0 1 8-8h36a8 8 0 0 1 8 8v6H6Z" fill="#e5533d"/>
-              <rect x="18" y="4" width="5" height="11" rx="2.5" fill="#6b6257"/>
-              <rect x="41" y="4" width="5" height="11" rx="2.5" fill="#6b6257"/>
-              <g stroke="#cfc4b2" stroke-width="1.2">
-                <path d="M15 37h34M15 47h34M26 28v28M38 28v28"/>
-              </g>
-              <rect x="15" y="28" width="34" height="28" rx="2" fill="none" stroke="#8a7f70" stroke-width="2"/>
-              <g font-family="sans-serif" font-weight="800" font-size="8" text-anchor="middle">
-                <text x="20.5" y="35.5" fill="#2f7bd6">3</text>
-                <text x="43.5" y="35.5" fill="#33312c">1</text>
-                <text x="32" y="45" fill="#e5533d">7</text>
-                <text x="20.5" y="54.5" fill="#33312c">5</text>
-                <text x="43.5" y="54.5" fill="#35a66b">9</text>
-              </g>
-              <g class="cal-done">
-                <circle cx="50" cy="50" r="11" fill="#2f9e5b" stroke="#fff" stroke-width="2.5"/>
-                <path d="M44.5 50.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              </g>
-            </svg>
-          </span>
           <span class="hcard-btn" id="home-daily-btn">플레이</span>
         </button>
-        <button type="button" class="hcard hcard-grade" id="home-grade">
-          <span class="hcard-label">내 등급</span>
+        <button type="button" class="hcard hcard-grade" id="home-grade" aria-label="내 등급">
+          <img class="hcard-crown" id="home-grade-crown" src="img/grades/g0.webp" alt="" draggable="false">
           <span class="hcard-title" id="home-grade-name">하수</span>
-          <span class="hcard-art hcard-prog">
-            <span class="dots" id="home-grade-dots" aria-hidden="true"></span>
-            <span class="hcard-sub" id="home-grade-left"></span>
-          </span>
+          <span class="dots" id="home-grade-dots" aria-hidden="true" hidden></span>
+          <span class="hcard-sub" id="home-grade-left"></span>
           <span class="hcard-btn">승급 미션</span>
         </button>
       </div>
@@ -869,23 +844,23 @@
 
   <canvas id="confetti" hidden></canvas>
 
-  <script src="js/config.js?v=111"></script>
-  <script src="js/engine.js?v=111"></script>
-  <script src="js/game.js?v=111"></script>
-  <script src="js/progress.js?v=111"></script>
-  <script src="js/settings.js?v=111"></script>
-  <script src="js/skins.js?v=111"></script>
-  <script src="js/sound.js?v=111"></script>
-  <script src="js/music.js?v=111"></script>
-  <script src="js/effects.js?v=111"></script>
-  <script src="js/badges.js?v=111"></script>
-  <script src="js/shop.js?v=111"></script>
-  <script src="js/account.js?v=111"></script>
-  <script src="js/ranking.js?v=111"></script>
-  <script src="js/tutorial.js?v=111"></script>
-  <script src="js/story.js?v=111"></script>
-  <script src="js/hero.js?v=111"></script>
-  <script src="js/remind.js?v=111"></script>
-  <script src="js/ui.js?v=111"></script>
+  <script src="js/config.js?v=112"></script>
+  <script src="js/engine.js?v=112"></script>
+  <script src="js/game.js?v=112"></script>
+  <script src="js/progress.js?v=112"></script>
+  <script src="js/settings.js?v=112"></script>
+  <script src="js/skins.js?v=112"></script>
+  <script src="js/sound.js?v=112"></script>
+  <script src="js/music.js?v=112"></script>
+  <script src="js/effects.js?v=112"></script>
+  <script src="js/badges.js?v=112"></script>
+  <script src="js/shop.js?v=112"></script>
+  <script src="js/account.js?v=112"></script>
+  <script src="js/ranking.js?v=112"></script>
+  <script src="js/tutorial.js?v=112"></script>
+  <script src="js/story.js?v=112"></script>
+  <script src="js/hero.js?v=112"></script>
+  <script src="js/remind.js?v=112"></script>
+  <script src="js/ui.js?v=112"></script>
 </body>
 </html>
