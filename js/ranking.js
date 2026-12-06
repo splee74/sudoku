@@ -690,6 +690,12 @@
     if (x.crown) who.appendChild(el('span', 'rk-crown', '👑'));
     if (me) who.appendChild(el('span', 'rk-mine', '나'));
     var g = gradeOf(x.grade);
+    // 등급 왕관 (img/grades/g0~g9.webp, 번호 = 등급 순서) : 닉네임 뒤, 등급 이름 앞
+    var crown = el('img', 'rk-gcrown');
+    crown.src = 'img/grades/g' + Math.max(0, Math.min(C.GRADES.length - 1, x.grade || 0)) + '.webp';
+    crown.alt = '';
+    crown.draggable = false;
+    who.appendChild(crown);
     var chip = el('span', 'rk-grade', g.name);
     chip.style.setProperty('--c', g.color);
     who.appendChild(chip);

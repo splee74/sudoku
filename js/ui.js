@@ -379,6 +379,8 @@
     $('home-grade-name').textContent = grade.name;
     var crownSrc = gradeEmblem(data.gradeIndex);
     if ($('home-grade-crown').getAttribute('src') !== crownSrc) $('home-grade-crown').src = crownSrc;
+    // 카드 색도 등급마다 (img/home/card-grade-0~9.webp : tools/make_home_cards.py)
+    card.style.backgroundImage = 'url("img/home/card-grade-' + Math.max(0, Math.min(9, data.gradeIndex)) + '.webp")';
     if (next) {
       renderDots($('home-grade-dots'));
       $('home-grade-left').textContent = missionShort();

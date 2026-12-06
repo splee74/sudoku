@@ -7,7 +7,10 @@ img/home/card-daily.webp · card-grade.webp 로 저장합니다.
   - 단추에 그려진 글씨("플레이 ▶", "승급 미션 ▶")는 지웁니다.
     단추 글은 게임이 상황에 맞게 올립니다 (플레이 / 2단계 도전 / 등급 고르기 …, js/ui.js 의 renderHome)
   - 날짜 · 등급 왕관 · 등급 이름 · 승급 미션 글도 게임이 그 위에 올립니다 (css/screens.css 의 "홈 카드")
+  - 내 등급 카드는 등급마다 색을 바꾼 그림 card-grade-0 ~ 9.webp 도 만듭니다
+    (보라색 부분만 js/config.js 의 등급 색으로 다시 칠함. 금색 테두리 · 월계수 · 글씨 · 맨 위 보석은 그대로)
 """
+import re
 import os
 import sys
 import numpy as np
@@ -34,6 +37,51 @@ def erase(a, x0, y0, x1, y1):
     a[y0:y1, x0:x1] = lef[:, None] * (1 - t) + rig[:, None] * t
 
 
+def grade_colors():
+    """js/config.js 의 GRADES 에서 등급 색 (순서대로)"""
+    text = open(os.path.join(HERE, '..', 'js', 'config.js'), encoding='utf-8').read()
+    block = text[text.index('GRADES: ['):]
+    block = block[:block.index(']')]
+    return re.findall(r"color: '#([0-9a-fA-F]{6})'", block)
+
+
+def hsv(rgb):
+    mx = rgb.max(-1); mn = rgb.min(-1); d = mx - mn + 1e-6
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) / 6
+    return h, d / (mx + 1e-6), mx
+
+
+def from_hsv(h, s, v):
+    i = np.floor(h * 6) % 6; f = h * 6 - np.floor(h * 6)
+    p = v * (1 - s); q = v * (1 - f * s); t = v * (1 - (1 - f) * s)
+    choose = lambda *xs: np.select([i == k for k in range(6)], xs)
+    return np.stack([choose(v, q, p, p, t, v), choose(t, v, v, q, p, p), choose(p, p, t, v, v, q)], -1)
+
+
+REF_S, REF_V = 0.88, 0.60   # 카드 보라색의 가운데 값 (재 본 값)
+
+
+def recolor(card, hexcolor):
+    """보라색(색상 245~325도, 채도 0.3 넘음)만 등급 색으로 : 색상은 바꾸고, 채도 · 밝기는 등급 색 비율만큼"""
+    a = np.asarray(card).astype(float) / 255
+    rgb = a[..., :3]
+    h, s, v = hsv(rgb)
+    deg = h * 360
+    w = np.clip((s - 0.2) / 0.15, 0, 1) * np.clip(1 - np.maximum(0, np.abs(deg - 285) - 35) / 12, 0, 1)
+    H, W = w.shape
+    # 맨 위 보석 (카드 가운데 위)은 그대로
+    w[: int(H * 0.17), int(W * 0.40): int(W * 0.60)] = 0
+    t = np.array([int(hexcolor[i:i + 2], 16) for i in (0, 2, 4)]) / 255
+    th, ts, tv = [x.item() for x in hsv(t[None, None])]
+    ns = np.clip(s * min(1.2, ts / REF_S), 0, 1)
+    nv = np.clip(v * max(0.42, tv) / REF_V * 0.9, 0, 1)
+    new = from_hsv(np.full_like(h, th), ns, nv)
+    out = a.copy()
+    out[..., :3] = rgb * (1 - w[..., None]) + new * w[..., None]
+    return Image.fromarray((out * 255).clip(0, 255).astype(np.uint8))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     im = clean(Image.open(SRC))
@@ -57,6 +105,11 @@ def main():
         p = os.path.join(OUT, name + '.webp')
         card.save(p, 'WEBP', quality=86, method=6)
         print('%-11s %dx%d %d KB' % (name, card.width, card.height, os.path.getsize(p) // 1024))
+        if name == 'card-grade':
+            for i, c in enumerate(grade_colors()):
+                q = os.path.join(OUT, 'card-grade-%d.webp' % i)
+                recolor(card, c).save(q, 'WEBP', quality=86, method=6)
+                print('  card-grade-%d #%s %d KB' % (i, c, os.path.getsize(q) // 1024))
 
 
 if __name__ == '__main__':
