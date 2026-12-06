@@ -71,7 +71,7 @@
   }
 
   function progressText() {
-    if (!C.GRADES[data.gradeIndex + 1]) return '지금이 가장 높은 등급이에요';
+    if (!C.GRADES[data.gradeIndex + 1]) return '지금이 가장 높은 등급이다냥';
     var left = Progress.missions(data).filter(function (m) { return !m.done; });
     return '승급까지 남은 미션\n' + left.map(function (m) { return '· ' + m.text + ' (' + m.have + '/' + m.need + ')'; }).join('\n');
   }
@@ -84,8 +84,8 @@
     var next = C.GRADES[data.gradeIndex + 1];
     $('grades-title').textContent = '승급 미션';
     $('grades-note').textContent = next
-      ? grade.name + '에서 아래 미션을 모두 깨면 ' + next.name + '(으)로 올라가요.'
-      : '가장 높은 등급 ' + grade.name + '에 올랐어요! 🎉';
+      ? grade.name + '에서 아래 미션을 모두 깨면 ' + next.name + '(으)로 올라간다냥.'
+      : '가장 높은 등급 ' + grade.name + '에 올랐다냥! 🎉';
     if (next) {
       var ul = document.createElement('ul');
       ul.className = 'mission-list';
@@ -110,7 +110,7 @@
     }
     var tip = document.createElement('p');
     tip.className = 'sheet-note';
-    tip.textContent = '열린 등급은 눌러서 해 볼 수 있어요. 🔒 위 등급은 승급해야 열려요.';
+    tip.textContent = '열린 등급은 눌러서 해 볼 수 있다냥. 🔒 위 등급은 승급해야 열린다냥.';
     box.appendChild(tip);
     var ladder = document.createElement('div');
     ladder.className = 'grade-list';
@@ -413,8 +413,8 @@
       showScreen('game');
     }
     if (!cur) return go();
-    if (untouched(cur)) return ask('하던 판을 지우고\n새 게임을 시작할까요?', '새 게임', go);
-    showModal('하던 판은 실패로 기록됩니다.\n새 게임을 시작할까요?', '새 게임', '아니요', function () {
+    if (untouched(cur)) return ask('하던 판을 지우고\n새 게임을 시작할 거냥?', '새 게임', go);
+    showModal('하던 판은 실패로 기록된다냥.\n새 게임을 시작할 거냥?', '새 게임', '아니요', function () {
       abandon(cur, go);
     });
   }
@@ -430,7 +430,7 @@
     data.game = null;
     Progress.save(data);
     if (res.demoted) {
-      showModal('연속 ' + C.FAILS_TO_DEMOTE + '번 실패해서\n' + res.grade.name + '(으)로 내려왔어요.', '확인', '', next);
+      showModal('연속 ' + C.FAILS_TO_DEMOTE + '번 실패해서\n' + res.grade.name + '(으)로 내려왔다냥.', '확인', '', next);
     } else {
       next();
     }
@@ -597,10 +597,10 @@
     var note = accountMsg;
     if (!note && !u) {
       note = A.configured()
-        ? '로그인하면 휴대폰을 바꾸거나 앱을 지웠다 깔아도 등급과 기록이 그대로 남아요.'
-        : '로그인은 준비 중이에요. 지금은 기록이 이 기기에만 저장돼요.';
+        ? '로그인하면 휴대폰을 바꾸거나 앱을 지웠다 깔아도 등급과 기록이 그대로 남는다냥.'
+        : '로그인은 준비 중이다냥. 지금은 기록이 이 기기에만 저장된다냥.';
     }
-    if (!note && u) note = accountState === 'syncing' ? '기록을 맞추는 중…' : '기록이 계정에 저장되고 있어요.';
+    if (!note && u) note = accountState === 'syncing' ? '기록을 맞추는 중…' : '기록이 계정에 저장되고 있다냥.';
     $('login-note').textContent = note;
   }
 
@@ -636,13 +636,13 @@
   function pressLogin(id) {
     accountMsg = '';
     if (id === 'delete') {
-      showModal('계정에 저장된 기록과 로그인 정보를 지울까요?\n되돌릴 수 없어요.\n(이 기기에 있는 기록은 그대로 남아요)', '지우기', '아니요', function () {
+      showModal('계정에 저장된 기록과 로그인 정보를 지울 거냥?\n되돌릴 수 없다냥.\n(이 기기에 있는 기록은 그대로 남는다냥)', '지우기', '아니요', function () {
         S.Account.deleteAccount();
       });
       return;
     }
     if (id === 'logout') {
-      showModal('로그아웃할까요?\n기록은 이 기기에도 그대로 남아요.', '로그아웃', '아니요', function () {
+      showModal('로그아웃할 거냥?\n기록은 이 기기에도 그대로 남는다냥.', '로그아웃', '아니요', function () {
         S.Account.signOut();
       });
       return;
@@ -671,7 +671,7 @@
   function maybeAskLogin(grade) {
     if (!S.Account.configured() || S.Account.user() || accountState === 'restoring') return;
     welcomeAsk = false;
-    openLoginAsk('🛡️', grade.name + ' 승급을 축하해요!', LOGIN_ASK_TEXT);
+    openLoginAsk('🛡️', grade.name + ' 승급을 축하한다냥!', LOGIN_ASK_TEXT);
   }
   /* 로그인하지 않은 사람 : 홈에 들어오면 한 번만 로그인 + 닉네임을 권합니다.
      처음 깐 사람은 이야기 · 따라 하기를 마친 뒤, 원래 하던 사람은 앱을 켜고 홈에 왔을 때.
@@ -689,11 +689,11 @@
     welcomeState('2');
     welcomeAsk = true;
     if (st === '1') {
-      openLoginAsk('<img src="img/story/c/hero_joy.webp" alt="">', '어서 와요, 새 제자님!',
-        'Google로 로그인하고 닉네임을 정해 주세요. 랭킹에 내 이름이 올라가고, 휴대폰을 바꾸거나 앱을 지웠다 깔아도 기록이 그대로 이어져요.');
+      openLoginAsk('<img src="img/story/c/hero_joy.webp" alt="">', '어서 오라냥, 새 제자!',
+        'Google로 로그인하고 닉네임을 정해 달라냥. 랭킹에 내 이름이 올라가고, 휴대폰을 바꾸거나 앱을 지웠다 깔아도 기록이 그대로 이어진다냥.');
     } else {
-      openLoginAsk('<img src="img/story/c/master_smile.webp" alt="">', '지금까지의 기록을 지켜 두세요!',
-        'Google로 로그인하고 닉네임을 정하면 랭킹에 내 이름이 올라가요. 휴대폰을 바꾸거나 앱을 지웠다 깔아도 등급과 기록이 그대로 이어져요.');
+      openLoginAsk('<img src="img/story/c/master_smile.webp" alt="">', '지금까지의 기록을 지켜 두라냥!',
+        'Google로 로그인하고 닉네임을 정하면 랭킹에 내 이름이 올라간다냥. 휴대폰을 바꾸거나 앱을 지웠다 깔아도 등급과 기록이 그대로 이어진다냥.');
     }
     return true;
   }
@@ -742,7 +742,7 @@
     var u = S.Account.user(), box = $('gate-btns'), note = '';
     box.innerHTML = '';
     if (failed) {
-      note = '로그인을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 시도해 주세요.';
+      note = '로그인을 불러오지 못했다냥. 인터넷에 연결한 뒤 다시 해 보라냥.';
     } else if (gateLoading || accountState === 'restoring') {
       note = '로그인 상태를 확인하는 중…';
     } else if (accountState === 'busy') {
@@ -780,8 +780,8 @@
     accountState = status;
     accountMsg = status === 'error' ? msg || '' : '';
     if (status === 'error' && msg && screen !== 'record') appToast(msg);
-    if (status === 'in' && user && splashDone) appToast(user.name + '님, 반가워요!');
-    if (status === 'deleted') appToast('계정을 지웠어요');
+    if (status === 'in' && user && splashDone) appToast(user.name + '님, 반갑다냥!');
+    if (status === 'deleted') appToast('계정을 지웠다냥');
     if (status === 'in' && user) wasIn = true;
     if (gateOpen()) gateRender();
     else if ((status === 'out' || status === 'deleted') && wasIn && splashDone) {
@@ -827,7 +827,7 @@
     showModal(
       b.name + '\n' + t.icon + ' ' + t.name + ' · ' + t.hint + '\n\n' +
       (got ? '' : '받는 방법 : ') + b.desc + '\n\n' +
-      (got ? '🎉 ' + dayLabel(got) + ' 받았어요' : '🔒 아직 못 받았어요'),
+      (got ? '🎉 ' + dayLabel(got) + ' 받았다냥' : '🔒 아직 못 받았다냥'),
       '닫기'
     );
     var icon = $('modal-icon');
@@ -985,13 +985,13 @@
       if (!value) S.Remind.disable();
       else {
         S.Remind.enable().then(function (res) {
-          if (res.ok) return appToast('매일 한 번 알려 드릴게요 🐾');
+          if (res.ok) return appToast('매일 한 번 알려 주겠다냥 🐾');
           // 못 켰으면 스위치를 다시 끕니다
           Settings.set('remind', false);
           row.setAttribute('aria-checked', 'false');
-          appToast(res.why === 'denied' ? '알림이 막혀 있어요. 휴대폰 설정에서 알림을 허용해 주세요'
-            : res.why === 'install' ? '홈 화면에 설치한 앱에서만 매일 알림을 쓸 수 있어요'
-            : '이 기기에서는 매일 알림을 쓸 수 없어요');
+          appToast(res.why === 'denied' ? '알림이 막혀 있다냥. 휴대폰 설정에서 알림을 허용해 달라냥'
+            : res.why === 'install' ? '홈 화면에 설치한 앱에서만 매일 알림을 쓸 수 있다냥'
+            : '이 기기에서는 매일 알림을 쓸 수 없다냥');
         });
       }
     }
@@ -1123,10 +1123,10 @@
     if (ending) return;
     if (isDaily()) return askLeaveDaily(); // 오늘의 퍼즐 중에는 "승급전으로 돌아가기" 단추
     if (!game || game.status !== 'playing') return launch();
-    if (untouched()) return ask('지금 판을 지우고\n새 게임을 시작할까요?', '새 게임', function () {
+    if (untouched()) return ask('지금 판을 지우고\n새 게임을 시작할 거냥?', '새 게임', function () {
       if (!ending && game.status === 'playing') launch();
     });
-    showModal('하던 판은 실패로 기록됩니다.\n새 게임을 시작할까요?', '새 게임', '아니요', function () {
+    showModal('하던 판은 실패로 기록된다냥.\n새 게임을 시작할 거냥?', '새 게임', '아니요', function () {
       stopTimer();
       var before = data.totalScore;
       var res = Progress.recordLoss(data, game.score);
@@ -1136,7 +1136,7 @@
       game.status = 'lost';
       Progress.save(data);
       if (res.demoted) {
-        showModal('연속 ' + C.FAILS_TO_DEMOTE + '번 실패해서\n' + res.grade.name + '(으)로 내려왔어요.', '확인', '', launch);
+        showModal('연속 ' + C.FAILS_TO_DEMOTE + '번 실패해서\n' + res.grade.name + '(으)로 내려왔다냥.', '확인', '', launch);
       } else {
         launch();
       }
@@ -1149,7 +1149,7 @@
     if (ending || index === data.gradeIndex) return;
     if (!Progress.isUnlocked(data, index)) {
       var top = C.GRADES[data.reach];
-      return showModal('🔒 ' + C.GRADES[index].name + ' 등급은 아직 잠겨 있어요.\n먼저 ' + top.name + ' 등급의 승급 미션을 깨서\n승급해야 할 수 있어요.', '확인', '');
+      return showModal('🔒 ' + C.GRADES[index].name + ' 등급은 아직 잠겨 있다냥.\n먼저 ' + top.name + ' 등급의 승급 미션을 깨서\n승급해야 할 수 있다냥.', '확인', '');
     }
     persist();
     var cur = Game.isValidSaved(data.game) ? data.game : null;
@@ -1162,7 +1162,7 @@
       showScreen('game');
     }
     if (!cur || untouched(cur)) return go();
-    showModal('하던 판은 실패로 기록됩니다.\n' + C.GRADES[index].name + ' 등급으로 바꿀까요?\n(승급 미션 진행은 등급마다 그대로 남아요)', '바꾸기', '아니요', function () {
+    showModal('하던 판은 실패로 기록된다냥.\n' + C.GRADES[index].name + ' 등급으로 바꿀 거냥?\n(승급 미션 진행은 등급마다 그대로 남는다냥)', '바꾸기', '아니요', function () {
       abandon(cur, go);
     });
   }
@@ -1295,9 +1295,9 @@
       var em = document.createElement('em');
       em.textContent = n + '단계';
       info.appendChild(em);
-      info.appendChild(document.createTextNode('까지 올랐어요\n'));
+      info.appendChild(document.createTextNode('까지 올랐다냥\n'));
     } else {
-      info.appendChild(document.createTextNode('깰 때마다 같은 난이도의 다음 단계가 나와요\n'));
+      info.appendChild(document.createTextNode('깰 때마다 같은 난이도의 다음 단계가 나온다냥\n'));
     }
     info.appendChild(document.createTextNode(left + '단계 더 오르면 💡 힌트 ' + hints + '개'));
     $('stairs-go').textContent = (n + 1) + '단계 ' + (dailyLive(today) ? '이어서 하기' : '도전');
@@ -1352,14 +1352,14 @@
     t.innerHTML = '';
     var next = null;
     for (var gi = 0; gi < goals.length; gi++) if (count < Progress.goalDays(goals[gi], calMonth)) { next = goals[gi]; break; }
-    t.appendChild(document.createTextNode((calMonth === thisMonth ? '이번 달 ' : m + '월에 ') + count + '일 했어요'));
+    t.appendChild(document.createTextNode((calMonth === thisMonth ? '이번 달 ' : m + '월에 ') + count + '일 했다냥'));
     if (calMonth === thisMonth && next) {
       t.appendChild(document.createTextNode('\n' + (Progress.goalDays(next, calMonth) - count) + '일 더 하면 '));
       var bb = document.createElement('b');
       bb.textContent = next.name + '왕관 + 💡 힌트 ' + next.hints + '개';
       t.appendChild(bb);
     } else if (level) {
-      t.appendChild(document.createTextNode(' · ' + goals[level - 1].name + '왕관을 받았어요'));
+      t.appendChild(document.createTextNode(' · ' + goals[level - 1].name + '왕관을 받았다냥'));
     }
     // 지금까지 받은 왕관
     var cc = Progress.crownCounts(data);
@@ -1484,7 +1484,7 @@
   /* "승급전으로 돌아가기" 단추 : 하던 오늘의 퍼즐은 저장되니 가볍게 한 번만 묻습니다 */
   function askLeaveDaily() {
     if (game.status !== 'playing') return leaveDaily();
-    ask('승급전으로 돌아갈까요?\n오늘의 퍼즐은 저장돼서\n나중에 이어서 할 수 있어요.', '승급전으로 가기', function () {
+    ask('승급전으로 돌아갈 거냥?\n오늘의 퍼즐은 저장돼서\n나중에 이어서 할 수 있다냥.', '승급전으로 가기', function () {
       if (!ending && isDaily()) leaveDaily();
     });
   }
@@ -2032,7 +2032,7 @@
     var reviveLeft = won ? 0 : Progress.itemCount(data, 'revive');
     if (reviveLeft > 0) {
       window.setTimeout(function () {
-        showModal('틀린 숫자가 ' + C.MAX_MISTAKES + '번 나왔어요.\n💖 되살리기권을 쓰고\n이어서 할까요?\n(남은 되살리기권 ' + reviveLeft + '장)',
+        showModal('틀린 숫자가 ' + C.MAX_MISTAKES + '번 나왔다냥.\n💖 되살리기권을 쓰고\n이어서 할 거냥?\n(남은 되살리기권 ' + reviveLeft + '장)',
           '이어 하기', '그만하기', reviveGame, function () {
             settleGame(lastIdx, 150);
           });
@@ -2335,7 +2335,7 @@
         btn.disabled = false;
         return navigator.share({ files: [file], title: '스도쿠 승급전', text: all }).then(function () {
           // 사진을 보낸 뒤 : 친구가 눌러서 바로 들어올 수 있게 게임 링크도 보내기
-          showModal(['사진을 보냈어요! 📸', '친구가 바로 앱을 받을 수 있게', '앱 받기 링크도 보낼까요?', '(링크는 복사도 해 두었어요)']
+          showModal(['사진을 보냈다냥! 📸', '친구가 바로 앱을 받을 수 있게', '앱 받기 링크도 보낼 거냥?', '(링크는 복사도 해 뒀다냥)']
             .join(String.fromCharCode(10)),
             '🔗 링크 보내기', '괜찮아요', function () {
               shareTextOnly(text, url);
@@ -2357,8 +2357,8 @@
     }
     var all = text + String.fromCharCode(10) + url;
     copyText(all).then(function () {
-      appToast('기록과 게임 링크를 복사했어요. 카톡 대화창에 붙여 넣어 보내 주세요');
-    }, function () { appToast('이 기기에서는 공유할 수 없어요'); });
+      appToast('기록과 게임 링크를 복사했다냥. 카톡 대화창에 붙여 넣어 보내라냥');
+    }, function () { appToast('이 기기에서는 공유할 수 없다냥'); });
   }
   $('btn-share').addEventListener('click', shareResult);
 
@@ -2371,8 +2371,8 @@
     $('result-mark').className = 'result-mark' + (won ? '' : ' fail');
     $('result-title').textContent = won ? '성공!' : '실패';
     $('result-sub').textContent = won
-      ? (finished.daily ? '오늘의 퍼즐 ' + (finished.stage || 1) + '단계를 깼어요' : before.name + ' 한 판을 깼어요')
-      : '틀린 숫자가 ' + C.MAX_MISTAKES + '번 나왔어요';
+      ? (finished.daily ? '오늘의 퍼즐 ' + (finished.stage || 1) + '단계를 깼다냥' : before.name + ' 한 판을 깼다냥')
+      : '틀린 숫자가 ' + C.MAX_MISTAKES + '번 나왔다냥';
     $('result-time').textContent = formatTime(finished.elapsedMs);
     $('result-score').textContent = formatScore(finished.score);
     // 이기면 친구에게 자랑하기 단추
@@ -2396,15 +2396,15 @@
     if (finished.daily) {
       var lines = [];
       if (won) {
-        if (res.first) lines.push((res.guarded ? '🛡️ 보호권 ' + res.guarded + '장으로 연속 기록을 지켰어요\n' : '') + '오늘의 퍼즐 연속 ' + res.streak + '일째!');
-        if (res.month) lines.push('👑 이번 달 ' + res.month.days + '일 달성!\n' + res.month.goal.name + '왕관과 💡 힌트 ' + res.month.hints + '개를 받았어요');
-        if (res.bonus) lines.push('🎁 ' + res.stairs + '단계 돌파! 💡 힌트 ' + res.bonus + '개를 받았어요');
+        if (res.first) lines.push((res.guarded ? '🛡️ 보호권 ' + res.guarded + '장으로 연속 기록을 지켰다냥\n' : '') + '오늘의 퍼즐 연속 ' + res.streak + '일째!');
+        if (res.month) lines.push('👑 이번 달 ' + res.month.days + '일 달성!\n' + res.month.goal.name + '왕관과 💡 힌트 ' + res.month.hints + '개를 받았다냥');
+        if (res.bonus) lines.push('🎁 ' + res.stairs + '단계 돌파! 💡 힌트 ' + res.bonus + '개를 받았다냥');
         else lines.push('다음 선물까지 ' + Progress.stairsToBonus(res.stairs) + '단계');
-        if (res.noFast) lines.push('⏱️ 시간 단축권을 써서 이번 기록은 ⚡ 번개냥 순위에 오르지 않아요');
-        else if (res.fastBest) lines.push('⚡ 오늘 가장 빠른 기록! 번개냥 기록을 ' + formatTime(Math.floor(finished.elapsedMs / 1000) * 1000) + '로 바꿨어요');
+        if (res.noFast) lines.push('⏱️ 시간 단축권을 써서 이번 기록은 ⚡ 번개냥 순위에 오르지 않는다냥');
+        else if (res.fastBest) lines.push('⚡ 오늘 가장 빠른 기록! 번개냥 기록을 ' + formatTime(Math.floor(finished.elapsedMs / 1000) * 1000) + '로 바꿨다냥');
         if (res.bonus || res.month) S.Sound.play('hint');
       } else {
-        lines.push('등급에는 영향이 없어요\n같은 단계를 다시 도전할 수 있어요');
+        lines.push('등급에는 영향이 없다냥\n같은 단계를 다시 도전할 수 있다냥');
       }
       $('result-progress').textContent = lines.join('\n');
       // 선물까지의 계단 동그라미
@@ -2423,12 +2423,12 @@
     }
     $('btn-again').textContent = won && res.promoted ? grade.name + '에서 고고싱!' : '한!판!더!';
     if (won) {
-      if (res.promoted && res.replay) msg = '미션 완료! ' + grade.name + '(으)로 돌아왔어요';
+      if (res.promoted && res.replay) msg = '미션 완료! ' + grade.name + '(으)로 돌아왔다냥';
       else if (res.promoted) msg = '축! ' + grade.name + ' 승급!';
       else msg = progressText();
     } else {
-      msg = '괜찮아요, 실패해도 등급은 내려가지 않아요';
-      if (Progress.missions(data).some(function (m) { return m.type === 'streak' && !m.done; })) msg += '\n연달아 깨기 미션은 처음부터 다시 세요';
+      msg = '괜찮다냥, 실패해도 등급은 내려가지 않는다냥';
+      if (Progress.missions(data).some(function (m) { return m.type === 'streak' && !m.done; })) msg += '\n연달아 깨기 미션은 처음부터 다시 센다냥';
     }
     $('result-progress').textContent = msg;
     if (next) renderDots($('result-dots'));
@@ -2463,8 +2463,8 @@
   function num0(v) { return typeof v === 'number' && v > 0 ? v : 0; }
   function storyLockText(i) {
     var top = C.GRADES.length - 1;
-    if (i <= top) return C.GRADES[i].name + ' 등급이 되면 열려요';
-    return C.GRADES[top].name + ' 등급에서 한 판을 깨면 열려요';
+    if (i <= top) return C.GRADES[i].name + ' 등급이 되면 열린다냥';
+    return C.GRADES[top].name + ' 등급에서 한 판을 깨면 열린다냥';
   }
   /* 이야기가 생기기 전부터 하던 사람 : 한 번만 물어봄 → 그다음 출석 체크 */
   function maybeStoryAsk() {
@@ -2473,7 +2473,7 @@
     if (!splashDone || overlayOpen() || screen === 'game') return maybeAttend();
     st.asked = true;
     Progress.save(data);
-    showModal('📜 새 이야기가 생겼어요!\n「숫자 도장의 전설」을 볼까요?\n\n홈의 [📜 이야기] 단추로\n언제든 다시 볼 수 있어요.', '볼래요', '나중에',
+    showModal('📜 새 이야기가 생겼다냥!\n「숫자 도장의 전설」을 볼 거냥?\n\n홈의 [📜 이야기] 단추로\n언제든 다시 볼 수 있다냥.', '볼래요', '나중에',
       function () { playStory(0, function () { window.setTimeout(maybeAttend, 300); }); },
       function () { window.setTimeout(maybeAttend, 300); });
   }
@@ -2495,7 +2495,7 @@
     if (!list.length) return;
     var label = document.createElement('p');
     label.className = 'card-label';
-    label.textContent = '새 배지를 받았어요!';
+    label.textContent = '새 배지를 받았다냥!';
     box.appendChild(label);
     list.forEach(function (b, i) {
       var row = document.createElement('p');
@@ -2525,7 +2525,7 @@
   }
 
   /* 승급 축하 창 : 맨 위 감탄 한마디(그때그때 하나), 동그라미에는 올라간 등급의 고양이 */
-  var CHEERS = ['대단해요!', '멋져요!', '최고예요!', '해냈어요!', '와아, 굉장해요!', '훌륭해요!', '브라보!', '놀라워요!'];
+  var CHEERS = ['대단하다냥!', '멋지다냥!', '최고다냥!', '해냈다냥!', '와아, 굉장하다냥!', '훌륭하다냥!', '브라보냥!', '놀랍다냥!'];
   function showPromo(grade) {
     $('promo-cheer').textContent = CHEERS[Math.floor(Math.random() * CHEERS.length)];
     var col = typeof grade.char === 'number' ? grade.char : C.GRADES.indexOf(grade);
@@ -2569,12 +2569,12 @@
 
   /* 지금 이 아이템을 쓸 수 없는 까닭 (쓸 수 있으면 빈 글자) */
   function itemBlock(id) {
-    if (screen !== 'game' || !game || game.status !== 'playing') return '게임 중에 쓸 수 있어요';
-    if (id === 'hint' && game.hintsLeft > 0) return '기본 힌트 ' + game.hintsLeft + '번을 먼저 써요';
-    if (id === 'time' && game.elapsedMs < 1000) return '아직 줄일 시간이 없어요';
-    if (id === 'shield' && game.mistakes <= 0) return '틀린 횟수가 없어요';
-    if (id === 'double' && game.double) return '이번 판에 이미 쓰고 있어요';
-    if (id === 'combo' && game.comboGuard) return '이번 판에 이미 쓰고 있어요';
+    if (screen !== 'game' || !game || game.status !== 'playing') return '게임 중에 쓸 수 있다냥';
+    if (id === 'hint' && game.hintsLeft > 0) return '기본 힌트 ' + game.hintsLeft + '번을 먼저 쓰라냥';
+    if (id === 'time' && game.elapsedMs < 1000) return '아직 줄일 시간이 없다냥';
+    if (id === 'shield' && game.mistakes <= 0) return '틀린 횟수가 없다냥';
+    if (id === 'double' && game.double) return '이번 판에 이미 쓰고 있다냥';
+    if (id === 'combo' && game.comboGuard) return '이번 판에 이미 쓰고 있다냥';
     return '';
   }
 
@@ -2644,8 +2644,8 @@
     $('items-title').textContent = C.SHOP_ENABLED ? '아이템 · 상점' : '내 아이템';
     var shop = C.SHOP_ENABLED;
     $('items-note').textContent = inGame
-      ? (shop ? '별로 아이템을 살 수 있어요. ' : '') + '출석 체크로 매일 아이템을 받을 수 있어요.'
-      : '아이템은 게임 화면의 🎒 단추를 눌러 쓸 수 있어요. ' + (shop ? '별로 사거나, ' : '') + '출석 체크로 매일 받을 수 있어요.';
+      ? (shop ? '별로 아이템을 살 수 있다냥. ' : '') + '출석 체크로 매일 아이템을 받을 수 있다냥.'
+      : '아이템은 게임 화면의 🎒 단추를 눌러 쓸 수 있다냥. ' + (shop ? '별로 사거나, ' : '') + '출석 체크로 매일 받을 수 있다냥.';
   }
 
   /* 별로 아이템 한 개 사기 */
@@ -2655,7 +2655,7 @@
     var res = S.Shop.buyItem(data, id);
     if (!res.ok) {
       if (res.reason === 'stars') {
-        showModal('별이 ' + res.need + '개 모자라요.\n별을 충전할까요?', '별 충전', '아니요', function () {
+        showModal('별이 ' + res.need + '개 모자란다냥.\n별을 충전할 거냥?', '별 충전', '아니요', function () {
           openSheet('stars');
         });
       }
@@ -2667,7 +2667,7 @@
     S.Effects.fly(from, visibleBag(), it.icon, 1);
     renderItems();
     renderHome();
-    appToast(it.icon + ' ' + it.name + ' 1개를 샀어요 (⭐' + res.price + ')');
+    appToast(it.icon + ' ' + it.name + ' 1개를 샀다냥 (⭐' + res.price + ')');
   }
 
   /* 별 충전 창 */
@@ -2699,7 +2699,7 @@
   }
   function buyStarsPress(id) {
     if (!S.Shop.billingReady()) {
-      showModal('별 충전은 준비 중이에요.\n곧 플레이스토어 결제로 살 수 있게 할게요!', '확인', '');
+      showModal('별 충전은 준비 중이다냥.\n곧 플레이스토어 결제로 살 수 있게 하겠다냥!', '확인', '');
       return;
     }
     S.Shop.buyStars(id).then(function () {
@@ -2708,7 +2708,7 @@
       renderStars();
       renderHome();
     }).catch(function () {
-      appToast('결제를 마치지 못했어요');
+      appToast('결제를 마치지 못했다냥');
     });
   }
 
@@ -2720,15 +2720,15 @@
   function askItem(id, fn) {
     var it = itemInfo(id);
     var warn = id === 'time' && fastAtStake();
-    var text = it.icon + ' ' + it.name + eulReul(it.name) + ' 쓸까요?\n' + itemDesc(it) + '\n(남은 ' + Progress.itemCount(data, id) + '장)';
-    if (warn) text += '\n\n⚠️ 오늘의 퍼즐에서 시간 단축권을 쓰면\n이번 판 기록은 ⚡ 오늘의 번개냥 순위에 오르지 않아요!';
+    var text = it.icon + ' ' + it.name + eulReul(it.name) + ' 쓸 거냥?\n' + itemDesc(it) + '\n(남은 ' + Progress.itemCount(data, id) + '장)';
+    if (warn) text += '\n\n⚠️ 오늘의 퍼즐에서 시간 단축권을 쓰면\n이번 판 기록은 ⚡ 오늘의 번개냥 순위에 오르지 않는다냥!';
     // 경고가 있으면 "물어보기" 설정을 꺼 두었어도 꼭 물어봄
     (warn ? function (t, o, f) { showModal(t, o, '아니요', f); } : ask)(text, warn ? '그래도 쓰기' : '쓰기', function () {
       if (game && game.status === 'playing' && !ending && Progress.itemCount(data, id) > 0) fn();
     });
   }
   function itemDesc(it) {
-    return it.id === 'time' ? '걸린 시간을 ' + C.TIME_ITEM_SEC + '초 줄여요' : it.desc;
+    return it.id === 'time' ? '걸린 시간을 ' + C.TIME_ITEM_SEC + '초 줄인다냥' : it.desc;
   }
 
   function useItemPress(id) {
@@ -2822,13 +2822,13 @@
     var streak = Progress.attendStreak(data, today);
     var slot = Progress.attendSlot(streak);
     var last = C.ATTEND_REWARDS.length - 1;
-    $('attend-kicker').textContent = done ? (justGot ? '출석 완료!' : '오늘은 출석했어요') : '오늘도 와 주셨네요!';
+    $('attend-kicker').textContent = done ? (justGot ? '출석 완료!' : '오늘은 출석했다냥') : '오늘도 와 줬구냥!';
     var guard = done ? 0 : Progress.attendGuardNeed(data, today);
     $('attend-sub').textContent = done
-      ? '연속 ' + streak + '일째 출석 · 내일 또 만나요'
+      ? '연속 ' + streak + '일째 출석 · 내일 또 만나자냥'
       : guard
-        ? '🛡️ 보호권 ' + guard + '장으로 연속 ' + streak + '일째가 이어져요!'
-        : (streak > 1 ? '오늘 출석하면 연속 ' + streak + '일째!' : '매일 출석하고 아이템을 받아요');
+        ? '🛡️ 보호권 ' + guard + '장으로 연속 ' + streak + '일째가 이어진다냥!'
+        : (streak > 1 ? '오늘 출석하면 연속 ' + streak + '일째!' : '매일 출석하고 아이템을 받자냥');
     var list = $('attend-days');
     list.innerHTML = '';
     C.ATTEND_REWARDS.forEach(function (rw, i) {
@@ -2875,7 +2875,7 @@
     var res = Progress.attend(data, today);
     Progress.save(data);
     renderAttend(true);
-    if (res && res.guarded) $('attend-kicker').textContent = '🛡️ 보호권 ' + res.guarded + '장으로 연속 출석을 지켰어요!';
+    if (res && res.guarded) $('attend-kicker').textContent = '🛡️ 보호권 ' + res.guarded + '장으로 연속 출석을 지켰다냥!';
     S.Sound.play('line');
     var box = document.querySelector('.attend-box');
     var stamp = document.querySelector('.attend-day.today');
@@ -3067,7 +3067,7 @@
     openTutorial();
   });
   $('btn-reset').addEventListener('click', function () {
-    showModal('등급과 기록을 모두 지우고\n하수부터 다시 시작할까요?', '지우기', '아니요', function () {
+    showModal('등급과 기록을 모두 지우고\n하수부터 다시 시작할 거냥?', '지우기', '아니요', function () {
       stopTimer();
       data = Progress.reset();
       game = null;
@@ -3313,7 +3313,7 @@
     if (gateOpen() && $('modal').hidden) {
       // 로그인 + 닉네임을 정하기 전 : 창은 닫지 않고, 홈처럼 한 번 더 누르면 앱이 닫힘
       if (backDepth > 0) { history.go(-backDepth); return; }
-      appToast('한 번 더 누르면 나가요');
+      appToast('한 번 더 누르면 나간다냥');
       return;
     }
     if (closeTopOverlay()) return; // 창만 닫음
@@ -3329,7 +3329,7 @@
     }
     if (game && game.status === 'playing') persist();
     // 0칸 : 한 번 더 누르면 앱이 닫힙니다
-    appToast('한 번 더 누르면 나가요');
+    appToast('한 번 더 누르면 나간다냥');
   }
 
   window.addEventListener('popstate', onBack);

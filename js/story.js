@@ -98,7 +98,7 @@
       { who: 'kkam', face: 'think', text: '…같이 하자. 이번만이야.' },
       { text: '둘은 밤새 어지러워진 판을 되돌려 놓았고, 쥐 삼형제는 꼬리를 말고 달아났다.' }
     ] },
-    { k: '6장 · 지존', t: '사부의 옛이야기', scene: 'fire', next: '초인 승급 · 여기부터 어려워져요', lines: [
+    { k: '6장 · 지존', t: '사부의 옛이야기', scene: 'fire', next: '초인 승급 · 여기부터 어려워진다냥', lines: [
       { who: 'master', face: 'calm', text: '이제 말해 줄 때가 되었구나. 혼돈쥐 대왕은… 원래 이 도장의 제자였다.' },
       { who: 'hero', face: 'surprise', text: '쥐가 도장 제자였다냥?!' },
       { who: 'master', face: 'calm', text: '누구보다 판을 좋아했지. 그런데 끝내 마지막 판을 풀지 못하자, 「풀 수 없는 판 따위 없어져 버려라」 하고 비급을 찢어 버렸단다.' },
@@ -172,7 +172,7 @@
       '<img class="story-actor left" alt="">' +
       '<img class="story-actor right" alt="">' +
       '<div class="story-box"><div class="story-name"></div><div class="story-text" aria-live="polite"></div><div class="story-next" aria-hidden="true">▼</div></div>' +
-      '<div class="story-card"><div class="k"></div><div class="t"></div><div class="b"></div><div class="tap">화면을 누르세요</div></div>' +
+      '<div class="story-card"><div class="k"></div><div class="t"></div><div class="b"></div><div class="tap">화면을 누르라냥</div></div>' +
       '<button type="button" class="story-skip">건너뛰기 ▸▸</button>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -467,7 +467,7 @@
       k.textContent = c.k;
       var t = document.createElement('span');
       t.className = 'story-row-t';
-      t.textContent = ok ? c.t : '🔒 ' + (listOpts.lock ? listOpts.lock(i) : '아직 잠겨 있어요');
+      t.textContent = ok ? c.t : '🔒 ' + (listOpts.lock ? listOpts.lock(i) : '아직 잠겨 있다냥');
       b.appendChild(k);
       b.appendChild(t);
       if (ok) b.addEventListener('click', function () {

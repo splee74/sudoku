@@ -27,13 +27,13 @@
   var BOX3 = [10, 11, 14, 15];
 
   var STEPS = [
-    { text: '스도쿠는 빈칸에 숫자를 채우는 놀이예요.\n이 작은 판에는 1부터 4까지 들어가요.' },
-    { text: '지킬 약속은 하나뿐이에요.\n가로줄, 세로줄, 굵은 선 상자 안에\n같은 숫자는 한 번씩만 들어가요.' },
-    { text: '맨 위 가로줄에는 1, 2, 4가 있어요.\n반짝이는 빈칸을 눌러 보세요.', pick: '빠진 숫자는 무엇일까요?\n아래 숫자 단추를 눌러 넣어 보세요.', target: 2, unit: ROW0 },
-    { text: '잘했어요! 이번엔 맨 왼쪽 세로줄이에요.\n1, 3, 2가 있어요. 빈칸을 눌러 보세요.', pick: '빠진 숫자를 눌러 보세요.', target: 12, unit: COL0 },
-    { text: '이번엔 오른쪽 아래 굵은 상자예요.\n4, 3, 2가 있어요. 빈칸을 눌러 보세요.', pick: '상자에 빠진 숫자를 눌러 보세요.', target: 15, unit: BOX3 },
-    { text: '이제 혼자 해 볼까요?\n남은 두 칸을 채워 보세요.', pick: '이 칸이 있는 줄을 잘 보고\n빠진 숫자를 눌러 보세요.', free: true },
-    { text: '다 채웠어요! 🎉\n진짜 게임에서는 틀린 숫자를 3번 넣으면 실패예요.\n헷갈리면 메모를, 막히면 힌트를 쓰세요.', last: true }
+    { text: '스도쿠는 빈칸에 숫자를 채우는 놀이다냥.\n이 작은 판에는 1부터 4까지 들어간다냥.' },
+    { text: '지킬 약속은 하나뿐이다냥.\n가로줄, 세로줄, 굵은 선 상자 안에\n같은 숫자는 한 번씩만 들어간다냥.' },
+    { text: '맨 위 가로줄에는 1, 2, 4가 있다냥.\n반짝이는 빈칸을 눌러 보라냥.', pick: '빠진 숫자는 무엇일까냥?\n아래 숫자 단추를 눌러 넣어 보라냥.', target: 2, unit: ROW0 },
+    { text: '잘했다냥! 이번엔 맨 왼쪽 세로줄이다냥.\n1, 3, 2가 있다냥. 빈칸을 눌러 보라냥.', pick: '빠진 숫자를 눌러 보라냥.', target: 12, unit: COL0 },
+    { text: '이번엔 오른쪽 아래 굵은 상자다냥.\n4, 3, 2가 있다냥. 빈칸을 눌러 보라냥.', pick: '상자에 빠진 숫자를 눌러 보라냥.', target: 15, unit: BOX3 },
+    { text: '이제 혼자 해 볼 거냥?\n남은 두 칸을 채워 보라냥.', pick: '이 칸이 있는 줄을 잘 보고\n빠진 숫자를 눌러 보라냥.', free: true },
+    { text: '다 채웠다냥! 🎉\n진짜 게임에서는 틀린 숫자를 3번 넣으면 실패다냥.\n헷갈리면 메모를, 막히면 힌트를 쓰라냥.', last: true }
   ];
 
   var cells = [];
@@ -145,7 +145,7 @@
 
   function pressCell(i) {
     if (targets().indexOf(i) < 0) {
-      if (targets().length) render(isBlank(i) ? null : '숫자가 없는 빈칸을 눌러 주세요.');
+      if (targets().length) render(isBlank(i) ? null : '숫자가 없는 빈칸을 눌러 달라냥.');
       return;
     }
     sel = i;
@@ -171,16 +171,16 @@
       if (kc === c) col.push(k);
       if (Math.floor(kr / BOX_R) === Math.floor(r / BOX_R) && Math.floor(kc / BOX_C) === Math.floor(c / BOX_C)) box.push(k);
     }
-    if (unitHas(row, d)) return d + '은(는) 이 가로줄에 벌써 있어요.\n다른 숫자를 눌러 보세요.';
-    if (unitHas(col, d)) return d + '은(는) 이 세로줄에 벌써 있어요.\n다른 숫자를 눌러 보세요.';
-    if (unitHas(box, d)) return d + '은(는) 이 상자에 벌써 있어요.\n다른 숫자를 눌러 보세요.';
-    return '아쉬워요, 다시 생각해 보세요.';
+    if (unitHas(row, d)) return d + '은(는) 이 가로줄에 벌써 있다냥.\n다른 숫자를 눌러 보라냥.';
+    if (unitHas(col, d)) return d + '은(는) 이 세로줄에 벌써 있다냥.\n다른 숫자를 눌러 보라냥.';
+    if (unitHas(box, d)) return d + '은(는) 이 상자에 벌써 있다냥.\n다른 숫자를 눌러 보라냥.';
+    return '아쉽다냥, 다시 생각해 보라냥.';
   }
 
   function pressDigit(d) {
     if (!targets().length) return;
     if (sel < 0) {
-      render('먼저 반짝이는 빈칸을 눌러 주세요.');
+      render('먼저 반짝이는 빈칸을 눌러 달라냥.');
       return;
     }
     var i = sel;
@@ -202,11 +202,11 @@
     play('correct', 1);
     cells[i].classList.add('pop');
     if (targets().length) {
-      render(STEPS[step].free ? '좋아요! 하나 남았어요.' : null);
+      render(STEPS[step].free ? '좋다냥! 하나 남았다냥.' : null);
       return;
     }
     // 이 단계 끝 : 잠깐 보여 준 다음 다음 단계로
-    render('맞았어요! 👏');
+    render('맞았다냥! 👏');
     window.setTimeout(function () {
       if (isOpen()) go(step + 1);
     }, 700);

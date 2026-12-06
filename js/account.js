@@ -128,7 +128,7 @@
         return res;
       }, function (e) {
         window.clearTimeout(timer);
-        var err = new Error('인터넷 연결을 확인해 주세요');
+        var err = new Error('인터넷 연결을 확인해 달라냥');
         err.code = 'unavailable';
         throw err;
       });
@@ -307,8 +307,8 @@
     if (saidErrors[code]) return;
     saidErrors[code] = 1;
     var detail = e && e.message && e.message !== code ? ' ' + String(e.message).slice(0, 80) : '';
-    if (code === 'resource-exhausted') return emit('error', '오늘은 서버가 바빠서 기록을 계정에 저장하지 못했어요.\n기록은 이 휴대폰에 그대로 있고, 나중에 저절로 올라가요');
-    emit('error', code === 'unavailable' ? '인터넷이 불안정해서 기록을 계정에 저장하지 못했어요' : '기록을 계정에 저장하지 못했어요 (' + code + detail + ')');
+    if (code === 'resource-exhausted') return emit('error', '오늘은 서버가 바빠서 기록을 계정에 저장하지 못했다냥.\n기록은 이 휴대폰에 그대로 있고, 나중에 저절로 올라간다냥');
+    emit('error', code === 'unavailable' ? '인터넷이 불안정해서 기록을 계정에 저장하지 못했다냥' : '기록을 계정에 저장하지 못했다냥 (' + code + detail + ')');
   }
 
   /* 계정에 올리기 (하다가 멈춘 판은 빼고) */
@@ -370,7 +370,7 @@
    */
   function signIn(id) {
     if (!configured()) {
-      emit('error', '로그인은 아직 준비 중이에요');
+      emit('error', '로그인은 아직 준비 중이다냥');
       return;
     }
     emit('busy');
@@ -440,19 +440,19 @@
         emit('deleted');
       })
       .catch(function (e) {
-        emit('error', '계정을 지우지 못했어요. ' + message(e));
+        emit('error', '계정을 지우지 못했다냥. ' + message(e));
       });
   }
 
   function message(e) {
     var code = (e && e.code) || '';
-    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return '로그인을 그만뒀어요';
-    if (code === 'auth/network-request-failed' || /load /.test(e && e.message)) return '인터넷 연결을 확인해 주세요';
-    if (code === 'auth/account-exists-with-different-credential') return '같은 이메일로 다른 방법(구글/카카오)으로 가입되어 있어요. 그 방법으로 로그인해 주세요';
-    if (code === 'auth/operation-not-allowed' || code === 'auth/invalid-oauth-provider' || code === 'auth/configuration-not-found') return '이 로그인 방법은 아직 준비 중이에요';
-    if (code === 'auth/unauthorized-domain') return '이 주소는 로그인이 허락되지 않았어요 (Firebase 설정 확인)';
-    if (e && e.message === 'not-configured') return '로그인은 아직 준비 중이에요';
-    return '로그인하지 못했어요. 잠시 뒤에 다시 해 보세요';
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return '로그인을 그만뒀다냥';
+    if (code === 'auth/network-request-failed' || /load /.test(e && e.message)) return '인터넷 연결을 확인해 달라냥';
+    if (code === 'auth/account-exists-with-different-credential') return '같은 이메일로 다른 방법(구글/카카오)으로 가입되어 있다냥. 그 방법으로 로그인해 달라냥';
+    if (code === 'auth/operation-not-allowed' || code === 'auth/invalid-oauth-provider' || code === 'auth/configuration-not-found') return '이 로그인 방법은 아직 준비 중이다냥';
+    if (code === 'auth/unauthorized-domain') return '이 주소는 로그인이 허락되지 않았다냥 (Firebase 설정 확인)';
+    if (e && e.message === 'not-configured') return '로그인은 아직 준비 중이다냥';
+    return '로그인하지 못했다냥. 잠시 뒤에 다시 해 보라냥';
   }
 
   /*

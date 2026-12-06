@@ -10,7 +10,7 @@
  * 새 파일(그림, js, css)을 추가했으면 아래 FILES 목록에도 한 줄 넣어 주세요.
  * 버전을 올릴 때는  python tools/bump_version.py  를 쓰면 CACHE, 화면 버전, index.html 의 ?v= 가 한 번에 바뀝니다.
  */
-var CACHE = 'sudoku-files-v106';
+var CACHE = 'sudoku-files-v107';
 var FILES = [
   './',
   'index.html',
@@ -171,7 +171,7 @@ self.addEventListener('periodicsync', function (event) {
       return Promise.all([remindRead(meta, 'remind-open'), remindRead(meta, 'remind-shown')]).then(function (v) {
         if (v[0] === today || v[1] === today) return;
         return self.registration.showNotification('스도쿠 승급전', {
-          body: '오늘의 스도쿠가 기다려요 🐱',
+          body: '오늘의 스도쿠가 기다린다냥 🐱',
           icon: 'icons/icon-192.png',
           badge: 'icons/icon-192.png',
           tag: 'daily-remind',

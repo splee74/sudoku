@@ -43,11 +43,11 @@
   var DAY_PRIZE_FROM = '2026-11-29'; // 이 날 랭킹부터 1위 상을 줌 (상이 생기기 전 날들은 주지 않음)
 
   var BOARD = {
-    day: { title: '오늘의 계단왕', icon: '🪜', note: '오늘의 퍼즐 계단을 가장 높이 오른 순서예요. 밤 12시에 새로 시작해요.\n🏆 1위는 다음 날 힌트 5장을 받아요.' },
-    fast: { title: '오늘의 번개냥', icon: '⚡', low: true, note: '오늘의 퍼즐을 가장 빨리 깬 순서예요. 어느 단계든 더 빨리 깨면 기록이 바뀌어요.\n🏆 1위는 다음 날 힌트 5장을 받아요.\n⏱️ 시간 단축권을 쓴 기록은 오르지 않아요.' },
-    week: { title: '이번 주 부지런냥', icon: '🐾', note: '이번 주(월~일)에 모은 점수예요. 월요일 0시에 새로 시작해요.\n상위 10%에 들면 다음 주에 힌트 1장을 받아요.' },
-    month: { title: '이달의 왕냥이', icon: '👑', note: '이번 달에 모은 점수예요. 1일 0시에 새로 시작해요.\n1~3위는 👑 왕냥이 배지와 힌트 3장을 받아요.' },
-    hall: { title: '냥이 명예의 전당', icon: '🏛️', note: '한 번 이름이 오르면 사라지지 않아요.' }
+    day: { title: '오늘의 계단왕', icon: '🪜', note: '오늘의 퍼즐 계단을 가장 높이 오른 순서다냥. 밤 12시에 새로 시작한다냥.\n🏆 1위는 다음 날 힌트 5장을 받는다냥.' },
+    fast: { title: '오늘의 번개냥', icon: '⚡', low: true, note: '오늘의 퍼즐을 가장 빨리 깬 순서다냥. 어느 단계든 더 빨리 깨면 기록이 바뀐다냥.\n🏆 1위는 다음 날 힌트 5장을 받는다냥.\n⏱️ 시간 단축권을 쓴 기록은 오르지 않는다냥.' },
+    week: { title: '이번 주 부지런냥', icon: '🐾', note: '이번 주(월~일)에 모은 점수다냥. 월요일 0시에 새로 시작한다냥.\n상위 10%에 들면 다음 주에 힌트 1장을 받는다냥.' },
+    month: { title: '이달의 왕냥이', icon: '👑', note: '이번 달에 모은 점수다냥. 1일 0시에 새로 시작한다냥.\n1~3위는 👑 왕냥이 배지와 힌트 3장을 받는다냥.' },
+    hall: { title: '냥이 명예의 전당', icon: '🏛️', note: '한 번 이름이 오르면 사라지지 않는다냥.' }
   };
 
   /* ---------------- 날짜 (한국 시간) ---------------- */
@@ -97,13 +97,13 @@
     '운영자', '관리자', '개발자', 'admin', 'gm'];
   function nickError(n) {
     n = String(n || '').trim();
-    if (n.length < 2) return '2글자 이상으로 정해 주세요';
-    if (n.length > 10) return '10글자까지 쓸 수 있어요';
-    if (!/^[가-힣a-zA-Z0-9_ ]+$/.test(n)) return '한글 · 영어 · 숫자만 쓸 수 있어요';
-    if (/\s{2,}/.test(n)) return '띄어쓰기는 한 칸만 쓸 수 있어요';
+    if (n.length < 2) return '2글자 이상으로 정해 달라냥';
+    if (n.length > 10) return '10글자까지 쓸 수 있다냥';
+    if (!/^[가-힣a-zA-Z0-9_ ]+$/.test(n)) return '한글 · 영어 · 숫자만 쓸 수 있다냥';
+    if (/\s{2,}/.test(n)) return '띄어쓰기는 한 칸만 쓸 수 있다냥';
     var flat = n.toLowerCase().replace(/[\s0-9_]/g, '');
     for (var i = 0; i < BAD.length; i++) {
-      if (BAD[i] === 'gm' ? flat === 'gm' : flat.indexOf(BAD[i]) >= 0) return '쓸 수 없는 말이 들어 있어요';
+      if (BAD[i] === 'gm' ? flat === 'gm' : flat.indexOf(BAD[i]) >= 0) return '쓸 수 없는 말이 들어 있다냥';
     }
     return '';
   }
@@ -310,8 +310,8 @@
     if (saidErrors[code] || !hooks.toast) return;
     saidErrors[code] = 1;
     var detail = e && e.message && e.message !== code ? ' ' + String(e.message).slice(0, 80) : '';
-    if (code === 'resource-exhausted') return hooks.toast('오늘은 서버가 바빠서 랭킹에 점수를 올리지 못했어요. 나중에 저절로 올라가요');
-    hooks.toast(code === 'unavailable' ? '인터넷이 불안정해서 랭킹에 점수를 올리지 못했어요' : '랭킹에 점수를 올리지 못했어요 (' + code + detail + ')');
+    if (code === 'resource-exhausted') return hooks.toast('오늘은 서버가 바빠서 랭킹에 점수를 올리지 못했다냥. 나중에 저절로 올라간다냥');
+    hooks.toast(code === 'unavailable' ? '인터넷이 불안정해서 랭킹에 점수를 올리지 못했다냥' : '랭킹에 점수를 올리지 못했다냥 (' + code + detail + ')');
   }
 
   /* 지금 기록을 모두 서버에 맞춥니다 (로그인 + 닉네임이 있을 때만) */
@@ -457,7 +457,7 @@
     var err = nickError(nick);
     if (err) return Promise.reject(new Error(err));
     var u = user();
-    if (!u) return Promise.reject(new Error('먼저 로그인해 주세요'));
+    if (!u) return Promise.reject(new Error('먼저 로그인해 달라냥'));
     return db().then(function () {
       return fb.db.collection('players').doc(u.uid).set({ nick: nick, at: stamp() });
     }).then(function () {
@@ -467,7 +467,7 @@
       for (var id in cache) delete cache[id];
       return sync();
     }, function (e) {
-      throw new Error(e && e.code === 'permission-denied' ? '랭킹이 아직 준비 중이에요' : '인터넷 연결을 확인해 주세요');
+      throw new Error(e && e.code === 'permission-denied' ? '랭킹이 아직 준비 중이다냥' : '인터넷 연결을 확인해 달라냥');
     });
   }
 
@@ -517,12 +517,12 @@
             r.tops++;
             S.Progress.addItem(D(), 'hint', 1);
             var pct = total >= 10 ? ' (상위 ' + Math.max(1, Math.ceil(rank / total * 100)) + '%)' : '';
-            got.push('🐾 지난주 부지런냥 ' + rank + '위!' + pct + '\n힌트 1장을 드려요');
+            got.push('🐾 지난주 부지런냥 ' + rank + '위!' + pct + '\n힌트 1장을 준다냥');
           }
           if (kind === 'month' && rank <= 3) {
             r.crowns++;
             S.Progress.addItem(D(), 'hint', 3);
-            got.push('👑 지난달 왕냥이 ' + rank + '위!\n왕냥이 배지와 힌트 3장을 드려요');
+            got.push('👑 지난달 왕냥이 ' + rank + '위!\n왕냥이 배지와 힌트 3장을 준다냥');
           }
         });
       });
@@ -547,7 +547,7 @@
         var top = res[0][0], me = res[1];
         if (!top || !me || typeof me.v !== 'number' || me.v !== top.v) return;
         S.Progress.addItem(D(), 'hint', DAY_PRIZE);
-        got.push('🏆 ' + dayName(k) + ' ' + info.icon + ' ' + info.title + ' 1위! (' + fmtValue(kind, me.v) + ')\n💡 힌트 ' + DAY_PRIZE + '장을 드려요');
+        got.push('🏆 ' + dayName(k) + ' ' + info.icon + ' ' + info.title + ' 1위! (' + fmtValue(kind, me.v) + ')\n💡 힌트 ' + DAY_PRIZE + '장을 준다냥');
       }).catch(function () { /* 인터넷이 안 되면 다음에 다시 확인 */ });
     }
     function checkDays() {
@@ -705,13 +705,13 @@
     var u = user(), r = R();
     var card = el('div', 'rk-me');
     if (!S.Account.configured()) {
-      card.appendChild(el('p', 'rk-me-t', '랭킹은 준비 중이에요'));
+      card.appendChild(el('p', 'rk-me-t', '랭킹은 준비 중이다냥'));
       box.appendChild(card);
       return;
     }
     if (!u) {
-      card.appendChild(el('p', 'rk-me-t', '로그인하면 랭킹에 올라가요'));
-      card.appendChild(el('p', 'rk-me-s', '이번 주 · 이번 달에 모은 점수는 이 기기에 모아 두었다가 로그인하면 바로 올라가요.'));
+      card.appendChild(el('p', 'rk-me-t', '로그인하면 랭킹에 올라간다냥'));
+      card.appendChild(el('p', 'rk-me-s', '이번 주 · 이번 달에 모은 점수는 이 기기에 모아 뒀다가 로그인하면 바로 올라간다냥.'));
       S.Account.providers().forEach(function (p) {
         if (hooks.loginButton) card.appendChild(hooks.loginButton(p));
       });
@@ -724,8 +724,8 @@
         askedNick = true;
         window.setTimeout(function () { if (!R().nick && user()) openNick('remind'); }, 300);
       }
-      card.appendChild(el('p', 'rk-me-t', '닉네임을 정하면 랭킹에 올라가요'));
-      card.appendChild(el('p', 'rk-me-s', '구글 계정의 실제 이름은 보이지 않아요.'));
+      card.appendChild(el('p', 'rk-me-t', '닉네임을 정하면 랭킹에 올라간다냥'));
+      card.appendChild(el('p', 'rk-me-s', '구글 계정의 실제 이름은 보이지 않는다냥.'));
       var nb = el('button', 'btn btn-primary', '닉네임 정하기');
       nb.type = 'button';
       nb.setAttribute('data-rank-nick', '1');
@@ -744,8 +744,8 @@
     if (!me) {
       var climbed = S.Progress.stairs(D(), dayKey()) > 0;
       var why = kind === 'day'
-        ? (climbed ? '기록을 올리는 중이에요…' : '오늘의 퍼즐 1단계를 깨면 순위가 생겨요')
-        : '이번 ' + (kind === 'week' ? '주' : '달') + '에 한 판을 끝내면 순위가 생겨요';
+        ? (climbed ? '기록을 올리는 중이다냥…' : '오늘의 퍼즐 1단계를 깨면 순위가 생긴다냥')
+        : '이번 ' + (kind === 'week' ? '주' : '달') + '에 한 판을 끝내면 순위가 생긴다냥';
       card.appendChild(el('p', 'rk-me-t', why));
       if (kind === 'day' && !climbed) {
         var pb = el('button', 'btn btn-primary', '계단 오르러 가기');
@@ -812,11 +812,11 @@
   }
 
   function failText(e) {
-    if (e && e.message === 'timeout') return '랭킹을 불러오는 데 너무 오래 걸려요';
-    if (e && e.code === 'resource-exhausted') return '오늘은 랭킹 서버가 바빠요. 조금 뒤에 다시 봐 주세요';
-    if (e && e.message === 'not-configured') return '랭킹은 준비 중이에요';
-    if (e && e.code === 'permission-denied') return '랭킹은 준비 중이에요 (곧 열려요)';
-    return '랭킹을 불러오지 못했어요. 인터넷 연결을 확인해 주세요';
+    if (e && e.message === 'timeout') return '랭킹을 불러오는 데 너무 오래 걸린다냥';
+    if (e && e.code === 'resource-exhausted') return '오늘은 랭킹 서버가 바쁘다냥. 조금 뒤에 다시 봐 달라냥';
+    if (e && e.message === 'not-configured') return '랭킹은 준비 중이다냥';
+    if (e && e.code === 'permission-denied') return '랭킹은 준비 중이다냥 (곧 열린다냥)';
+    return '랭킹을 불러오지 못했다냥. 인터넷 연결을 확인해 달라냥';
   }
 
   /* 순위 줄들. fold 가 있으면 (오늘 칸) 처음에는 DAY_SHOW 줄만 보이고 "더 보기" */
@@ -854,7 +854,7 @@
         p.appendChild(el('b', '', fmtSec(me.v)));
         if (me.rank != null) p.appendChild(document.createTextNode(' · ' + fmtScore(me.rank) + '위' + (data.total ? ' (상위 ' + Math.max(1, Math.ceil(me.rank / data.total * 100)) + '%)' : '')));
       } else {
-        p.textContent = r.dk === dayKey() && r.dv > 0 ? '내 기록 ' + fmtSec(r.dv) + ' · 올리는 중이에요…' : '오늘의 퍼즐을 빨리 깰수록 위에 올라요';
+        p.textContent = r.dk === dayKey() && r.dv > 0 ? '내 기록 ' + fmtSec(r.dv) + ' · 올리는 중이다냥…' : '오늘의 퍼즐을 빨리 깰수록 위에 오른다냥';
       }
       meBox.appendChild(p);
     }
@@ -862,7 +862,7 @@
       mineLine(data);
       list.innerHTML = '';
       if (!data.list.length) {
-        list.appendChild(el('li', 'rk-empty', '아직 오늘의 퍼즐을 깬 사람이 없어요. 가장 먼저 번개처럼 깨 보세요!'));
+        list.appendChild(el('li', 'rk-empty', '아직 오늘의 퍼즐을 깬 사람이 없다냥. 가장 먼저 번개처럼 깨 보라냥!'));
         return;
       }
       fillList(list, 'fast', data.list, 'fast');
@@ -890,7 +890,7 @@
     load().catch(function () {
       if (my !== drawn || old) return;
       list.innerHTML = '';
-      list.appendChild(el('li', 'rk-empty', '번개냥 기록을 불러오지 못했어요'));
+      list.appendChild(el('li', 'rk-empty', '번개냥 기록을 불러오지 못했다냥'));
     });
     return { id: id, load: load };
   }
@@ -911,7 +911,7 @@
       meCard(kind, data);
       var list = $('rank-list');
       list.innerHTML = '';
-      if (!data.list.length) return status(kind === 'day' ? '아직 오늘 계단을 오른 사람이 없어요. 첫 번째가 되어 보세요!' : '아직 아무도 없어요. 첫 번째가 되어 보세요!');
+      if (!data.list.length) return status(kind === 'day' ? '아직 오늘 계단을 오른 사람이 없다냥. 첫 번째가 되어 보라냥!' : '아직 아무도 없다냥. 첫 번째가 되어 보라냥!');
       fillList(list, kind, data.list, kind === 'day' ? 'day' : '');
     }
     // 지난번에 받아 둔 랭킹이 있으면 바로 보여 주고, 새로 받아 오면 바꿉니다
@@ -950,7 +950,7 @@
       var h1 = el('li', 'rk-sec');
       h1.appendChild(el('b', '', '🌟 ' + top.name + ' 등급에 처음 오른 냥이들'));
       list.appendChild(h1);
-      if (!data.first.length) list.appendChild(el('li', 'rk-empty', '아직 아무도 ' + top.name + ' 등급에 오르지 못했어요. 첫 번째 주인공이 되어 보세요!'));
+      if (!data.first.length) list.appendChild(el('li', 'rk-empty', '아직 아무도 ' + top.name + ' 등급에 오르지 못했다냥. 첫 번째 주인공이 되어 보라냥!'));
       data.first.forEach(function (x, i) {
         var li = el('li', 'rk-row' + (u && x.uid === u.uid ? ' me' : ''));
         tappable(li, x, 'hall');
@@ -966,7 +966,7 @@
       var h2 = el('li', 'rk-sec');
       h2.appendChild(el('b', '', '👑 역대 이달의 왕냥이'));
       list.appendChild(h2);
-      if (!data.months.length) list.appendChild(el('li', 'rk-empty', '이번 달이 끝나면 1~3위가 여기에 남아요.'));
+      if (!data.months.length) list.appendChild(el('li', 'rk-empty', '이번 달이 끝나면 1~3위가 여기에 남는다냥.'));
       data.months.forEach(function (m) {
         var p = m.month.split('-');
         list.appendChild(el('li', 'rk-month', p[0] + '년 ' + Number(p[1]) + '월'));
@@ -1018,7 +1018,7 @@
       if (popFor !== uid || $('pp').hidden) return;
       list.innerHTML = '';
       if (!c) {
-        list.appendChild(el('li', 'pp-wait', '아직 공개된 기록이 없어요. 이 냥이가 다음 판을 끝내면 보여요.'));
+        list.appendChild(el('li', 'pp-wait', '아직 공개된 기록이 없다냥. 이 냥이가 다음 판을 끝내면 보인다냥.'));
         return;
       }
       if (c.nick) $('pp-nick').textContent = c.nick;
@@ -1041,7 +1041,7 @@
     }).catch(function () {
       if (popFor !== uid || $('pp').hidden) return;
       list.innerHTML = '';
-      list.appendChild(el('li', 'pp-wait', '기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
+      list.appendChild(el('li', 'pp-wait', '기록을 불러오지 못했다냥. 인터넷 연결을 확인해 달라냥.'));
     });
   }
   function closeProfile() {
@@ -1054,7 +1054,7 @@
   /* 로그인 버튼을 누른 뒤 닉네임이 없으면 바로 닉네임 창을 띄우려고 표시해 둡니다
      (페이지를 옮겨 가는 로그인 방식도 있어서 sessionStorage 에 적어 둠) */
   var ASK_KEY = 'sudoku-ask-nick';
-  var NICK_TEXT = '랭킹에 보일 이름이에요. 2~10글자로, 한글 · 영어 · 숫자를 쓸 수 있어요. 구글 계정의 실제 이름은 보이지 않아요.';
+  var NICK_TEXT = '랭킹에 보일 이름이다냥. 2~10글자로, 한글 · 영어 · 숫자를 쓸 수 있다냥. 구글 계정의 실제 이름은 보이지 않는다냥.';
   var askedNick = false; // 이번에 앱을 켠 뒤 닉네임 창을 이미 띄웠는지
   function markAsk(on) {
     try {
@@ -1081,13 +1081,13 @@
     if (must) afterLogin = 'must';
     $('nick-input').value = R().nick || '';
     $('nick-err').textContent = '';
-    $('nick-title').textContent = afterLogin === 'must' ? '닉네임을 정해 주세요!' : afterLogin === true ? '마지막으로 닉네임을 정해 주세요!' : afterLogin === 'remind' ? '닉네임을 정해 주세요!' : R().nick ? '닉네임 바꾸기' : '닉네임 정하기';
+    $('nick-title').textContent = afterLogin === 'must' ? '닉네임을 정해 달라냥!' : afterLogin === true ? '마지막으로 닉네임을 정해 달라냥!' : afterLogin === 'remind' ? '닉네임을 정해 달라냥!' : R().nick ? '닉네임 바꾸기' : '닉네임 정하기';
     $('nick-text').textContent = afterLogin === 'must'
-      ? '게임을 시작하기 전에 랭킹에 보일 닉네임을 정해 주세요. 2~10글자로, 한글 · 영어 · 숫자를 쓸 수 있어요. 구글 계정의 실제 이름은 보이지 않아요.'
+      ? '게임을 시작하기 전에 랭킹에 보일 닉네임을 정해 달라냥. 2~10글자로, 한글 · 영어 · 숫자를 쓸 수 있다냥. 구글 계정의 실제 이름은 보이지 않는다냥.'
       : afterLogin === true
-      ? '로그인됐어요! 닉네임까지 정해야 랭킹에 내 이름이 올라가요. 2~10글자로, 한글 · 영어 · 숫자를 쓸 수 있어요.'
+      ? '로그인됐다냥! 닉네임까지 정해야 랭킹에 내 이름이 올라간다냥. 2~10글자로, 한글 · 영어 · 숫자를 쓸 수 있다냥.'
       : afterLogin === 'remind'
-        ? '아직 닉네임이 없어서 랭킹에 내 이름이 안 보여요. 2~10글자로, 한글 · 영어 · 숫자를 쓸 수 있어요.'
+        ? '아직 닉네임이 없어서 랭킹에 내 이름이 안 보인다냥. 2~10글자로, 한글 · 영어 · 숫자를 쓸 수 있다냥.'
         : NICK_TEXT;
     box.hidden = false;
     window.setTimeout(function () { $('nick-input').focus(); }, 50);
@@ -1111,7 +1111,7 @@
     setNick(v).then(function () {
       ok.disabled = false;
       closeNick();
-      if (hooks.toast) hooks.toast('이제 랭킹에 ' + R().nick + '(으)로 올라가요');
+      if (hooks.toast) hooks.toast('이제 랭킹에 ' + R().nick + '(으)로 올라간다냥');
       render();
     }, function (e) {
       ok.disabled = false;
