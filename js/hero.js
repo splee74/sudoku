@@ -105,7 +105,7 @@
    */
   var KIND_MOOD = {
     correct: 'joy', combo: 'joy', unit: 'joy', box: 'joy',
-    wrong1: 'surprise', wrong2: 'angry', hint: 'curious', item: 'surprise',
+    wrong1: 'surprise', wrong2: 'angry', hint: 'curious', item: 'joy',
     revive: 'joy', win: 'joy', lose: 'cry'
   };
   function react(kind, ms) {

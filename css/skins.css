@@ -552,7 +552,7 @@
   border: 0; border-radius: 0;
   box-shadow: none !important;
   /* 눈 감은 그림을 미리 불러 두기 (화면 밖) */
-  background: url("../img/cat-skin/cat-blink.webp") -9999px 0 / 1px no-repeat !important;
+  background: url("../img/cat-skin/cat-blink.webp") -9999px 0 / 1px no-repeat, url("../img/cat-skin/cat-amz.webp") -9999px 0 / 1px no-repeat !important;
   z-index: 1;
   isolation: isolate;
 }
@@ -581,6 +581,17 @@
   aspect-ratio: 520 / 529;
   margin: -6px 0 calc(var(--hud-h) * -0.45) -4px;
 }
+/* 틀렸을 때(surprise · angry) · 판 실패(cry) : 깜짝 놀란 고양이 (img/cat-skin/cat-amz.webp, 앞발은 그림에 들어 있어서 흔드는 앞발은 숨김)
+   js/hero.js 가 #hero 에 data-mood 를 붙였다가 잠시 뒤 기본으로 되돌립니다 */
+:root[data-skin] .hero[data-mood="surprise"] .hero-face::after,
+:root[data-skin] .hero[data-mood="angry"] .hero-face::after,
+:root[data-skin] .hero[data-mood="cry"] .hero-face::after {
+  background-image: url("../img/cat-skin/cat-amz.webp");
+  animation: none;
+}
+:root[data-skin] .hero[data-mood="surprise"] .hero-face::before,
+:root[data-skin] .hero[data-mood="angry"] .hero-face::before,
+:root[data-skin] .hero[data-mood="cry"] .hero-face::before { display: none; }
 @keyframes cat-blink {
   0%, 93%, 100% { background-image: url("../img/cat-skin/cat-body.webp"); }
   94%, 97% { background-image: url("../img/cat-skin/cat-blink.webp"); }

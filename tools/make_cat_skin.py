@@ -107,6 +107,9 @@ def main():
     save(blink.crop(box), 'cat-blink', 520)
     # 스킨 고르는 단추에 쓰는 고양이 얼굴 (동그라미 안에 넣음, 투명 바탕)
     save(body.crop((330, 10, 1130, 810)), 'cat-face', 128, q=86)
+    # 틀렸을 때 · 실패했을 때 깜짝 놀란 고양이 (cat-amz.png, 몸 그림과 같은 자리)
+    amz = clean(Image.open(src('cat-amz')))
+    save(amz.crop(bbox(amz)), 'cat-amz', 520)
     paw = clean(Image.open(src('cat-paw')))
     save(paw.crop(bbox(paw)), 'cat-paw', 260)
 
