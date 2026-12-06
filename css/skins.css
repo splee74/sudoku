@@ -581,7 +581,7 @@
   aspect-ratio: 520 / 529;
   margin: -6px 0 calc(var(--hud-h) * -0.45) -4px;
 }
-/* 틀렸을 때(surprise · angry) · 판 실패(cry) : 깜짝 놀란 고양이 (img/cat-skin/cat-amz.webp, 앞발은 그림에 들어 있어서 흔드는 앞발은 숨김)
+/* 틀렸을 때(surprise · angry) · 판 실패(cry) : 깜짝 놀란 고양이 (img/cat-skin/cat-amz.webp, 든 앞발은 그대로 두고 흔들지 않음)
    js/hero.js 가 #hero 에 data-mood 를 붙였다가 잠시 뒤 기본으로 되돌립니다 */
 :root[data-skin] .hero[data-mood="surprise"] .hero-face::after,
 :root[data-skin] .hero[data-mood="angry"] .hero-face::after,
@@ -591,7 +591,7 @@
 }
 :root[data-skin] .hero[data-mood="surprise"] .hero-face::before,
 :root[data-skin] .hero[data-mood="angry"] .hero-face::before,
-:root[data-skin] .hero[data-mood="cry"] .hero-face::before { display: none; }
+:root[data-skin] .hero[data-mood="cry"] .hero-face::before { animation: none; transform: rotate(-10deg); }
 @keyframes cat-blink {
   0%, 93%, 100% { background-image: url("../img/cat-skin/cat-body.webp"); }
   94%, 97% { background-image: url("../img/cat-skin/cat-blink.webp"); }
