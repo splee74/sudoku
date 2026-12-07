@@ -85,7 +85,7 @@
     $('grades-title').textContent = '승급 미션';
     $('grades-note').textContent = next
       ? grade.name + '에서 아래 미션을 모두 깨면 ' + next.name + '(으)로 올라간다냥.'
-      : '가장 높은 등급 ' + grade.name + '에 올랐다냥! 🎉';
+      : '가장 높은 등급 ' + grade.name + '에 올랐다냥! 🎉\n지금 ' + Progress.gradeName(data) + ' (최고 ' + data.dan.best + '단)\n신에서 깨면 한 단 오르고, 실패하면 한 단 내려간다냥.';
     if (next) {
       var ul = document.createElement('ul');
       ul.className = 'mission-list';
@@ -378,7 +378,7 @@
     renderDailyTop(today);
 
     // 내 등급 띠 : 왕관 · 등급 이름 · 그 등급의 최고 기록 · 최고 점수 · 승급 미션 진행
-    $('home-grade-name').textContent = grade.name;
+    $('home-grade-name').textContent = Progress.gradeName(data);
     var crownSrc = gradeEmblem(data.gradeIndex);
     if ($('home-grade-crown').getAttribute('src') !== crownSrc) $('home-grade-crown').src = crownSrc;
     var bestSec = data.bestTimes[grade.id], bestPts = data.bestScores[grade.id];
@@ -454,6 +454,7 @@
     cur.status = 'lost';
     data.game = null;
     Progress.save(data);
+    if (res.dan && res.dan.to < res.dan.from) toast('⬇️ ' + Progress.gradeName(data) + '으로 내려갔다냥');
     if (res.demoted) {
       showModal('연속 ' + C.FAILS_TO_DEMOTE + '번 실패해서\n' + res.grade.name + '(으)로 내려왔다냥.', '확인', '', next);
     } else {
@@ -1081,7 +1082,7 @@
     var grade = C.GRADES[data.gradeIndex];
     var next = C.GRADES[data.gradeIndex + 1];
     setGradeColor(grade);
-    chip.textContent = grade.name + ' ▾';
+    chip.textContent = Progress.gradeName(data) + ' ▾';
     chip.disabled = false;
     chip.setAttribute('aria-label', grade.name + (C.FREE_GRADE_SELECT ? ' (눌러서 등급 고르기)' : ' (눌러서 승급 미션 보기)'));
     $('gradebar-label').textContent = '내 등급';
@@ -1092,7 +1093,7 @@
       $('grade-text').textContent = missionShort();
       renderDots($('grade-dots'));
     } else {
-      $('grade-text').textContent = '가장 높은 등급';
+      $('grade-text').textContent = '최고 ' + data.dan.best + '단';
       $('grade-dots').innerHTML = '';
     }
   }
@@ -1160,6 +1161,7 @@
       data.game = null;
       game.status = 'lost';
       Progress.save(data);
+      if (res.dan && res.dan.to < res.dan.from) toast('⬇️ ' + Progress.gradeName(data) + '으로 내려갔다냥');
       if (res.demoted) {
         showModal('연속 ' + C.FAILS_TO_DEMOTE + '번 실패해서\n' + res.grade.name + '(으)로 내려왔다냥.', '확인', '', launch);
       } else {
@@ -2449,10 +2451,13 @@
     $('btn-again').textContent = won && res.promoted ? grade.name + '에서 고고싱!' : '한!판!더!';
     if (won) {
       if (res.promoted && res.replay) msg = '미션 완료! ' + grade.name + '(으)로 돌아왔다냥';
-      else if (res.promoted) msg = '축! ' + grade.name + ' 승급!';
+      else if (res.promoted) msg = '축! ' + grade.name + ' 승급!' + (next ? '' : '\n신에서 깰 때마다 한 단씩 오른다냥 (지금 0단)');
+      else if (res.dan) msg = '⬆️ ' + grade.name + ' ' + res.dan.to + '단으로 올랐다냥!' + (res.dan.best && res.dan.to > 1 ? '\n🏅 최고 단 기록!' : '\n최고 ' + data.dan.best + '단');
       else msg = progressText();
     } else {
-      msg = '괜찮다냥, 실패해도 등급은 내려가지 않는다냥';
+      msg = res.dan
+        ? (res.dan.to < res.dan.from ? '⬇️ ' + grade.name + ' ' + res.dan.to + '단으로 내려갔다냥\n다시 깨면 한 단 오른다냥' : '괜찮다냥, 0단 아래로는 내려가지 않는다냥')
+        : '괜찮다냥, 실패해도 등급은 내려가지 않는다냥';
       if (Progress.missions(data).some(function (m) { return m.type === 'streak' && !m.done; })) msg += '\n연달아 깨기 미션은 처음부터 다시 센다냥';
     }
     $('result-progress').textContent = msg;

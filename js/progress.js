@@ -44,6 +44,7 @@
       reach: 0, // 열린 가장 높은 등급 (이 등급까지는 골라서 할 수 있음. 승급하면 올라가고, 강등은 없음)
       parked: {}, // 다른 등급에 다녀오는 동안 맡겨 둔 등급별 미션 진행 : { 등급id: { wins, mission } }
       failStreak: 0, // 연속 실패 횟수
+      dan: { now: 0, best: 0 }, // 신(가장 높은 등급)의 단 : 신에서 깨면 +1단, 실패하면 -1단 (0단 아래로는 안 내려감)
       totalWins: 0,
       totalGames: 0,
       bestTimes: {}, // 등급별 최고 기록(초)
@@ -173,6 +174,10 @@
           data.gradeIndex = Math.min(num(saved.gradeIndex, 0), C.GRADES.length - 1);
           data.wins = num(saved.wins, 0);
           data.failStreak = num(saved.failStreak, 0);
+          if (saved.dan && typeof saved.dan === 'object') {
+            data.dan.now = num(saved.dan.now, 0);
+            data.dan.best = Math.max(data.dan.now, num(saved.dan.best, 0));
+          }
           data.totalWins = num(saved.totalWins, 0);
           data.totalGames = num(saved.totalGames, 0);
           if (saved.bestTimes && typeof saved.bestTimes === 'object') data.bestTimes = saved.bestTimes;
@@ -348,6 +353,13 @@
     m.streak++;
     if (m.streak > m.best) m.best = m.streak;
 
+    // 신에서 깨면 한 단 오름 (이번 판으로 신에 막 올라온 것은 0단부터)
+    var dan = null;
+    if (data.gradeIndex === C.GRADES.length - 1) {
+      dan = { from: data.dan.now, to: ++data.dan.now, best: false };
+      if (data.dan.now > data.dan.best) { data.dan.best = data.dan.now; dan.best = true; }
+    }
+
     var promoted = false, replay = false;
     if (missionsDone(data) && data.gradeIndex < C.GRADES.length - 1) {
       // 이미 열려 있는 등급으로 올라가는 것인지 (낮은 등급을 골라서 하던 중) : 축하 없이 조용히 올라갑니다
@@ -361,7 +373,7 @@
       if (data.gradeIndex > data.reach) data.reach = data.gradeIndex;
       if (data.gradeIndex > data.stats.maxPromoted) data.stats.maxPromoted = data.gradeIndex;
     }
-    return { promoted: promoted, replay: replay, grade: C.GRADES[data.gradeIndex], newBest: newBest, newBestScore: newBestScore };
+    return { promoted: promoted, replay: replay, grade: C.GRADES[data.gradeIndex], newBest: newBest, newBestScore: newBestScore, dan: dan };
   }
 
   /*
@@ -373,7 +385,20 @@
     if (typeof score === 'number' && score > 0) data.totalScore += score; // 실패한 판에서 모은 점수도 쌓입니다
     data.failStreak++; // 연속 실패 횟수 (기록용)
     data.mission.streak = 0; // 연달아 깨기 미션은 처음부터
-    return { demoted: false, grade: C.GRADES[data.gradeIndex] };
+    // 신에서 실패하면 한 단 내려감 (0단 아래로는 안 내려감)
+    var dan = null;
+    if (data.gradeIndex === C.GRADES.length - 1) {
+      dan = { from: data.dan.now, to: Math.max(0, data.dan.now - 1) };
+      data.dan.now = dan.to;
+    }
+    return { demoted: false, grade: C.GRADES[data.gradeIndex], dan: dan };
+  }
+
+  /* 등급 이름 : 신이면 단까지 ('신 3단'), 아니면 등급 이름 그대로 */
+  function gradeName(data, index) {
+    var i = index == null ? data.gradeIndex : index;
+    var g = C.GRADES[i];
+    return i === C.GRADES.length - 1 && data.dan ? g.name + ' ' + data.dan.now + '단' : g.name;
   }
 
   /* 등급을 직접 고릅니다. 승급까지 남은 판 수는 처음부터 다시 셉니다. */
@@ -596,6 +621,11 @@
     });
     if (other.stats.best9 && (!out.stats.best9 || other.stats.best9 < out.stats.best9)) out.stats.best9 = other.stats.best9;
     out.daily.bestStreak = Math.max(num(out.daily.bestStreak, 0), num(other.daily.bestStreak, 0));
+    // 신의 단 : 높은 쪽
+    var od = other.dan || {};
+    if (!out.dan) out.dan = { now: 0, best: 0 };
+    out.dan.now = Math.max(num(out.dan.now, 0), num(od.now, 0));
+    out.dan.best = Math.max(num(out.dan.best, 0), num(od.best, 0), out.dan.now);
     out.daily.bestStairs = Math.max(num(out.daily.bestStairs, 0), num(other.daily.bestStairs, 0));
     ['days', 'crowns'].forEach(function (f) {
       if (!out.daily[f]) out.daily[f] = {};
@@ -798,6 +828,7 @@
     save: save,
     reset: reset,
     recordWin: recordWin,
+    gradeName: gradeName,
     recordLoss: recordLoss,
     missions: missions,
     missionCount: missionCount,
