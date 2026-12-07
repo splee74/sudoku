@@ -54,7 +54,7 @@ service cloud.firestore {
     match /cards/{uid} {
       allow read: if true;
       allow create, update: if signedAs(uid)
-        && request.resource.data.keys().hasOnly(['nick', 'g', 'cur', 'games', 'wins', 'score', 'streak', 'perfect', 'badges', 'daily', 'stairs', 'sec', 'days', 'at'])
+        && request.resource.data.keys().hasOnly(['nick', 'g', 'cur', 'games', 'wins', 'score', 'streak', 'perfect', 'badges', 'daily', 'stairs', 'sec', 'days', 'dan', 'danB', 'at'])
         && goodNick(request.resource.data.nick)
         && request.resource.data.g is int && request.resource.data.g >= 0 && request.resource.data.g <= 20
         && request.resource.data.cur is int && request.resource.data.cur >= 0 && request.resource.data.cur <= 20
@@ -63,6 +63,8 @@ service cloud.firestore {
         && count(request.resource.data.perfect) && count(request.resource.data.badges)
         && count(request.resource.data.daily) && count(request.resource.data.stairs)
         && count(request.resource.data.sec) && count(request.resource.data.days)
+        && (!('dan' in request.resource.data) || count(request.resource.data.dan))
+        && (!('danB' in request.resource.data) || count(request.resource.data.danB))
         && request.resource.data.at == request.time;
       allow delete: if signedAs(uid);
     }

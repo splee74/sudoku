@@ -385,9 +385,10 @@
 
   /* ---------------- 기록 카드 (랭킹에서 이름을 누르면 보이는 기록) ---------------- */
   function int(n) { n = Math.floor(Number(n) || 0); return n > 0 ? n : 0; }
-  function myCard() {
+  /* all : 화면에 보여 줄 때 (보안 규칙과 상관없이 단까지) */
+  function myCard(all) {
     var d = D(), r = R(), st = d.stats || {}, dl = d.daily || {};
-    return {
+    var c = {
       nick: r.nick, g: int(d.reach), cur: int(d.gradeIndex),
       games: int(d.totalGames), wins: int(d.totalWins), score: int(d.totalScore),
       streak: int(st.bestWinStreak), perfect: int(st.perfectWins),
@@ -395,8 +396,14 @@
       daily: int(dl.total), stairs: int(dl.bestStairs), sec: int(st.playSec),
       days: int(d.attend && d.attend.total)
     };
+    // 신에 오른 사람만 : 지금 단 · 최고 단 (보안 규칙이 아직 예전 것이면 빼고 올림 → noDan)
+    if ((all || !noDan) && d.dan && int(d.reach) >= C.GRADES.length - 1) {
+      c.dan = int(d.dan.now);
+      c.danB = int(d.dan.best);
+    }
+    return c;
   }
-  var cardSent = '', cardAt = 0, cardBad = false;
+  var cardSent = '', cardAt = 0, cardBad = false, noDan = false;
   function pushCard() {
     var u = user();
     if (!u || !R().nick || cardBad) return Promise.resolve();
@@ -407,8 +414,15 @@
     return fb.db.collection('cards').doc(u.uid).set(c).then(function () {
       cardSent = key;
     }).catch(function (e) {
+      if (!e || e.code !== 'permission-denied') return;
+      // 단(dan · danB)을 넣고 거절되면 보안 규칙이 아직 예전 것 : 단을 빼고 한 번 더
+      if ('dan' in c && !noDan) {
+        noDan = true;
+        cardAt = 0;
+        return pushCard();
+      }
       // 보안 규칙에 cards 가 아직 없으면 (firestore.rules 를 다시 게시하기 전) 이번에 켠 동안은 그만 시도
-      if (e && e.code === 'permission-denied') cardBad = true;
+      cardBad = true;
     });
   }
   function fetchCard(uid) {
@@ -1059,7 +1073,7 @@
     $('pp').hidden = false;
     $('pp-close').focus();
     // 내 기록은 이 기기의 것을 바로 보여 줍니다
-    var get = mine && R().nick ? Promise.resolve(myCard()) : fetchCard(uid);
+    var get = mine && R().nick ? Promise.resolve(myCard(true)) : fetchCard(uid);
     get.then(function (c) {
       if (popFor !== uid || $('pp').hidden) return;
       list.innerHTML = '';
@@ -1071,9 +1085,10 @@
       var top = gradeOf(c.g), cur = gradeOf(c.cur);
       setGrade(top);
       var rate = c.games ? Math.round(c.wins / c.games * 100) : 0;
+      var hasDan = typeof c.dan === 'number' && top === topGrade();
       [
-        ['🏅', '최고 등급', top.name],
-        ['🎯', '지금 도전 중', cur.name],
+        ['🏅', '최고 등급', top.name + (hasDan ? ' · 최고 ' + fmtScore(c.danB) + '단' : '')],
+        ['🎯', '지금 도전 중', cur.name + (hasDan && cur === topGrade() ? ' ' + fmtScore(c.dan) + '단' : '')],
         ['🧩', '승급전', fmtScore(c.games) + '판 · ' + fmtScore(c.wins) + '승'],
         ['📈', '성공률', c.games ? rate + '%' : '-'],
         ['⭐', '모은 점수', fmtScore(c.score) + '점'],
