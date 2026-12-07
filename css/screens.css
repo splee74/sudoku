@@ -192,7 +192,7 @@ body[data-screen="home"] { height: 100vh; height: 100dvh; overflow: hidden; over
 .hcard-btn[hidden] { display: none; }
 
 /* 가운데 : 제목 (남는 자리를 채움. 판 그림은 배경 .home-bg 에 깔려 있음) */
-.home-hero { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0; }
+.home-hero { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0; }
 
 /* 홈 배경 : 나무 스도쿠판을 화면 가운데에 크게, 둘레는 같은 그림을 흐리게 채움
    카드 · 단추 · 제목은 모두 그 위에 올라옵니다 */
@@ -290,7 +290,9 @@ body[data-screen="game"]::after {
 
 /* 판 그림 위에서도 잘 보이게 : 제목은 반투명 바탕 위에 */
 /* 제목 그림 (img/cat-skin/logo.webp : 맨 위 · 시작 화면과 같은 로고, tools/make_cat_skin.py 가 img/logo01.png 로 만듦) */
-.screen-home .home-title { margin: 0; line-height: 0; }
+.screen-home .home-title { margin: 0; line-height: 0; min-height: 0; max-height: 100%; display: flex; }
+/* 자리가 모자라면 (세로가 짧은 휴대폰) 로고가 남는 높이에 맞춰 작아짐 */
+.screen-home .home-title img { max-height: 100%; object-fit: contain; }
 .home-title img {
   display: block; width: auto; height: clamp(30px, 4.5dvh, 46px); max-width: 86vw;
   pointer-events: none; -webkit-user-drag: none;
@@ -371,6 +373,12 @@ body[data-screen="game"]::after {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 .hstrip-t small img { flex: none; width: 15px; height: 15px; pointer-events: none; }
+.hstrip-t small[hidden] { display: none; }
+/* 승급 미션 진행 : 노란 글씨 + 작은 동그라미 (깬 미션은 색칠) */
+.hstrip-mission { color: #ffe08a !important; }
+.hstrip-mission .dots { display: inline-flex; gap: 3px; margin-left: 4px; }
+.hstrip-mission .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #ffd640; background: transparent; }
+.hstrip-mission .dot.on { background: #ffd640; box-shadow: 0 0 4px rgba(255, 214, 64, 0.8); }
 .hstrip-cont .hstrip-t b { font-size: 21px; color: #fff; -webkit-text-stroke-color: #0b3320; }
 /* 볼록한 단추 : 승급전 하러 가기 (노랑) · 계속 (초록) */
 .hstrip-go {

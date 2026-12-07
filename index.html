@@ -13,15 +13,15 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="스도쿠 승급전">
-  <link rel="stylesheet" href="css/style.css?v=114">
-  <link rel="stylesheet" href="css/skins.css?v=114">
-  <link rel="stylesheet" href="css/screens.css?v=114">
-  <link rel="stylesheet" href="css/about.css?v=114">
-  <link rel="stylesheet" href="css/fx.css?v=114">
-  <link rel="stylesheet" href="css/story.css?v=114">
+  <link rel="stylesheet" href="css/style.css?v=115">
+  <link rel="stylesheet" href="css/skins.css?v=115">
+  <link rel="stylesheet" href="css/screens.css?v=115">
+  <link rel="stylesheet" href="css/about.css?v=115">
+  <link rel="stylesheet" href="css/fx.css?v=115">
+  <link rel="stylesheet" href="css/story.css?v=115">
   <link rel="preload" as="image" href="img/gate-dojo.webp">
   <link rel="preload" as="image" href="img/gate-cast.webp">
-  <link rel="stylesheet" href="css/dark.css?v=114">
+  <link rel="stylesheet" href="css/dark.css?v=115">
   <!-- 다크 모드와 스킨을 화면이 뜨기 전에 먼저 입힙니다 (밝은 화면이 번쩍이지 않게) -->
   <script>
     (function () {
@@ -152,7 +152,7 @@
         <h1 class="home-title"><img src="img/cat-skin/logo.webp" alt="스도쿠 승급전" width="900" height="208" draggable="false"></h1>
       </div>
 
-      <!-- 내 등급 띠 (왕관 · 등급 · 그 등급 최고 기록 · 최고 점수, 누르면 등급 목록) + 승급전 하러 가기 단추 (새 게임)
+      <!-- 내 등급 띠 (왕관 · 등급 · 그 등급 최고 기록 · 최고 점수 · 승급 미션 진행, 누르면 등급 목록) + 승급전 하러 가기 단추 (새 게임)
            이어서 하기 띠 : 하던 판이 있을 때만 -->
       <div class="hstrip hstrip-grade">
         <button type="button" class="hstrip-info" id="home-grade" aria-label="내 등급">
@@ -161,6 +161,8 @@
             <b><em>내 등급</em> <span id="home-grade-name">하수</span></b>
             <small><img src="img/icons/stopwatch.webp" alt="" draggable="false"><span id="home-grade-time">최고 기록 -</span></small>
             <small><img src="img/icons/trophy.webp" alt="" draggable="false"><span id="home-grade-score">최고 점수 -</span></small>
+            <!-- 승급 미션 진행 (가장 높은 등급이면 숨김) -->
+            <small class="hstrip-mission" id="home-grade-mission" hidden><img src="img/icons/target.webp" alt="" draggable="false"><span id="home-grade-left"></span><span class="dots" id="home-grade-dots" aria-hidden="true"></span></small>
           </span>
         </button>
         <button type="button" class="hstrip-go" id="home-new" aria-label="승급전 하러 가기"><span>승급전</span><span>하러 가기 ▶</span></button>
@@ -854,23 +856,23 @@
 
   <canvas id="confetti" hidden></canvas>
 
-  <script src="js/config.js?v=114"></script>
-  <script src="js/engine.js?v=114"></script>
-  <script src="js/game.js?v=114"></script>
-  <script src="js/progress.js?v=114"></script>
-  <script src="js/settings.js?v=114"></script>
-  <script src="js/skins.js?v=114"></script>
-  <script src="js/sound.js?v=114"></script>
-  <script src="js/music.js?v=114"></script>
-  <script src="js/effects.js?v=114"></script>
-  <script src="js/badges.js?v=114"></script>
-  <script src="js/shop.js?v=114"></script>
-  <script src="js/account.js?v=114"></script>
-  <script src="js/ranking.js?v=114"></script>
-  <script src="js/tutorial.js?v=114"></script>
-  <script src="js/story.js?v=114"></script>
-  <script src="js/hero.js?v=114"></script>
-  <script src="js/remind.js?v=114"></script>
-  <script src="js/ui.js?v=114"></script>
+  <script src="js/config.js?v=115"></script>
+  <script src="js/engine.js?v=115"></script>
+  <script src="js/game.js?v=115"></script>
+  <script src="js/progress.js?v=115"></script>
+  <script src="js/settings.js?v=115"></script>
+  <script src="js/skins.js?v=115"></script>
+  <script src="js/sound.js?v=115"></script>
+  <script src="js/music.js?v=115"></script>
+  <script src="js/effects.js?v=115"></script>
+  <script src="js/badges.js?v=115"></script>
+  <script src="js/shop.js?v=115"></script>
+  <script src="js/account.js?v=115"></script>
+  <script src="js/ranking.js?v=115"></script>
+  <script src="js/tutorial.js?v=115"></script>
+  <script src="js/story.js?v=115"></script>
+  <script src="js/hero.js?v=115"></script>
+  <script src="js/remind.js?v=115"></script>
+  <script src="js/ui.js?v=115"></script>
 </body>
 </html>

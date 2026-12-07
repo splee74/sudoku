@@ -377,13 +377,20 @@
     $('dboard-mine').innerHTML = climbed + '<i>단계</i>';
     renderDailyTop(today);
 
-    // 내 등급 띠 : 왕관 · 등급 이름 · 그 등급의 최고 기록 · 최고 점수
+    // 내 등급 띠 : 왕관 · 등급 이름 · 그 등급의 최고 기록 · 최고 점수 · 승급 미션 진행
     $('home-grade-name').textContent = grade.name;
     var crownSrc = gradeEmblem(data.gradeIndex);
     if ($('home-grade-crown').getAttribute('src') !== crownSrc) $('home-grade-crown').src = crownSrc;
     var bestSec = data.bestTimes[grade.id], bestPts = data.bestScores[grade.id];
     $('home-grade-time').textContent = '최고 기록 ' + (typeof bestSec === 'number' ? formatTime(bestSec * 1000) : '-');
     $('home-grade-score').textContent = '최고 점수 ' + (typeof bestPts === 'number' ? formatScore(bestPts) : '-');
+    // 승급 미션 진행 : 깬 수/전체 + 동그라미 (가장 높은 등급이면 숨김)
+    var hasNext = !!C.GRADES[data.gradeIndex + 1];
+    $('home-grade-mission').hidden = !hasNext;
+    if (hasNext) {
+      $('home-grade-left').textContent = missionShort();
+      renderDots($('home-grade-dots'));
+    }
 
     // 이어서 하기 (하던 판이 있을 때만)
     var r = resumable();
