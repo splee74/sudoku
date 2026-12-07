@@ -359,7 +359,6 @@
   function renderHome() {
     var today = Progress.dateKey();
     var grade = C.GRADES[data.gradeIndex];
-    var next = C.GRADES[data.gradeIndex + 1];
     $('home-streak').querySelector('b').textContent = Progress.dailyStreak(data, today) + '일';
     $('home-score').querySelector('b').textContent = formatScore(data.totalScore);
     $('home-bag').querySelector('b').textContent = Progress.itemTotal(data);
@@ -373,31 +372,42 @@
     $('home-daily-btn').textContent = dailyLive(today) ? (climbed + 1) + '단계 이어서' : climbed ? (climbed + 1) + '단계 도전' : '플레이';
     $('home-daily').classList.remove('done');
 
-    // 내 등급 카드
-    var card = $('home-grade');
-    card.style.setProperty('--grade', grade.color);
+    // 오늘의 퍼즐 기록판 : 연속 일수 · 오늘 내가 오른 단계 · 1등 단계 · 1등 빠른손
+    $('dboard-streak').innerHTML = Progress.dailyStreak(data, today) + '<i>일</i>';
+    $('dboard-mine').innerHTML = climbed + '<i>단계</i>';
+    renderDailyTop(today);
+
+    // 내 등급 띠 : 왕관 · 등급 이름 · 그 등급의 최고 기록 · 최고 점수
     $('home-grade-name').textContent = grade.name;
     var crownSrc = gradeEmblem(data.gradeIndex);
     if ($('home-grade-crown').getAttribute('src') !== crownSrc) $('home-grade-crown').src = crownSrc;
-    // 카드 색도 등급마다 (img/home/card-grade-0~9.webp : tools/make_home_cards.py)
-    card.style.backgroundImage = 'url("img/home/card-grade-' + Math.max(0, Math.min(9, data.gradeIndex)) + '.webp")';
-    if (next) {
-      renderDots($('home-grade-dots'));
-      $('home-grade-left').textContent = missionShort();
-    } else {
-      $('home-grade-dots').innerHTML = '';
-      $('home-grade-left').textContent = '가장 높은 등급';
-    }
-    card.querySelector('.hcard-btn').textContent = C.FREE_GRADE_SELECT ? '등급 고르기' : '승급 미션';
+    var bestSec = data.bestTimes[grade.id], bestPts = data.bestScores[grade.id];
+    $('home-grade-time').textContent = '최고 기록 ' + (typeof bestSec === 'number' ? formatTime(bestSec * 1000) : '-');
+    $('home-grade-score').textContent = '최고 점수 ' + (typeof bestPts === 'number' ? formatScore(bestPts) : '-');
 
-    // 계속하기 · 새 게임
+    // 이어서 하기 (하던 판이 있을 때만)
     var r = resumable();
     $('home-continue').hidden = !r;
     if (r) {
-      $('home-continue-sub').textContent = formatTime(r.elapsedMs) + ' · ' + (r.daily ? '오늘의 퍼즐' : (C.GRADES[r.gradeIndex] || grade).name);
+      $('home-continue-sub').textContent = formatTime(r.elapsedMs) + ' · ' + (r.daily ? '오늘의 퍼즐' : (C.GRADES[r.gradeIndex] || grade).name + ' 승급전');
     }
-    $('home-new-sub').textContent = grade.name;
-    $('home-new').classList.toggle('solo', !r); // 이어서 할 판이 없으면 새 게임이 주인공
+  }
+
+  /* 기록판의 1등 단계 · 1등 빠른손 (오늘의 계단왕 · 번개냥 1위). 못 받으면 "—" */
+  var dailyTopKey = '';
+  function renderDailyTop(today) {
+    if (dailyTopKey !== today) { // 날이 바뀌면 어제 1등을 지움
+      dailyTopKey = today;
+      $('dboard-top').textContent = '—';
+      $('dboard-fast').textContent = '—';
+    }
+    if (!S.Ranking || !S.Ranking.todayTop) return;
+    S.Ranking.todayTop().then(function (t) {
+      if (!t || dailyTopKey !== today) return;
+      if (t.stairs > 0) $('dboard-top').innerHTML = t.stairs + '<i>단계</i>';
+      else $('dboard-top').textContent = '—';
+      $('dboard-fast').textContent = t.fast > 0 ? formatTime(t.fast * 1000) : '—';
+    }, function () { /* 인터넷이 안 되거나 Firebase 를 못 쓰면 그대로 "—" */ });
   }
 
   /* 홈의 "계속하기" */

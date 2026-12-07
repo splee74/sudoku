@@ -639,6 +639,46 @@
     });
   }
 
+  /*
+   * 홈의 오늘의 퍼즐 기록판 : 오늘의 계단왕 · 번개냥 1위 값 → { stairs: 단계 수(0 = 없음), fast: 초(0 = 없음) }
+   *   1위 한 줄씩만 읽고(읽기 2번), 5분 동안은 다시 받지 않습니다. 못 받으면 1분 뒤에 다시 해 봄.
+   *   랭킹에 오르는 사람(닉네임 있음)이면 방금 세운 내 기록이 더 좋을 때 그것을 1등으로 보여 줌 (서버에 올라가기 전에도 맞게)
+   */
+  var TOP_TODAY_MS = 5 * 60 * 1000;
+  var topToday = null; // { key, t, stairs, fast, fail }
+  var topTodayWait = null;
+  function todayTop() {
+    var key = dayKey(), now = Date.now();
+    var p;
+    if (topToday && topToday.key === key && now - topToday.t < (topToday.fail ? 60 * 1000 : TOP_TODAY_MS)) {
+      p = topToday.fail ? Promise.reject(new Error('later')) : Promise.resolve(topToday);
+    } else if (topTodayWait && topTodayWait.key === key) {
+      p = topTodayWait.p;
+    } else {
+      var w = { key: key };
+      w.p = Promise.all([
+        boardRows(boardId('day', key), 'DESCENDING', 1),
+        boardRows(boardId('fast', key), 'ASCENDING', 1)
+      ]).then(function (x) {
+        topToday = { key: key, t: Date.now(), stairs: x[0][0] ? x[0][0].v || 0 : 0, fast: x[1][0] ? x[1][0].v || 0 : 0 };
+        return topToday;
+      }, function (e) {
+        topToday = { key: key, t: Date.now(), fail: true };
+        throw e;
+      }).then(function (v) { topTodayWait = null; return v; }, function (e) { topTodayWait = null; throw e; });
+      topTodayWait = w;
+      p = w.p;
+    }
+    return p.then(function (t) {
+      var r = R(), out = { stairs: t.stairs, fast: t.fast };
+      if (r.nick) {
+        if (r.sk === key && r.sv > out.stairs) out.stairs = r.sv;
+        if (r.dk === key && r.dv > 0 && (!out.fast || r.dv < out.fast)) out.fast = r.dv;
+      }
+      return out;
+    });
+  }
+
   function fetchHall() {
     if (hallCache && Date.now() - hallCache.t < CACHE_MS * 5) return Promise.resolve(hallCache.data);
     return Promise.resolve().then(function () {
@@ -1263,6 +1303,7 @@
     addFast: addFast,
     sync: sync,
     checkRewards: checkRewards,
+    todayTop: todayTop,
     forget: forget,
     nickError: nickError,
     isNickOpen: function () { return !$('nick').hidden; },

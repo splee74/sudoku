@@ -155,11 +155,11 @@ body:not([data-screen="game"]) .page { padding-top: 8px; padding-bottom: 12px; }
 /* 홈 화면은 위아래로 밀어도 화면이 올라가지 않게 (스크롤 막기) */
 html:has(body[data-screen="home"]) { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body[data-screen="home"] { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
-/* ---------- 홈 카드 : 오늘의 퍼즐 · 내 등급 ----------
-   카드는 그림(img/home/card-*.webp, 420×592 · 420×588) 한 장, 그 위에 글과 왕관을 % 자리로 올립니다.
-   --ch : 카드 높이 (화면이 낮으면 작게 — 아래 제목 · 새 게임 단추 자리 540px 를 남김 —, 두 장이 화면 너비 안에 들어가게). 글씨 크기도 이 높이에 맞춰 커지고 작아짐 */
+/* ---------- 홈 카드 : 오늘의 퍼즐 (홈의 주인공) ----------
+   카드는 그림(img/home/card-daily.webp, 420×592) 한 장, 그 위에 글을 % 자리로 올립니다.
+   --ch : 카드 높이 (화면이 낮으면 작게 — 기록판 · 제목 · 내 등급 · 이어서 하기 · 플레이 방법 자리 600px 를 남김). 글씨 크기도 이 높이에 맞춰 커지고 작아짐 */
 .home-cards {
-  --ch: min(clamp(150px, calc(100dvh - 540px), 260px), calc((100vw - 48px) / 2 * 592 / 420), calc((560px - 48px) / 2 * 592 / 420));
+  --ch: clamp(140px, calc(100dvh - 600px), 260px);
   display: flex; justify-content: center; gap: 6px; flex: none;
 }
 .hcard {
@@ -173,7 +173,6 @@ body[data-screen="home"] { height: 100vh; height: 100dvh; overflow: hidden; over
 }
 .hcard:active { transform: scale(0.97); }
 .hcard-daily { background-image: url("../img/home/card-daily.webp"); }
-.hcard-grade { background-image: url("../img/home/card-grade.webp"); }
 .hcard > * { position: absolute; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; }
 /* 날짜 : 흰 글씨에 남색 테두리 */
 .hcard-daily .hcard-title {
@@ -182,16 +181,6 @@ body[data-screen="home"] { height: 100vh; height: 100dvh; overflow: hidden; over
   -webkit-text-stroke: calc(var(--ch) * 0.012) #14286e; paint-order: stroke fill;
   text-shadow: 0 calc(var(--ch) * 0.012) calc(var(--ch) * 0.02) rgba(0, 0, 0, 0.45);
 }
-/* 등급 왕관 · 이름 · 승급 미션 */
-.hcard-crown { top: 41%; width: 40%; height: auto; -webkit-user-drag: none; filter: drop-shadow(0 3px 6px rgba(40, 0, 60, 0.5)); }
-.hcard-grade .hcard-title {
-  top: 57.5%;
-  font-size: calc(var(--ch) * 0.1); line-height: 1;
-  color: #ffd640;
-  -webkit-text-stroke: calc(var(--ch) * 0.013) #4a1e08; paint-order: stroke fill;
-  text-shadow: 0 calc(var(--ch) * 0.012) calc(var(--ch) * 0.02) rgba(0, 0, 0, 0.5);
-}
-.hcard-sub { top: 66.9%; font-size: calc(var(--ch) * 0.047); line-height: 1; font-weight: 800; }
 /* 단추 글 (단추 모양은 그림에 있음) */
 .hcard-btn {
   top: 79.6%; left: 51%;
@@ -199,12 +188,11 @@ body[data-screen="home"] { height: 100vh; height: 100dvh; overflow: hidden; over
   -webkit-text-stroke: calc(var(--ch) * 0.008) rgba(10, 20, 70, 0.55); paint-order: stroke fill;
   text-shadow: 0 calc(var(--ch) * 0.008) calc(var(--ch) * 0.012) rgba(0, 0, 0, 0.35);
 }
-.hcard-grade .hcard-btn { left: 50%; -webkit-text-stroke-color: rgba(50, 0, 80, 0.55); }
 .hcard-btn::after { content: " ▶"; font-size: 0.8em; }
 .hcard-btn[hidden] { display: none; }
 
-/* 가운데 : 제목과 플레이 방법 (판 그림은 배경 .home-bg 에 깔려 있음) */
-.home-hero { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 6px 0; }
+/* 가운데 : 제목 (남는 자리를 채움. 판 그림은 배경 .home-bg 에 깔려 있음) */
+.home-hero { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0; }
 
 /* 홈 배경 : 나무 스도쿠판을 화면 가운데에 크게, 둘레는 같은 그림을 흐리게 채움
    카드 · 단추 · 제목은 모두 그 위에 올라옵니다 */
@@ -304,14 +292,14 @@ body[data-screen="game"]::after {
 /* 제목 그림 (img/cat-skin/logo.webp : 맨 위 · 시작 화면과 같은 로고, tools/make_cat_skin.py 가 img/logo01.png 로 만듦) */
 .screen-home .home-title { margin: 0; line-height: 0; }
 .home-title img {
-  display: block; width: auto; height: clamp(48px, 7.5dvh, 66px); max-width: 86vw;
+  display: block; width: auto; height: clamp(30px, 4.5dvh, 46px); max-width: 86vw;
   pointer-events: none; -webkit-user-drag: none;
 }
 /* 홈 화면에서는 길게 눌러도 글자 · 그림이 선택되거나 메뉴가 뜨지 않게 */
 .screen-home { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .screen-home .pill-btn { box-shadow: 0 3px 10px rgba(30, 30, 10, 0.25); }
 /* 플레이 방법 · 이야기 단추를 나란히 */
-.home-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.home-pills { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-bottom: 6px; }
 .screen-home .top-row .pill, .screen-home .icon-btn { box-shadow: 0 2px 8px rgba(30, 30, 10, 0.18); }
 
 /* 오늘의 퍼즐 카드의 달력 그림 */
@@ -326,28 +314,84 @@ body[data-screen="game"]::after {
 }
 .pill-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-/* 고양이 그림 단추 : 이어서 하기 · 새 게임 (img/btn-continue.webp, img/btn-new.webp) */
-.home-actions { flex: none; display: flex; justify-content: center; align-items: flex-end; gap: clamp(6px, 2.5vw, 20px); padding: 4px 0 8px; }
-.pic-btn {
-  width: min(46vw, 220px); padding: 0; border: 0; background: none;
-  display: flex; flex-direction: column; align-items: center; gap: 0;
-  filter: drop-shadow(0 6px 10px rgba(30, 30, 10, 0.25));
+/* ---------- 오늘의 퍼즐 기록판 (카드 바로 아래) : 연속 일수 · 내 단계 · 1등 단계 · 1등 빠른손 ---------- */
+.dboard {
+  position: relative; flex: none; z-index: 1;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  margin: -14px 6px 0; padding: 6px 4px; border-radius: 16px;
+  background: linear-gradient(180deg, #1d3c9e 0%, #12286e 100%);
+  border: 3px solid #f6c945;
+  box-shadow: 0 0 0 2px #6b3a0c, 0 5px 12px rgba(10, 5, 30, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+.dboard-c { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; color: #fff; white-space: nowrap; }
+.dboard-c + .dboard-c { border-left: 1px solid rgba(255, 255, 255, 0.22); }
+.dboard-k { font-size: clamp(10px, 2.9vw, 12px); font-weight: 800; color: #b9cbff; }
+.dboard-v {
+  font-size: clamp(15px, 4.4vw, 18px); font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 3px #0a1a4a; paint-order: stroke fill;
+}
+.dboard-v i { font-style: normal; font-size: 0.7em; }
+.dboard-c.me .dboard-v { color: #ffd640; }
+.dboard-c.top .dboard-k { color: #ffe08a; }
+
+/* ---------- 내 등급 띠 · 이어서 하기 띠 : 금테 + 빛 + 반짝이 ---------- */
+.hstrip {
+  position: relative; overflow: hidden; flex: none;
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 6px; padding: 7px 12px 7px 10px; border-radius: 20px;
+  border: 3px solid #f6c945; color: #fff; font: inherit; text-align: left;
+  box-shadow: 0 0 0 2px #6b3a0c, 0 6px 14px rgba(10, 5, 30, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -10px 18px rgba(0, 0, 0, 0.25);
+}
+.hstrip[hidden] { display: none; }
+.hstrip::before { /* 반짝이는 점과 위쪽 빛 */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 22%, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 34% 80%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 55% 18%, rgba(255, 235, 150, 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 72% 85%, rgba(255, 255, 255, 0.6) 0 1px, transparent 2px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 45%);
+}
+.hstrip > * { position: relative; }
+.hstrip-grade { background: radial-gradient(120% 140% at 15% 50%, #8a4fd0 0%, #4b2387 45%, #241045 100%); }
+.hstrip-cont { background: radial-gradient(120% 140% at 15% 50%, #3fae78 0%, #1f6e4b 50%, #0f3b28 100%); width: auto; }
+.hstrip-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.hstrip-crown { flex: none; width: 54px; height: auto; margin: -4px 0; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 0 8px rgba(255, 214, 64, 0.7)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.hstrip-ico { flex: none; width: 54px; margin: -6px 0; line-height: 0; }
+.hstrip-ico img { width: 54px; height: auto; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+.hstrip-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+.hstrip-t b {
+  font-size: 20px; line-height: 1.15; color: #ffd640; overflow: hidden; text-overflow: ellipsis;
+  -webkit-text-stroke: 3px #3a1406; paint-order: stroke fill; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+.hstrip-t b em { font-style: normal; font-size: 12px; font-weight: 800; color: #e3d2ff; -webkit-text-stroke: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.hstrip-t small {
+  display: flex; align-items: center; gap: 3px; overflow: hidden;
+  font-size: 12px; font-weight: 700; line-height: 1.3; color: #fff; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.hstrip-t small img { flex: none; width: 15px; height: 15px; pointer-events: none; }
+.hstrip-cont .hstrip-t b { font-size: 21px; color: #fff; -webkit-text-stroke-color: #0b3320; }
+/* 볼록한 단추 : 승급전 하러 가기 (노랑) · 계속 (초록) */
+.hstrip-go {
+  flex: none; display: flex; flex-direction: column; align-items: center; line-height: 1.15;
+  padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 900; white-space: nowrap;
+  background: linear-gradient(180deg, #fff3a8 0%, #ffd640 45%, #f5a800 100%);
+  color: #5a2a00; border: 2px solid #a85d00;
+  box-shadow: 0 3px 0 #8a4a00, 0 5px 8px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
   transition: transform 0.12s;
 }
-.pic-btn[hidden] { display: none; }
-.pic-btn img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
-.pic-btn:active { transform: translateY(3px) scale(0.97); }
-/* 그림 아래 작은 글씨 (이어서 할 판의 시간 · 등급 이름) */
-.pic-btn small {
-  margin-top: -2px; padding: 1px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92); color: var(--ink);
-  font-size: clamp(12px, 3.5vw, 14px); font-weight: 800; line-height: 1.5;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
+.hstrip-go span:last-child { font-size: 12px; }
+.hstrip-cont .hstrip-go {
+  padding: 9px 16px;
+  background: linear-gradient(180deg, #e2ffd0 0%, #8fe07a 45%, #3fb34a 100%);
+  color: #0c3a12; border-color: #1f7a2a;
+  box-shadow: 0 3px 0 #175f20, 0 5px 8px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.7);
 }
-.pic-btn small:empty { display: none; }
-:root[data-theme="dark"] .pic-btn small { background: rgba(30, 30, 30, 0.85); color: #f3efe6; }
-/* 이어서 할 판이 없을 때 : 새 게임 하나만 크게 */
-.pic-new.solo { width: min(64vw, 280px); }
+.hstrip-cont .hstrip-go span:last-child { font-size: inherit; }
+.hstrip-go:active, .hstrip-cont:active .hstrip-go { transform: translateY(2px); }
+.hstrip-info:active .hstrip-crown { transform: scale(0.95); }
 
 /* ---------- 아래 메뉴 ---------- */
 .tabbar {
@@ -510,12 +554,11 @@ body[data-screen="game"]::after {
   }
 }
 
-/* 세로가 짧은 휴대폰 홈 : 제목과 동그라미 단추를 조금 작게 */
+/* 세로가 짧은 휴대폰 홈 : 띠와 기록판을 조금 납작하게 */
 @media (max-height: 700px) {
-  .home-title img { height: 46px; }
-  .screen-home .pic-btn { width: min(42vw, 180px); }
-  .screen-home .pic-new.solo { width: min(56vw, 230px); }
-  .screen-home .home-hero { gap: 6px; }
+  .hstrip { padding-top: 5px; padding-bottom: 5px; }
+  .hstrip-crown, .hstrip-ico img { width: 44px; }
+  .dboard { padding: 4px 2px; }
 }
 
 /* ---------- 랭킹 (js/ranking.js) ---------- */
