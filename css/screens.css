@@ -817,6 +817,33 @@ body[data-screen="game"]::after {
 .stairs-reset { margin: 0 0 10px; font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .stairs-go { width: 100%; font-size: 22px; }
 
+/* 휴대폰 화면 높이에 맞추기 : 원래 크기(세로 약 900px 화면)에서 화면이 짧을수록 칸 · 글씨 · 여백이 함께 줄어
+   창 전체가 한 화면에 들어오게 (dvh = 화면 높이의 1%). 아주 짧은 화면에서도 넘치면 창 안에서 밀어 볼 수 있음 */
+.stairs-box { padding: clamp(10px, 2dvh, 18px) 14px clamp(10px, 1.8dvh, 16px); gap: clamp(6px, 1.1dvh, 10px); }
+.stairs-kicker { font-size: clamp(12px, 1.7dvh, 15px); }
+.stairs-title { font-size: clamp(20px, 3.1dvh, 28px); }
+.stairs-x { width: clamp(32px, 4.4dvh, 40px); height: clamp(32px, 4.4dvh, 40px); font-size: clamp(16px, 2.2dvh, 20px); }
+.cal { padding: clamp(6px, 1.3dvh, 12px) 12px clamp(6px, 1.5dvh, 14px); }
+.cal-nav { width: clamp(28px, 4.2dvh, 38px); height: clamp(28px, 4.2dvh, 38px); font-size: clamp(18px, 2.7dvh, 24px); }
+.cal-month { font-size: clamp(16px, 2.2dvh, 20px); }
+.cal-goal { height: clamp(36px, 5.8dvh, 52px); margin-top: clamp(0px, 0.7dvh, 6px); }
+.cal-mark svg { width: clamp(24px, 3.6dvh, 32px); height: clamp(20px, 2.9dvh, 26px); }
+.cal-goal-t { font-size: clamp(12px, 1.7dvh, 15px); margin: clamp(2px, 0.7dvh, 6px) 0 clamp(3px, 0.9dvh, 8px); }
+.cal-week span { font-size: clamp(11px, 1.45dvh, 13px); }
+.cal-d { height: clamp(26px, 4.2dvh, 38px); font-size: clamp(13px, 1.8dvh, 16px); }
+.cal-d b { width: clamp(24px, 3.6dvh, 32px); height: clamp(24px, 3.6dvh, 32px); }
+.cal-d.played b { padding-top: clamp(5px, 0.9dvh, 8px); font-size: clamp(11px, 1.45dvh, 13px); }
+.cal-crowns { margin-top: clamp(3px, 0.9dvh, 8px); padding: clamp(2px, 0.7dvh, 6px) 8px; font-size: clamp(13px, 1.7dvh, 15px); }
+.stairs-today { padding: clamp(6px, 1.3dvh, 12px) 12px clamp(8px, 1.5dvh, 14px); }
+.stairs-steps { height: clamp(40px, 9.3dvh, 84px); margin-top: clamp(24px, 3.1dvh, 28px); }
+.stairs-info { font-size: clamp(14px, 1.9dvh, 17px); margin-top: clamp(4px, 1.1dvh, 10px); }
+.stairs-reset { font-size: clamp(12px, 1.55dvh, 14px); margin-bottom: clamp(5px, 1.1dvh, 10px); }
+@media (max-height: 700px) { /* 아주 짧은 화면 : 위의 '오늘의 퍼즐' 글을 빼고 계단을 더 낮게 */
+  .stairs-kicker { display: none; }
+  .stairs-steps { height: 44px; }
+}
+.stairs-go { min-height: clamp(42px, 6.6dvh, 60px); padding-top: clamp(4px, 1.1dvh, 10px); padding-bottom: clamp(4px, 1.1dvh, 10px); font-size: clamp(17px, 2.4dvh, 22px); }
+
 @media (prefers-reduced-motion: reduce) {
   .step.now, .step-me, .cal-mark.got svg { animation: none; }
 }
