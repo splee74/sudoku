@@ -334,9 +334,139 @@
       },
       crash: function (t, vol, dur) {
         hiss(t, 'highpass', 5000, 0, 0.7, 0.004, vol, dur || 1.6);
+      },
+      /* 말소리 한 음절 "찍" : 높은 음이 휙 올라갔다 떨어지는 쥐 울음 + 앞머리 "ㅉ" 잡음 */
+      squeak: function (f, t, vol, dur, rise, pan) {
+        var tt = t0 + t, osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f * 0.75, tt);
+        osc.frequency.exponentialRampToValueAtTime(f * (rise || 1.35), tt + dur * 0.35); // 휙 올라감
+        osc.frequency.exponentialRampToValueAtTime(f * 0.85, tt + dur); // 떨어짐
+        g.gain.setValueAtTime(0.0001, tt);
+        g.gain.exponentialRampToValueAtTime(vol, tt + 0.004);
+        g.gain.setValueAtTime(vol, tt + dur * 0.5);
+        g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
+        osc.connect(g);
+        panned(g, pan);
+        osc.start(tt);
+        osc.stop(tt + dur + 0.03);
+        hiss(t, 'highpass', 5000, 0, 0.7, 0.001, vol * 0.35, 0.012, pan); // "ㅉ"
+      },
+      /* 말소리 "아/이/우" : 굵은 소리를 입 모양(모음) 거르개 두 개에 통과시킴 */
+      vowel: function (f, t, vol, dur, F1, F2, slide) {
+        var tt = t0 + t, osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, tt);
+        osc.frequency.exponentialRampToValueAtTime(f * (slide || 0.94), tt + dur);
+        [[F1, 1], [F2, 0.6]].forEach(function (fm) {
+          var bp = c.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = fm[0];
+          bp.Q.value = 6;
+          var bg = c.createGain();
+          bg.gain.value = fm[1];
+          osc.connect(bp);
+          bp.connect(bg);
+          bg.connect(g);
+        });
+        g.gain.setValueAtTime(0.0001, tt);
+        g.gain.exponentialRampToValueAtTime(vol, tt + 0.012);
+        g.gain.setValueAtTime(vol, tt + dur * 0.6);
+        g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
+        g.connect(out);
+        osc.start(tt);
+        osc.stop(tt + dur + 0.03);
+      },
+      /* 말소리 "삐/뽀" : 음이 살짝 미끄러지는 짧은 소리 */
+      chirp: function (f, t, vol, dur, type, lp, slide) {
+        voice({ f: f, slide: f * (slide || 1.12), slideT: dur, t: t, vol: vol, a: 0.006, dur: dur, type: type || 'triangle', lp: lp || f * 4, q: 2 });
+        voice({ f: f * 2, t: t, vol: vol * 0.18, a: 0.004, dur: dur * 0.5 });
+      },
+      /* 말소리 "뽁" : 물방울 터지듯 음이 뚝 떨어짐 */
+      pop: function (f, t, vol, dur) {
+        voice({ f: f * 1.8, slide: f * 0.55, slideT: dur * 0.7, t: t, vol: vol, a: 0.002, dur: dur });
+      },
+      /* 말소리 "냥" : 음이 올라갔다 내려오며 소리가 점점 열림 */
+      meow: function (f, t, vol, dur) {
+        var tt = t0 + t, osc = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f * 0.9, tt);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.2, tt + dur * 0.4);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.8, tt + dur);
+        fl.type = 'lowpass';
+        fl.Q.value = 4;
+        fl.frequency.setValueAtTime(f * 1.2, tt);
+        fl.frequency.exponentialRampToValueAtTime(f * 5, tt + dur * 0.45);
+        fl.frequency.exponentialRampToValueAtTime(f * 1.5, tt + dur);
+        g.gain.setValueAtTime(0.0001, tt);
+        g.gain.exponentialRampToValueAtTime(vol, tt + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
+        osc.connect(fl);
+        fl.connect(g);
+        g.connect(out);
+        osc.start(tt);
+        osc.stop(tt + dur + 0.03);
       }
     };
     return k;
+  }
+
+  /*
+   * 이야기 말소리 : 알아들을 수 없는 이상한 말.
+   * 소리 종류(TALK_STYLES) 하나를 고르고(TALK_STYLE), 인물마다 높이 · 빠르기를 다르게 줍니다(VOICES).
+   */
+  var TALK_STYLE = 'mumble'; // 지금 쓰는 말소리 종류 (TALK_STYLES 의 이름)
+
+  /* 인물마다 : p 높이 배수 · spread 음절마다 오르내리는 폭 · every 몇 글자마다 소리 · len 길이 배수 · vol 크기 배수 */
+  var VOICES = {
+    hero: { p: 1.25, spread: 0.2, every: 2, len: 1, vol: 1 }, // 주인공 : 높고 통통 튀게
+    master: { p: 0.62, spread: 0.12, every: 3, len: 1.4, vol: 1.05 }, // 백운 사부 : 낮고 느긋하게
+    kkam: { p: 1.0, spread: 0.16, every: 2, len: 1, vol: 0.95 }, // 깜냥 : 새침하게
+    king: { p: 0.5, spread: 0.18, every: 2, len: 1.25, vol: 1.1 }, // 혼돈쥐 대왕 : 굵게
+    trio: { p: 1.7, spread: 0.25, every: 2, len: 0.75, vol: 0.8 }, // 쥐 삼형제 : 아주 높고 빠르게
+    aunt: { p: 0.85, spread: 0.15, every: 2, len: 1.1, vol: 1 }, // 생선가게 아주머니 : 둥글게
+    narr: { p: 0.8, spread: 0.08, every: 3, len: 1.1, vol: 0.6 } // 해설 : 작고 차분하게
+  };
+
+  /* 소리 종류 : f 기준 높이(Hz, 깜냥 = 1) · dur 길이(초) · vol 크기 · say(악기, 높이, 길이, 크기, 글자) */
+  var VOWEL_OF = 'aeaeoeoeoaeeouoeiuuii'; // 한글 모음 21개 → 입 모양 (ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ)
+  var FORMANT = { a: [800, 1250], e: [500, 1850], i: [320, 2300], o: [480, 850], u: [340, 750] };
+  var TALK_STYLES = {
+    squeak: { label: '찍찍', f: 1550, dur: 0.06, vol: 0.12, say: function (k, f, d, v) { k.squeak(f, 0, v, d, 1.35); } },
+    babble: { label: '삐뽀', f: 480, dur: 0.05, vol: 0.14, say: function (k, f, d, v) { k.chirp(f, 0, v, d, 'triangle', null, 1.12); } },
+    mumble: { label: '웅얼웅얼 (모음 따라)', f: 210, dur: 0.075, vol: 0.5, say: function (k, f, d, v, ch) {
+      var code = ch.charCodeAt(0), fm;
+      if (code >= 0xac00 && code <= 0xd7a3) fm = FORMANT[VOWEL_OF.charAt(((code - 0xac00) % 588) / 28 | 0)];
+      else fm = FORMANT.a;
+      k.vowel(f, 0, v, d, fm[0], fm[1]);
+    } },
+    pop: { label: '뽁뽁', f: 700, dur: 0.06, vol: 0.2, say: function (k, f, d, v) { k.pop(f, 0, v, d); } },
+    meow: { label: '냥냥', f: 520, dur: 0.09, vol: 0.12, say: function (k, f, d, v) { k.meow(f, 0, v, d); } },
+    marimba: { label: '통통 (나무 실로폰)', f: 700, dur: 0.12, vol: 0.13, say: function (k, f, d, v) { k.marimba(f, 0, v, d); } }
+  };
+
+  /*
+   * 말소리 한 번을 냅니다 (js/story.js 가 글자가 나올 때마다 부름).
+   *   who  : VOICES 의 이름     ch : 지금 나온 글자 (같은 글자는 비슷한 높이 → 진짜 말처럼 들림)
+   *   mood : '?' 이면 음을 올리고, '!' 이면 크게
+   */
+  function talk(who, ch, mood) {
+    var v = VOICES[who] || VOICES.narr, st = TALK_STYLES[TALK_STYLE];
+    if (S.Settings && !S.Settings.get('sound')) return;
+    try {
+      var c = device();
+      if (!c) return;
+      ch = ch || 'ㅏ';
+      var code = ch.charCodeAt(0);
+      var r = ((code * 7919) % 97) / 96 * 2 - 1; // 글자마다 정해진 높낮이 -1 ~ 1
+      var f = st.f * v.p * (1 + r * v.spread + (Math.random() - 0.5) * 0.05);
+      var vol = st.vol * v.vol;
+      if (mood === '?') f *= 1.2;
+      if (mood === '!') { vol *= 1.4; f *= 1.06; }
+      st.say(kit(c, gear.bus, c.currentTime + 0.005, gear.noise), f, st.dur * v.len, vol, ch);
+    } catch (e) {
+      /* 소리가 안 나도 이야기는 계속됩니다 */
+    }
   }
 
   var ctx = null, gear = null;
@@ -390,5 +520,5 @@
     });
   }
 
-  S.Sound = { play: play, measure: measure, names: Object.keys(SOUNDS), log: log };
+  S.Sound = { play: play, talk: talk, talkStyles: TALK_STYLES, setTalkStyle: function (n) { if (TALK_STYLES[n]) TALK_STYLE = n; }, talkStyle: function () { return TALK_STYLE; }, voiceOf: function (who) { return VOICES[who] || VOICES.narr; }, measure: measure, names: Object.keys(SOUNDS), log: log };
 })(typeof window !== 'undefined' ? window : globalThis);

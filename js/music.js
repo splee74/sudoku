@@ -15,6 +15,7 @@
  * 쓰는 법
  *   Music.play('home' | 'game' | 'clear' | 'failure')
  *   Music.stop()
+ *   Music.duck(true | false)   이야기를 보는 동안 음악을 작게 (대사 소리가 잘 들리게)
  */
 (function (root) {
   var S = (root.SUDOKU = root.SUDOKU || {});
@@ -25,11 +26,20 @@
     failure: { src: 'audio/failure.mp3', level: 0.5, once: true } // 실패 곡도 한 번만
   };
   var SWAP_OUT = 0.25; // 곡을 바꿀 때 앞 곡을 줄이는 시간(초)
+  var DUCK = 0.12; // 이야기를 보는 동안 음악 크기 (원래 크기의 12%, 0 이면 아예 꺼짐)
+  var DUCK_SEC = 0.45; // 줄이고 다시 키우는 데 걸리는 시간(초)
 
   var audio = null, ctx = null, gain = null;
   var want = ''; // 지금 나와야 하는 곡 이름 ('' = 없음)
   var loaded = ''; // audio 에 들어 있는 곡 이름
   var finished = false; // 한 번만 트는 곡(once)이 끝났는지
+  var ducked = false; // 이야기 중이라 작게 틀고 있는지
+  var swapping = false; // 앞 곡을 줄이고 새 곡으로 바꾸는 중인지
+
+  /* 지금 곡이 나와야 할 크기 */
+  function level() {
+    return TRACKS[want].level * (ducked ? DUCK : 1);
+  }
 
   function enabled() {
     return !(S.Settings && S.Settings.get('music') === false);
@@ -93,12 +103,13 @@
   }
 
   function start() {
+    swapping = false;
     if (!want || !audio || (root.document && root.document.hidden)) return;
     if (finished && TRACKS[want].once) return; // 다 들은 곡은 다시 틀지 않음
     if (ctx && ctx.state === 'suspended' && ctx.resume) ctx.resume();
     var p = audio.paused ? audio.play() : null;
     if (p && p.catch) p.catch(function () { /* 막힘 : 화면을 만지면 다시 시도 */ });
-    fade(TRACKS[want].level, want === 'clear' || want === 'failure' ? 0.3 : 1.2);
+    fade(level(), want === 'clear' || want === 'failure' ? 0.3 : 1.2);
   }
 
   /* 새 곡을 처음부터 넣고 틉니다 */
@@ -124,7 +135,9 @@
       start(); // 같은 곡 : 이어서
     } else if (before && loaded && !audio.paused) {
       // 앞 곡을 짧게 줄인 다음 새 곡으로 (그동안 또 바뀌었으면 마지막 곡으로)
+      swapping = true;
       fade(0, SWAP_OUT, function () {
+        swapping = false;
         if (want) load(want);
       });
     } else {
@@ -162,5 +175,14 @@
     }, true);
   }
 
-  S.Music = { play: play, stop: stop, now: function () { return want; } };
+  /* 이야기를 보는 동안 음악을 서서히 줄이고(on), 끝나면 서서히 다시 키웁니다(off) */
+  function duck(on) {
+    on = !!on;
+    if (ducked === on) return;
+    ducked = on;
+    if (!audio || !want || audio.paused || swapping) return; // 곡을 바꾸는 중이면 새 곡이 알맞은 크기로 나옴
+    fade(level(), DUCK_SEC);
+  }
+
+  S.Music = { play: play, stop: stop, duck: duck, now: function () { return want; } };
 })(typeof window !== 'undefined' ? window : globalThis);

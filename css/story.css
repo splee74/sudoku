@@ -133,3 +133,10 @@
 .story-row-t { font-size: 17px; font-weight: 800; }
 .story-row.locked { cursor: default; opacity: 0.6; }
 .story-row.locked .story-row-t { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+
+/* 저절로 넘어가기까지 남은 시간 : 대사 상자 아래쪽에 차오르는 가는 막대 */
+.story-timer { position: absolute; left: 16px; right: 16px; bottom: 5px; height: 3px; border-radius: 2px; background: rgba(138, 90, 43, 0.15); overflow: hidden; opacity: 0; transition: opacity 0.2s; }
+.story-timer i { display: block; width: 0; height: 100%; background: #c9873a; }
+.story-box.done .story-timer { opacity: 1; }
+.story-box.narr .story-timer { background: rgba(201, 164, 106, 0.2); }
+.story-box.narr .story-timer i { background: #c9a46a; }

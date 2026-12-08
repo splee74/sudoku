@@ -14,6 +14,11 @@
  *           {name:은} {name:이} {name:을} {name:과} 처럼 쓰면 받침에 맞춰 은/는, 이/가, 을/를, 과/와 가 붙습니다.
  *   speaker : 이름표를 인물 이름 대신 다른 글로 (쥐 삼형제의 찍이 · 쪽이 · 짹이)
  *
+ * 소리 : 보는 동안 배경 음악은 작게 줄고(js/music.js 의 duck), 대사는 인물마다 다른
+ *        알아들을 수 없는 말소리로 나옵니다 (목소리는 js/sound.js 의 VOICES).
+ * 넘기기 : 대사가 다 나오면 길이에 맞게 기다렸다가 저절로 다음 대사로 넘어갑니다 (AUTO).
+ *          글자가 나오는 중에 누르면 한 번에 다 나오고, 다 나온 뒤 누르면 바로 넘어갑니다.
+ *
  * 그림 : img/story/c/*.webp (인물), img/story/bg-*.webp · img/home-dojo.webp (배경)
  *        tools/make_story.py 가 원본 그림에서 만듭니다.
  */
@@ -110,25 +115,25 @@
       { who: 'hero', face: 'sad', text: '모르겠다냥… 아무 데도 못 넣겠다냥…' },
       { who: 'kkam', face: 'base', text: '서두르지 마. 사부님이 늘 말씀하셨잖아. 보이는 데부터 하나씩.' },
       { text: '한 칸, 또 한 칸. 마지막 숫자를 놓자 비급 조각이 빛났다.' },
-      { text: '『첫째 조각 – 인내 : 막히면 쉬어 가고, 쉬었으면 다시 본다』' }
+      { text: '『첫째 조각 – 인내: 막히면 쉬어 가고, 쉬었으면 다시 본다』' }
     ] },
     { k: '8장 · 패왕', t: '두 번째 비급 조각 『정직』', scene: 'forestDusk', next: '대왕 승급', lines: [
       { who: 'trio', face: 'laugh', speaker: '찍이', text: '찍찍, 조각은 여기 있다! 대신 이 숫자 하나만 슬쩍 바꿔 놓으면 줄게~' },
       { who: 'hero', face: 'determined', text: '…틀린 숫자를 놓으면 판 전체가 무너진다냥. 사부님한테 배웠다냥!' },
       { who: 'trio', face: 'mixed', speaker: '쪽이 · 짹이', text: '에잇, 안 넘어오네!' },
       { text: '{name:이} 정직하게 판을 풀자 가짜 조각이 부서지고, 진짜가 나타났다.' },
-      { text: '『둘째 조각 – 정직 : 판은 거짓말을 받아 주지 않는다』' }
+      { text: '『둘째 조각 – 정직: 판은 거짓말을 받아 주지 않는다』' }
     ] },
     { k: '9장 · 대왕', t: '세 번째 비급 조각 『동료』', scene: 'storm', next: '신 승급 · 신에서 한 판을 깨면 마지막 이야기', lines: [
       { who: 'kkam', face: 'base', text: '이 판은 혼자서는 못 풀어. 네가 왼쪽, 내가 오른쪽.' },
       { who: 'hero', face: 'determined', text: '알겠다냥! 믿는다냥!' },
       { text: '두 판이 동시에 맞아떨어지는 순간, 마지막 조각이 내려왔다.' },
-      { text: '『셋째 조각 – 동료 : 혼자 막힌 판도 함께 보면 길이 보인다』' },
+      { text: '『셋째 조각 – 동료: 혼자 막힌 판도 함께 보면 길이 보인다』' },
       { who: 'kkam', face: 'sulky', text: '…야, 너 처음 왔을 때보다 진짜 많이 컸다.' },
       { who: 'hero', face: 'joy', text: '깜냥 덕분이다냥.' }
     ] },
     { k: '10장 · 신', t: '구궁의 신', scene: 'summit', next: '— 숫자 도장의 전설, 끝 —', lines: [
-      { who: 'king', face: 'base', text: '찍… 네가 세 조각을 다 모았느니라. 그래도 이 마지막 판은 못 풀 것이다. 나도 끝내 못 풀었으니.' },
+      { who: 'king', face: 'base', text: '찍… 네가 세 조각을 다 모았구나. 그래도 이 마지막 판은 못 풀 것이다. 나도 끝내 못 풀었으니.' },
       { who: 'hero', face: 'base', text: '같이 풀자냥.' },
       { who: 'king', face: 'surprise', text: '…뭐라?' },
       { who: 'hero', face: 'determined', text: '인내, 정직, 동료. 혼자 못 풀면 같이 풀면 된다냥.' },
@@ -140,6 +145,15 @@
       { text: '그 뒤로도 숫자 도장의 등불은 꺼지지 않았다. 오늘도 누군가 작은 판 앞에 앉아 있다.' }
     ] }
   ];
+
+  /* ---------- 저절로 넘기기 : 대사가 다 나온 뒤 기다리는 시간 (밀리초) ---------- */
+  var AUTO = {
+    base: 560, // 기본으로 기다리는 시간
+    perChar: 35, // 글자 하나마다 더 기다리는 시간 (긴 대사는 읽을 시간을 더 줌)
+    max: 3500, // 아무리 길어도 이만큼까지만
+    card: 2200 // 장 제목 카드가 떠 있는 시간 (끝 카드는 눌러야 닫힘)
+  };
+  var TYPE_MS = 32; // 글자 하나가 나오는 간격
 
   /* ---------- 받침에 맞는 조사 ---------- */
   var JOSA = { '은': ['은', '는'], '이': ['이', '가'], '을': ['을', '를'], '과': ['과', '와'] };
@@ -171,8 +185,8 @@
       '<canvas class="story-fx"></canvas>' +
       '<img class="story-actor left" alt="">' +
       '<img class="story-actor right" alt="">' +
-      '<div class="story-box"><div class="story-name"></div><div class="story-text" aria-live="polite"></div><div class="story-next" aria-hidden="true">▼</div></div>' +
-      '<div class="story-card"><div class="k"></div><div class="t"></div><div class="b"></div><div class="tap">화면을 누르라냥</div></div>' +
+      '<div class="story-box"><div class="story-name"></div><div class="story-text" aria-live="polite"></div><div class="story-next" aria-hidden="true">▼</div><div class="story-timer" aria-hidden="true"><i></i></div></div>' +
+      '<div class="story-card"><div class="k"></div><div class="t"></div><div class="b"></div><div class="tap"></div></div>' +
       '<button type="button" class="story-skip">건너뛰기 ▸▸</button>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -188,6 +202,7 @@
     el.text = wrap.querySelector('.story-text');
     el.card = wrap.querySelector('.story-card');
     el.skip = wrap.querySelector('.story-skip');
+    el.timer = wrap.querySelector('.story-timer i');
     wrap.querySelector('.story-stage').addEventListener('click', function (e) {
       if (e.target === el.skip) return;
       next();
@@ -200,6 +215,29 @@
 
   /* ---------- 진행 ---------- */
   var ch = 0, li = -1, cur = null, state = 'off', typing = null, full = '', nick = '냥이', onDone = null, leftOn = false;
+  var auto = null; // 저절로 넘기기 타이머
+
+  function stopAuto() {
+    clearTimeout(auto);
+    auto = null;
+    if (el.timer) {
+      el.timer.style.transition = 'none';
+      el.timer.style.width = '0';
+    }
+  }
+  /* ms 뒤에 저절로 다음으로. 대사 상자 아래 막대가 그동안 차오름 */
+  function startAuto(ms, bar) {
+    stopAuto();
+    auto = setTimeout(function () {
+      auto = null;
+      next();
+    }, ms);
+    if (bar && el.timer) {
+      void el.timer.offsetWidth; // 막대를 0 에서 다시 시작
+      el.timer.style.transition = 'width ' + ms + 'ms linear';
+      el.timer.style.width = '100%';
+    }
+  }
 
   function fill(s) {
     return s.replace(/\{name(?::(은|이|을|과))?\}/g, function (m, j) { return j ? josa(nick, j) : nick; });
@@ -234,7 +272,10 @@
     var b = el.card.querySelector('.b');
     b.hidden = kind === 'card';
     b.textContent = c.next;
+    el.card.querySelector('.tap').textContent = kind === 'card' ? '누르면 바로 시작한다냥' : '화면을 누르면 닫힌다냥';
     el.card.classList.add('show');
+    stopAuto();
+    if (kind === 'card') startAuto(AUTO.card, false);
   }
 
   function render() {
@@ -270,9 +311,23 @@
     type();
   }
 
+  /* 말소리 : 글자, 쉬는 글자, 문장 끝 (? ! 로 끝나면 목소리가 달라짐) */
+  var QUIET = /[\s.,…·~!?'"「」『』()\-–—:;]/;
+  function mood(n) {
+    var rest = full.slice(n), m = rest.match(/[.!?…]/);
+    if (!m) return '';
+    if (m[0] === '!') return '!';
+    if (m[0] === '?' && m.index <= 2) return '?'; // 묻는 말은 끝부분만 올림
+    return '';
+  }
+
   function type() {
     clearInterval(typing);
+    stopAuto();
     el.box.classList.remove('done');
+    var who = cur.who || 'narr';
+    var every = (S.Sound && S.Sound.voiceOf) ? S.Sound.voiceOf(who).every : 2;
+    var said = 0;
     // 문장 전체를 미리 깔아 두고(안 보이게) 왼쪽부터 한 글자씩 드러냄 → 가운데 정렬이어도 글씨가 출렁이지 않음
     var n = 0;
     var shown = document.createElement('span');
@@ -286,18 +341,27 @@
       n += 1;
       shown.textContent = full.slice(0, n);
       hidden.textContent = full.slice(n);
+      var c = full.charAt(n - 1);
+      if (!QUIET.test(c)) {
+        if (said % every === 0 && S.Sound && S.Sound.talk) S.Sound.talk(who, c, mood(n));
+        said += 1;
+      } else {
+        said = 0; // 띄어쓰기 · 쉼표 뒤 첫 글자에서 다시 말을 시작
+      }
       if (n >= full.length) finishType();
-    }, 32);
+    }, TYPE_MS);
   }
   function finishType() {
     clearInterval(typing);
     typing = null;
     el.text.textContent = full;
     el.box.classList.add('done');
+    startAuto(Math.min(AUTO.max, AUTO.base + full.length * AUTO.perChar), true);
   }
 
   function next() {
     if (state === 'off') return;
+    stopAuto();
     if (state === 'card') {
       el.card.classList.remove('show');
       state = 'lines';
@@ -337,6 +401,7 @@
     preload(i);
     setScene(CHAPTERS[i].scene);
     el.wrap.hidden = false;
+    if (S.Music && S.Music.duck) S.Music.duck(true);
     showCard('card');
     window.requestAnimationFrame(function () { el.wrap.classList.add('on'); });
     el.skip.focus({ preventScroll: true });
@@ -347,7 +412,9 @@
     state = 'off';
     clearInterval(typing);
     typing = null;
+    stopAuto();
     stopFx();
+    if (S.Music && S.Music.duck) S.Music.duck(false);
     el.wrap.classList.remove('on');
     el.card.classList.remove('show');
     window.setTimeout(function () {
