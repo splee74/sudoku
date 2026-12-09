@@ -10,7 +10,8 @@
    ============================================================ */
 
 /* ---------- 공통 : 판 바깥(메뉴, 버튼, 창)과 기본 스킨의 판 ---------- */
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-theme="dark"] body {
   color-scheme: dark;
   --bg: #1b1a17;
   --surface: #27251f;
