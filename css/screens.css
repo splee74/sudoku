@@ -220,11 +220,13 @@ body[data-screen="home"] { height: 100vh; height: 100dvh; overflow: hidden; over
   -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
 }
-:root[data-theme="dark"] .home-bg::after { background: rgba(10, 12, 20, 0.45); }
-:root[data-theme="dark"] .home-bg img { filter: brightness(0.82); }
+/* 어두운 화면 : 그림 위에 반투명 막을 덮으면 색이 바래서 뿌옇게 보이므로,
+   막은 걷고 그림 자체만 조금 어둡게 (진하기 · 색은 살짝 올려 또렷하게) */
+:root[data-theme="dark"] .home-bg::after { background: none; }
+:root[data-theme="dark"] .home-bg img { filter: brightness(0.78) contrast(1.08) saturate(1.1); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .home-bg::after { background: rgba(10, 12, 20, 0.45); }
-  :root:not([data-theme="light"]) .home-bg img { filter: brightness(0.82); }
+  :root:not([data-theme="light"]) .home-bg::after { background: none; }
+  :root:not([data-theme="light"]) .home-bg img { filter: brightness(0.78) contrast(1.08) saturate(1.1); }
 }
 /* ---------- 게임 화면 배경 : 숫자도장 마당 (img/home-dojo.webp) ----------
    두 겹으로 깝니다.

@@ -3384,9 +3384,35 @@
     document.addEventListener(type, armBack, true);
   });
 
+  /* 판 하던 중에 화면이 꺼졌다 켜지면 바로 판으로 (QUICK_KEY)
+     휴대폰에서 절전 모드 · 어두운 화면을 켜고 끄면 앱이 처음부터 다시 열리는데,
+     그때 대문 · 홈을 거치지 않고 하던 판으로 바로 돌아오게 '판 하다 나간 때'를 적어 둡니다.
+     2분 안에 다시 열렸을 때만 (오래 지나서 켜면 평소처럼 대문부터) */
+  var QUICK_KEY = 'sudoku-quick-resume';
+  var QUICK_MS = 2 * 60 * 1000;
+  function markQuick() {
+    try {
+      if (screen === 'game' && game && game.status === 'playing' && !ending) {
+        localStorage.setItem(QUICK_KEY, JSON.stringify({ at: Date.now(), daily: game.daily || '' }));
+      } else {
+        localStorage.removeItem(QUICK_KEY);
+      }
+    } catch (e) { /* 저장 공간을 못 쓰면 그냥 넘어감 */ }
+  }
+  function takeQuick() {
+    try {
+      var q = JSON.parse(localStorage.getItem(QUICK_KEY) || 'null');
+      localStorage.removeItem(QUICK_KEY);
+      if (q && typeof q.at === 'number' && Date.now() - q.at >= 0 && Date.now() - q.at < QUICK_MS) return q;
+    } catch (e) { /* 위와 같음 */ }
+    return null;
+  }
+
   /* 화면을 떠날 때 하던 판을 저장합니다 */
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && game && game.status === 'playing') persist();
+    if (document.hidden) markQuick();
+    else { try { localStorage.removeItem(QUICK_KEY); } catch (e) { /* 위와 같음 */ } }
     lastTick = Date.now();
     // 밤을 넘겨 다시 열었으면 출석 창을 띄웁니다
     if (!document.hidden) {
@@ -3396,6 +3422,7 @@
   });
   window.addEventListener('pagehide', function () {
     if (game && game.status === 'playing') persist();
+    markQuick();
   });
 
   /* 테스트용 : 자동 점검 프로그램이 지금 판 상태를 읽을 수 있게 합니다 */
@@ -3507,4 +3534,22 @@
   }
   $('splash').addEventListener('click', leaveSplash);
   $('splash-start').focus();
+
+  /* 판 하다가 앱이 다시 열렸으면 (절전 모드 · 어두운 화면 바꾸기 등) 대문을 건너뛰고 하던 판으로 */
+  (function quickResume() {
+    var q = takeQuick();
+    if (!q) return;
+    var today = Progress.dateKey();
+    var go = null;
+    if (q.daily) {
+      if (q.daily === today && dailyLive(today)) go = function () { startDaily(today); showScreen('game'); };
+    } else if (Game.isValidSaved(data.game)) {
+      go = function () { beginGame(data.game); showScreen('game'); };
+    }
+    if (!go) return;
+    splashDone = true;
+    $('splash').hidden = true;
+    if (!gateNeeded()) return go();
+    openGate(go); // 로그인 · 닉네임이 아직이면 그것부터
+  })();
 })();
