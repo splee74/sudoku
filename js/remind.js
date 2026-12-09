@@ -1,23 +1,22 @@
 /*
- * 매일 알림 : 하루 한 번 "오늘의 스도쿠가 기다려요" 알림을 띄웁니다.
+ * 게임 알림 : 하루 두 번 (낮 12시 30분 · 저녁 8시) "스도쿠 한 판 하자냥" 알림
  *
- * 서버 없이 크롬의 '주기적 백그라운드 동기화(periodicSync)'를 씁니다.
- *   - 안드로이드 크롬에서 홈 화면에 설치한 앱(플레이 스토어 앱 포함)에서 됩니다.
- *   - 알림이 뜨는 정확한 시각은 크롬이 정합니다 (보통 하루에 한 번쯤, 휴대폰을 쓰는 시간대).
- *   - 아이폰 · 설치하지 않은 인터넷 창에서는 안 됩니다 (그때는 켜려고 하면 안내만 보여 줌).
- *
- * 알림을 띄우는 쪽은 sw.js 의 'periodicsync' 입니다.
- * 오늘 이미 앱을 열었거나, 오늘 이미 알림을 보냈으면 띄우지 않습니다.
- * (앱을 연 날짜는 아래 touch() 가 저장소 'sudoku-meta' 에 적어 두고 sw.js 가 읽습니다)
+ * 웹 푸시를 씁니다.
+ *   - 설정에서 '게임 알림'을 켜면 이 휴대폰의 알림 주소를 Firestore push/{uid} 에 적어 둡니다 (로그인 필요).
+ *   - 정해진 시각에 GitHub Actions 가 tools/push/send.mjs 로 알림을 보내고, sw.js 의 'push' 가 띄웁니다.
+ *   - 그날 이미 앱을 연 사람에게는 보내지 않습니다 : 앱을 열면 '오늘 열었음'(day)과 출석(att · streak)을 적어 둠.
+ *     같은 내용이면 다시 쓰지 않음 (Firestore 쓰기 한도 아끼기, 보통 하루 1~2번)
+ *   - 안드로이드 (플레이 스토어 앱 · 크롬)에서 됩니다. 아이폰 · 설치하지 않은 창은 안 될 수 있음.
  */
 (function (root) {
   var S = (root.SUDOKU = root.SUDOKU || {});
-  var TAG = 'daily-remind';
-  var META = 'sudoku-meta';
+  var C = S.Config || {};
+  var OLD_TAG = 'daily-remind'; // 예전 '하루 한 번' 방식 (크롬이 깨워 주던 것) : 지웁니다
+  var SENT_KEY = 'sudoku-push-sent'; // 마지막으로 Firestore 에 적은 내용 (같으면 다시 안 씀)
+  var getData = function () { return null; };
 
-  function today() {
-    var d = new Date();
-    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  function supported() {
+    return 'Notification' in root && 'serviceWorker' in navigator && 'PushManager' in root && !!C.PUSH_KEY;
   }
 
   function reg() {
@@ -25,54 +24,97 @@
     return navigator.serviceWorker.ready;
   }
 
-  /* 이 기기에서 쓸 수 있는지 */
-  function supported() {
-    return 'Notification' in root && 'serviceWorker' in navigator && 'PeriodicSyncManager' in root;
+  /* VAPID 공개 키 (base64url 글자) → 바이트 */
+  function keyBytes(b64) {
+    var pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    var raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
   }
 
-  /* 오늘 앱을 열었다고 적어 둡니다 (그날은 알림을 보내지 않음) */
-  function touch() {
-    if (!root.caches) return;
-    root.caches.open(META).then(function (c) {
-      return c.put('remind-open', new Response(today()));
+  /* 알림 주소를 받습니다 (이미 있으면 그것) */
+  function subscribe() {
+    return reg().then(function (r) {
+      return r.pushManager.getSubscription().then(function (sub) {
+        return sub || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(C.PUSH_KEY) });
+      });
+    });
+  }
+
+  /* 예전 방식(하루 한 번 깨우기) 등록을 지웁니다 */
+  function dropOld() {
+    reg().then(function (r) {
+      if (r.periodicSync) return r.periodicSync.unregister(OLD_TAG);
     }).catch(function () {});
   }
 
-  /* 켜기 : 알림 허락을 받고 하루 한 번 깨워 달라고 등록합니다. 결과 { ok, why } */
+  /* Firestore 에 적기 : 알림 주소 · 오늘 열었음 · 출석. 같은 내용이면 건너뜀. force : 무조건 */
+  function sync(force) {
+    if (!supported() || !S.Settings || !S.Settings.get('remind')) return Promise.resolve();
+    if (Notification.permission !== 'granted') return Promise.resolve();
+    var u = S.Account && S.Account.user();
+    if (!u) return Promise.resolve();
+    var data = getData();
+    var today = S.Progress.dateKey();
+    var att = data && data.attend ? data.attend.last || '' : '';
+    var streak = data && data.attend ? Math.max(0, Math.min(1000000, data.attend.streak | 0)) : 0;
+    return subscribe().then(function (sub) {
+      var json = JSON.stringify(sub);
+      var sign = u.uid + '|' + today + '|' + att + '|' + streak + '|' + json;
+      try { if (!force && localStorage.getItem(SENT_KEY) === sign) return; } catch (e) { /* 저장 공간을 못 쓰면 그냥 씀 */ }
+      return S.Account.firebase().then(function (fb) {
+        return fb.db.collection('push').doc(u.uid).set({ sub: json, day: today, att: att, streak: streak, at: fb.stamp() });
+      }).then(function () {
+        try { localStorage.setItem(SENT_KEY, sign); } catch (e) { /* 위와 같음 */ }
+      });
+    }).catch(function () { /* 인터넷이 안 되면 다음에 다시 */ });
+  }
+
+  /* 켜기 : 알림 허락 → 알림 주소 → Firestore. 결과 { ok, why } */
   function enable() {
     if (!supported()) return Promise.resolve({ ok: false, why: 'unsupported' });
+    if (!(S.Account && S.Account.user())) return Promise.resolve({ ok: false, why: 'login' });
     return Promise.resolve(Notification.permission === 'granted' ? 'granted' : Notification.requestPermission())
       .then(function (perm) {
         if (perm !== 'granted') return { ok: false, why: 'denied' };
-        return reg().then(function (r) {
-          return r.periodicSync.register(TAG, { minInterval: 24 * 60 * 60 * 1000 });
-        }).then(function () {
-          return { ok: true };
+        return subscribe().then(function () {
+          dropOld();
+          return sync(true).then(function () { return { ok: true }; });
         }, function () {
-          // 설치하지 않은 창이면 크롬이 등록을 거절합니다
           return { ok: false, why: 'install' };
         });
       });
   }
 
+  /* 끄기 : 알림 주소를 버리고 Firestore 에서도 지웁니다 */
   function disable() {
-    if (!supported()) return Promise.resolve();
-    return reg().then(function (r) {
-      return r.periodicSync.unregister(TAG);
-    }).catch(function () {});
+    try { localStorage.removeItem(SENT_KEY); } catch (e) { /* 위와 같음 */ }
+    var u = S.Account && S.Account.user();
+    var gone = u ? S.Account.firebase().then(function (fb) {
+      return fb.db.collection('push').doc(u.uid).delete();
+    }).catch(function () {}) : Promise.resolve();
+    if (!supported()) return gone;
+    return Promise.all([gone, reg().then(function (r) {
+      return r.pushManager.getSubscription().then(function (sub) { if (sub) return sub.unsubscribe(); });
+    }).catch(function () {})]);
   }
 
-  /* 앱을 켤 때 : 켜 둔 사람이면 등록을 다시 확인 (휴대폰을 바꿨거나 등록이 풀렸을 때) */
-  function start() {
+  /* 앱을 켤 때. dataFn : 지금 기록(출석)을 돌려주는 함수 */
+  function start(dataFn) {
+    if (typeof dataFn === 'function') getData = dataFn;
     touch();
-    if (S.Settings && S.Settings.get('remind') && supported() && Notification.permission === 'granted') {
-      reg().then(function (r) {
-        return r.periodicSync.getTags().then(function (tags) {
-          if (tags.indexOf(TAG) < 0) return r.periodicSync.register(TAG, { minInterval: 24 * 60 * 60 * 1000 });
-        });
-      }).catch(function () {});
+    dropOld();
+    // 로그인이 되살아나면 적기 (켜 둔 사람만)
+    if (S.Account && S.Account.onChange) {
+      S.Account.onChange(function (status) { if (status === 'in') sync(); });
     }
   }
 
-  S.Remind = { supported: supported, enable: enable, disable: disable, start: start, touch: touch };
+  /* 오늘 열었음 · 출석이 바뀌었으면 적습니다 (홈을 그릴 때 · 화면이 다시 보일 때 부름. 같으면 아무것도 안 함) */
+  function touch() {
+    sync();
+  }
+
+  S.Remind = { supported: supported, enable: enable, disable: disable, start: start, touch: touch, sync: sync };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,39 @@
+# 하루 두 번 게임 알림 (tools/push/send.mjs)
+#   낮 12시 30분 · 저녁 8시 (한국 시각). GitHub 의 예약 시각은 UTC 라서 9시간 뺌.
+#   GitHub 가 바쁘면 몇 분 ~ 수십 분 늦게 돌 수 있음.
+name: 게임 알림
+
+on:
+  schedule:
+    - cron: '30 3 * * *'   # 한국 12:30
+    - cron: '0 11 * * *'   # 한국 20:00
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'noon(낮) 또는 evening(저녁)'
+        default: 'noon'
+      dry:
+        description: 'true 면 보내지 않고 몇 명에게 갈지만 셈'
+        default: 'true'
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/push
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/push
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev
+      - run: node send.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SLOT: ${{ github.event.inputs.slot || (github.event.schedule == '30 3 * * *' && 'noon' || 'evening') }}
+          DRY: ${{ github.event.inputs.dry || 'false' }}

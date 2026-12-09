@@ -9,8 +9,8 @@
 
   S.Config = {
     // 화면 오른쪽 위에 작게 보이는 버전 (휴대폰에 새 파일이 들어왔는지 확인용)
-    // 고칠 때마다  python tools/bump_version.py  로 올립니다 (sw.js 의 CACHE, index.html 의 ?v= 도 함께) : sudoku-files-v124 → 'v124'
-    VERSION: 'v124',
+    // 고칠 때마다  python tools/bump_version.py  로 올립니다 (sw.js 의 CACHE, index.html 의 ?v= 도 함께) : sudoku-files-v125 → 'v125'
+    VERSION: 'v125',
 
     FAILS_TO_DEMOTE: 3, // (쓰지 않음 : 강등은 없앴습니다)
     MAX_MISTAKES: 3, // 한 판에서 틀릴 수 있는 횟수
@@ -144,6 +144,8 @@
     // 상점 켜기 : false 면 별(⭐) 칸, 아이템 "사기" 단추, 별 충전 창을 모두 숨깁니다.
     //   (별 판매 = 인앱 결제를 붙인 뒤에 true 로. 아이템은 시작 선물과 출석 선물로만 얻음)
     SHOP_ENABLED: false,
+    // 게임 알림 (js/remind.js · tools/push/send.mjs) : 웹 푸시 공개 키. 짝이 되는 비밀 키는 GitHub 비밀값 VAPID_PRIVATE_KEY
+    PUSH_KEY: 'BAPd2gRzJmOuCpFI3nzIsWSAkVd4vR_ifA2ANd2Fm5zckY1TRksgjnO6OkbawTofzSJVTrLyzsF1d8EoGemcujQ',
     ITEM_PRICES: { hint: 30, time: 20, shield: 30, memo: 50, double: 40, combo: 30, revive: 80, guard: 60 },
     STAR_PACKS: [
       { id: 'stars_100', stars: 100, price: '₩1,200' },

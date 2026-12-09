@@ -86,6 +86,18 @@ service cloud.firestore {
             : (request.resource.data.v >= resource.data.v && request.resource.data.v - resource.data.v <= 60000));
     }
 
+    // 게임 알림 주소 (js/remind.js) : 나만 쓰기 · 지우기, 읽기는 아무도 못 함 (보내는 프로그램은 관리자 키로 읽음)
+    match /push/{uid} {
+      allow create, update: if signedAs(uid)
+        && request.resource.data.keys().hasOnly(['sub', 'day', 'att', 'streak', 'at'])
+        && request.resource.data.sub is string && request.resource.data.sub.size() <= 2000
+        && request.resource.data.day is string && request.resource.data.day.size() == 10
+        && request.resource.data.att is string && request.resource.data.att.size() <= 10
+        && count(request.resource.data.streak)
+        && request.resource.data.at == request.time;
+      allow delete: if signedAs(uid);
+    }
+
     // 명예의 전당 (가장 높은 등급을 처음 찍은 사람) : 누구나 보기, 한 번 올리면 못 고침
     match /hall/{grade}/rows/{uid} {
       allow read: if true;

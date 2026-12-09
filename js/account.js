@@ -424,6 +424,10 @@
     var forget = S.Ranking && S.Ranking.forget ? S.Ranking.forget(u.uid).catch(function () {}) : Promise.resolve();
     return forget
       .then(function () {
+        // 게임 알림 주소도 지웁니다 (js/remind.js)
+        return fb.db.collection('push').doc(u.uid).delete().catch(function () {});
+      })
+      .then(function () {
         return fb.db.collection('users').doc(u.uid).delete();
       })
       .then(function () {

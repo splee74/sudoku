@@ -357,6 +357,7 @@
   }
 
   function renderHome() {
+    if (S.Remind) S.Remind.touch(); // 게임 알림 : 오늘 들어왔음 (바뀐 게 없으면 아무것도 안 함)
     var today = Progress.dateKey();
     var grade = C.GRADES[data.gradeIndex];
     $('home-streak').querySelector('b').textContent = Progress.dailyStreak(data, today) + '일';
@@ -1011,13 +1012,14 @@
       if (!value) S.Remind.disable();
       else {
         S.Remind.enable().then(function (res) {
-          if (res.ok) return appToast('매일 한 번 알려 주겠다냥 🐾');
+          if (res.ok) return appToast('낮 12시 반 · 저녁 8시에 알려 주겠다냥 🐾');
           // 못 켰으면 스위치를 다시 끕니다
           Settings.set('remind', false);
           row.setAttribute('aria-checked', 'false');
           appToast(res.why === 'denied' ? '알림이 막혀 있다냥. 휴대폰 설정에서 알림을 허용해 달라냥'
-            : res.why === 'install' ? '홈 화면에 설치한 앱에서만 매일 알림을 쓸 수 있다냥'
-            : '이 기기에서는 매일 알림을 쓸 수 없다냥');
+            : res.why === 'login' ? '로그인해야 알림을 받을 수 있다냥'
+            : res.why === 'install' ? '휴대폰에 설치한 앱에서만 게임 알림을 쓸 수 있다냥'
+            : '이 기기에서는 게임 알림을 쓸 수 없다냥');
         });
       }
     }
@@ -2904,6 +2906,7 @@
     if (Progress.attendDone(data, today)) return closeAttend();
     var res = Progress.attend(data, today);
     Progress.save(data);
+    if (S.Remind) S.Remind.sync(); // 게임 알림 : 오늘 출석함 (저녁 알림의 '연속 출석' 문장에 씀)
     renderAttend(true);
     if (res && res.guarded) $('attend-kicker').textContent = '🛡️ 보호권 ' + res.guarded + '장으로 연속 출석을 지켰다냥!';
     S.Sound.play('line');
@@ -3453,7 +3456,7 @@
   $('app-ver').textContent = C.VERSION || '';
   renderDarkBtns();
   if (S.Remind) {
-    S.Remind.start();
+    S.Remind.start(function () { return data; });
     // 하루가 지나 다시 열었을 때도 "오늘 열었음"을 적어 둠 (그날은 알림을 보내지 않게)
     document.addEventListener('visibilitychange', function () { if (!document.hidden) S.Remind.touch(); });
   }

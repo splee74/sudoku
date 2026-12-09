@@ -34,3 +34,6 @@ img/story/*
 !img/grades/
 # 홈 카드 : tools/make_home_cards.py 가 원본 img/ui01.png(올리지 않음)로 만듦
 !img/home/
+
+# 알림 보내기 프로그램의 부품 (GitHub Actions 가 npm ci 로 받음)
+tools/push/node_modules/

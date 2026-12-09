@@ -1,0 +1,11 @@
+{
+  "name": "sudoku-push",
+  "private": true,
+  "description": "하루 두 번 게임 알림 보내기 (GitHub Actions 가 돌림 : .github/workflows/push.yml)",
+  "type": "module",
+  "scripts": { "send": "node send.mjs" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "web-push": "^3.6.7"
+  }
+}
