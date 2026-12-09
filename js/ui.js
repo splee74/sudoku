@@ -3285,6 +3285,10 @@
    *   (popstate 안에서는 쌓지 않음. 그래서 칸은 미리, 화면 깊이만큼 넉넉히 쌓아 둡니다)
    */
   var backDepth = 0; // 지금 서 있는 칸 (0 = 맨 아래, 쌓인 것 없음)
+  // 앱이 같은 창에서 다시 열렸으면 (절전 모드 · 어두운 화면 바꾸기 등) 전에 쌓아 둔 칸이 그대로 있으니 이어서 셉니다
+  try {
+    if (history.state && history.state.sudokuBack) backDepth = history.state.depth || 0;
+  } catch (e) { /* 위와 같음 */ }
   var backTimer = 0;
 
   function isAppMode() {
@@ -3546,6 +3550,17 @@
     } else if (Game.isValidSaved(data.game)) {
       go = function () { beginGame(data.game); showScreen('game'); };
     }
+    // 잠깐 멈춤 막을 덮어 두고 시작 : '계속' 을 한 번 눌러야 시간이 갑니다.
+    //   그 한 번의 터치가 있어야 크롬이 뒤로 가기 칸을 쌓게 해 줘서,
+    //   돌아온 뒤 뒤로 가기를 누르면 앱이 꺼지지 않고 홈으로 갑니다 (위의 '뒤로 가기' 설명)
+    var open = go;
+    if (open) go = function () {
+      open();
+      if (screen === 'game' && game && game.status === 'playing') {
+        setPaused(true);
+        $('btn-resume').focus();
+      }
+    };
     if (!go) return;
     splashDone = true;
     $('splash').hidden = true;
