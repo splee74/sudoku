@@ -10,6 +10,12 @@
    맨 바깥(html)에는 'light dark' 라고 적고, 실제로 보이는 body 안쪽은 늘 밝게 (어둡게는 게임 안 단추로만 : css/dark.css) */
 :root { color-scheme: light dark; }
 body { color-scheme: light; }
+/* 삼성 인터넷 : 'prefers-color-scheme: dark' 규칙이 있는 페이지는 "어두운 화면을 스스로 챙기는 사이트"로 보고
+   억지로 어둡게 칠하지 않습니다. 그래서 아무것도 바꾸지 않는 규칙을 하나 둡니다 (게임은 늘 밝게) */
+@media (prefers-color-scheme: dark) {
+  :root { --system-dark: 1; }
+  body { color-scheme: light; }
+}
 :root {
   /* 하늘색 계열 (시작 그림 img/gate.webp 의 하늘 · 제목 파랑에 맞춤) */
   --bg: #eaf4fd;          /* 바탕 */
