@@ -224,10 +224,6 @@ body[data-screen="home"] { height: 100vh; height: 100dvh; overflow: hidden; over
    막은 걷고 그림 자체만 조금 어둡게 (진하기 · 색은 살짝 올려 또렷하게) */
 :root[data-theme="dark"] .home-bg::after { background: none; }
 :root[data-theme="dark"] .home-bg img { filter: brightness(0.78) contrast(1.08) saturate(1.1); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .home-bg::after { background: none; }
-  :root:not([data-theme="light"]) .home-bg img { filter: brightness(0.78) contrast(1.08) saturate(1.1); }
-}
 /* ---------- 게임 화면 배경 : 숫자도장 마당 (img/home-dojo.webp) ----------
    두 겹으로 깝니다.
    ::before  선명한 그림 (위쪽의 지붕 · '숫자도장' 간판이 캐릭터 · 점수 줄 뒤로 보임)
@@ -275,20 +271,6 @@ body[data-screen="game"]::after {
 }
 :root[data-theme="dark"] #screen-game .info,
 :root[data-theme="dark"] #screen-game .gradebar { background: rgba(24, 26, 36, 0.78); box-shadow: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body[data-screen="game"]::before {
-    background:
-      linear-gradient(rgba(12, 14, 22, 0.55), rgba(12, 14, 22, 0.62)),
-      url("../img/home-dojo.webp") 50% 22% / cover no-repeat;
-  }
-  :root:not([data-theme="light"]) body[data-screen="game"]::after {
-    background:
-      linear-gradient(rgba(14, 16, 24, 0.8), rgba(14, 16, 24, 0.86)),
-      url("../img/home-dojo.webp") 50% 22% / cover no-repeat;
-  }
-  :root:not([data-theme="light"]) #screen-game .info,
-  :root:not([data-theme="light"]) #screen-game .gradebar { background: rgba(24, 26, 36, 0.78); box-shadow: none; }
-}
 
 /* 판 그림 위에서도 잘 보이게 : 제목은 반투명 바탕 위에 */
 /* 제목 그림 (img/cat-skin/logo.webp : 맨 위 · 시작 화면과 같은 로고, tools/make_cat_skin.py 가 img/logo01.png 로 만듦) */
