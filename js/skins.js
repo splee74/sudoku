@@ -64,20 +64,15 @@
   /*
    * 화면 밝기 (다크 모드)
    *   <html data-theme="dark"> 가 붙으면 css/dark.css 의 어두운 색이 입혀집니다.
-   *   'auto' 이면 휴대폰 설정(밝게/어둡게)을 따라가고, 휴대폰 설정을 바꾸면 바로 바뀝니다.
+   *   게임 안의 단추 · 설정으로만 바꿉니다. 휴대폰 설정(절전 모드 · 어두운 화면)과는 상관없음.
    */
   var THEME_LIST = [
-    { id: 'auto', name: '휴대폰 따라가기' },
     { id: 'light', name: '밝게' },
     { id: 'dark', name: '어둡게' }
   ];
-  var darkQuery = root.matchMedia ? root.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function isDark() {
-    var t = S.Settings.get('theme');
-    if (t === 'dark') return true;
-    if (t === 'light') return false;
-    return !!(darkQuery && darkQuery.matches);
+    return S.Settings.get('theme') === 'dark';
   }
 
   function applyTheme(id) {
@@ -92,14 +87,6 @@
     // 화면 쪽(다크 모드 단추 그림 등)에 알림
     try { document.dispatchEvent(new Event('themechange')); } catch (e) { /* 옛 브라우저 */ }
     return dark;
-  }
-
-  if (darkQuery) {
-    var follow = function () {
-      if (S.Settings.get('theme') === 'auto') applyTheme();
-    };
-    if (darkQuery.addEventListener) darkQuery.addEventListener('change', follow);
-    else if (darkQuery.addListener) darkQuery.addListener(follow);
   }
 
   S.Theme = { LIST: THEME_LIST, apply: applyTheme, isDark: isDark };

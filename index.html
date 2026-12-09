@@ -14,21 +14,21 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="스도쿠 승급전">
-  <link rel="stylesheet" href="css/style.css?v=123">
-  <link rel="stylesheet" href="css/skins.css?v=123">
-  <link rel="stylesheet" href="css/screens.css?v=123">
-  <link rel="stylesheet" href="css/about.css?v=123">
-  <link rel="stylesheet" href="css/fx.css?v=123">
-  <link rel="stylesheet" href="css/story.css?v=123">
+  <link rel="stylesheet" href="css/style.css?v=124">
+  <link rel="stylesheet" href="css/skins.css?v=124">
+  <link rel="stylesheet" href="css/screens.css?v=124">
+  <link rel="stylesheet" href="css/about.css?v=124">
+  <link rel="stylesheet" href="css/fx.css?v=124">
+  <link rel="stylesheet" href="css/story.css?v=124">
   <link rel="preload" as="image" href="img/gate-dojo.webp">
   <link rel="preload" as="image" href="img/gate-cast.webp">
-  <link rel="stylesheet" href="css/dark.css?v=123">
+  <link rel="stylesheet" href="css/dark.css?v=124">
   <!-- 다크 모드와 스킨을 화면이 뜨기 전에 먼저 입힙니다 (밝은 화면이 번쩍이지 않게) -->
   <script>
     (function () {
       try {
         var saved = JSON.parse(localStorage.getItem('sudoku-settings-v1') || '{}') || {};
-        if (saved.theme === 'dark' || (saved.theme === 'auto' && saved.themeV === 2 && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        if (saved.theme === 'dark') { // 휴대폰 설정과 상관없이 게임 안에서 고른 것만
           document.documentElement.setAttribute('data-theme', 'dark');
         }
         document.documentElement.setAttribute('data-skin', typeof saved.skin === 'string' ? saved.skin : 'default');
@@ -315,7 +315,6 @@
           <div class="view-row">
             <span class="view-lbl">화면 밝기</span>
             <div class="view-seg" id="view-theme">
-              <button type="button" data-view-theme="auto">자동</button>
               <button type="button" data-view-theme="light">밝게</button>
               <button type="button" data-view-theme="dark">어둡게</button>
             </div>
@@ -857,23 +856,23 @@
 
   <canvas id="confetti" hidden></canvas>
 
-  <script src="js/config.js?v=123"></script>
-  <script src="js/engine.js?v=123"></script>
-  <script src="js/game.js?v=123"></script>
-  <script src="js/progress.js?v=123"></script>
-  <script src="js/settings.js?v=123"></script>
-  <script src="js/skins.js?v=123"></script>
-  <script src="js/sound.js?v=123"></script>
-  <script src="js/music.js?v=123"></script>
-  <script src="js/effects.js?v=123"></script>
-  <script src="js/badges.js?v=123"></script>
-  <script src="js/shop.js?v=123"></script>
-  <script src="js/account.js?v=123"></script>
-  <script src="js/ranking.js?v=123"></script>
-  <script src="js/tutorial.js?v=123"></script>
-  <script src="js/story.js?v=123"></script>
-  <script src="js/hero.js?v=123"></script>
-  <script src="js/remind.js?v=123"></script>
-  <script src="js/ui.js?v=123"></script>
+  <script src="js/config.js?v=124"></script>
+  <script src="js/engine.js?v=124"></script>
+  <script src="js/game.js?v=124"></script>
+  <script src="js/progress.js?v=124"></script>
+  <script src="js/settings.js?v=124"></script>
+  <script src="js/skins.js?v=124"></script>
+  <script src="js/sound.js?v=124"></script>
+  <script src="js/music.js?v=124"></script>
+  <script src="js/effects.js?v=124"></script>
+  <script src="js/badges.js?v=124"></script>
+  <script src="js/shop.js?v=124"></script>
+  <script src="js/account.js?v=124"></script>
+  <script src="js/ranking.js?v=124"></script>
+  <script src="js/tutorial.js?v=124"></script>
+  <script src="js/story.js?v=124"></script>
+  <script src="js/hero.js?v=124"></script>
+  <script src="js/remind.js?v=124"></script>
+  <script src="js/ui.js?v=124"></script>
 </body>
 </html>

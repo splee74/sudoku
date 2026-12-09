@@ -55,20 +55,16 @@
     }
     // 고른 스킨 (목록은 skins.js)
     values.skin = typeof saved.skin === 'string' ? saved.skin : 'default';
-    // 화면 밝기 : 'auto' 휴대폰 따라가기 · 'light' 밝게 · 'dark' 어둡게
-    //   처음은 '밝게' (휴대폰 절전 모드가 화면을 어둡게 바꿔도 게임은 그대로 밝게).
-    //   예전(themeV 없음)에는 처음 값이 'auto' 여서 대부분 저절로 'auto' 였으니 한 번 '밝게'로 옮깁니다.
-    //   그 뒤에 직접 '휴대폰 따라가기'를 고르면 그대로 둠 (index.html 의 첫 스크립트도 같은 규칙)
-    values.theme = THEMES.indexOf(saved.theme) >= 0 ? saved.theme : 'light';
-    if (saved.themeV !== 2 && values.theme === 'auto') values.theme = 'light';
-    values.themeV = 2;
+    // 화면 밝기 : 'light' 밝게 · 'dark' 어둡게 (게임 안의 단추로만 바꿈)
+    //   휴대폰 설정(절전 모드 · 어두운 화면)과는 상관없음. 예전의 'auto'(휴대폰 따라가기)는 '밝게'로
+    values.theme = saved.theme === 'dark' ? 'dark' : 'light';
     // 판의 글씨 크기 : 's' 작게 · 'm' 보통 · 'l' 크게
     values.fontSize = FONTS.indexOf(saved.fontSize) >= 0 ? saved.fontSize : 'm';
     // 처음 하는 사람을 위한 따라 하기를 끝냈거나 건너뛰었는지
     values.tutorialDone = saved.tutorialDone === true;
   }
 
-  var THEMES = ['auto', 'light', 'dark'];
+  var THEMES = ['light', 'dark'];
   var FONTS = ['s', 'm', 'l'];
 
   /* 판의 글씨 크기를 저장하고 화면에 입힙니다 (<html data-font="s|m|l">, 글씨 크기는 css/style.css 의 --cell-fs) */
