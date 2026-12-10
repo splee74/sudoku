@@ -143,14 +143,30 @@
     });
   }
   function restCommit(write) {
+    return restCommitAll([write]);
+  }
+  /* 여러 개를 한 번에 (전부 되거나 전부 안 됨) */
+  function restCommitAll(writes) {
     if (Date.now() < quotaUntil) {
       var q = new Error('quota');
       q.code = 'resource-exhausted';
       return Promise.reject(q);
     }
     return restFetch(restUrl(restRoot()).replace('?key=', ':commit?key='), {
-      method: 'POST', body: JSON.stringify({ writes: [write] })
+      method: 'POST', body: JSON.stringify({ writes: writes })
     });
+  }
+  /* 문서 여러 개 지우기 (없는 문서를 지워도 오류 아님). 400개씩 나눠 차례로 */
+  function restDeleteAll(paths) {
+    var p = Promise.resolve();
+    for (var i = 0; i < paths.length; i += 400) {
+      (function (part) {
+        p = p.then(function () {
+          return restCommitAll(part.map(function (x) { return { delete: restRoot() + '/' + x }; }));
+        });
+      })(paths.slice(i, i + 400));
+    }
+    return p.then(function () {});
   }
   function restDocRef(path) {
     return {
@@ -184,7 +200,7 @@
   function restCollection(path) {
     return { doc: function (id) { return restDocRef(path + '/' + id); } };
   }
-  var restDb = { collection: function (name) { return restCollection(name); } };
+  var restDb = { collection: function (name) { return restCollection(name); }, deleteAll: function (paths) { return restDeleteAll(paths); } };
 
   /* Firebase 를 필요할 때만 불러옵니다 (로그인을 안 쓰는 사람은 받지 않음) */
   function ready() {
@@ -273,18 +289,35 @@
   /* 계정의 기록을 받아 와서 이 기기 기록과 합칩니다 */
   function pull() {
     if (!fb || !user || !getData) return;
+    var uid = user.uid;
+    var seq = ++pullSeq;
     syncing = true;
     emit('syncing');
-    var ref = fb.db.collection('users').doc(user.uid);
+    var ref = fb.db.collection('users').doc(uid);
     ref.get()
       .then(function (snap) {
-        var local = getData();
-        var merged = local;
-        var saved = snap.exists ? snap.data() : null;
-        if (saved && typeof saved.save === 'string') {
-          merged = S.Progress.merge(local, S.Progress.parse(saved.save));
-          if (setData) setData(merged);
+        // 받아 오는 사이에 로그아웃하거나 다른 계정으로 바뀜 : 이 결과는 버림
+        if (seq !== pullSeq || !user || user.uid !== uid) {
+          if (seq === pullSeq) syncing = false;
+          return;
         }
+        var P = S.Progress;
+        var local = getData();
+        var saved = snap.exists ? snap.data() : null;
+        var server = saved && typeof saved.save === 'string' ? P.parse(saved.save) : null;
+        var merged;
+        if (!local.owner || local.owner === uid) {
+          // 이 계정의 기록이거나, 아직 어느 계정과도 합친 적 없는 기록(예전 버전에서 쓰던 기록) : 합침
+          merged = server ? P.merge(local, server) : local;
+        } else {
+          // 다른 계정의 기록 : 합치지 않고 그 계정 몫으로 맡겨 둠. 이 계정이 전에 이 기기에 맡긴 기록이 있으면 꺼냄
+          P.stash(local);
+          var kept = P.unstash(uid);
+          merged = kept && server ? P.merge(kept, server) : kept || server || P.blank();
+        }
+        merged.owner = uid;
+        pulledFor[uid] = 1;
+        if (setData) setData(merged);
         syncing = false;
         return push(merged);
       })
@@ -292,10 +325,22 @@
         emit('synced');
       })
       .catch(function (e) {
+        if (seq !== pullSeq) return; // 그 사이 새로 받아 오기를 시작함
         syncing = false;
         saveError(e);
+        // 처음 받아 오기에 실패 : 잠시 뒤 다시 (합치기 전에는 올리지 않음)
+        if (user && user.uid === uid) {
+          window.clearTimeout(pullTimer);
+          pullTimer = window.setTimeout(function () {
+            if (user && user.uid === uid && !pulledFor[uid]) pull();
+          }, Math.max(RETRY_GAP, quotaUntil - Date.now()));
+        }
       });
   }
+  var pullTimer = 0;
+  var pullSeq = 0; // 받아 오기 차례 (늦게 도착한 앞 차례의 결과는 버림)
+  var pulledFor = {}; // 이 계정의 기록을 받아 와 합친 적이 있는지 (켜 있는 동안)
+  var RETRY_GAP = 60 * 1000;
 
   /*
    * 계정에 기록을 올리거나 받아 오지 못했을 때 : 로그인 실패가 아니니 그렇게 말하고,
@@ -314,8 +359,11 @@
   /* 계정에 올리기 (하다가 멈춘 판은 빼고) */
   var pushed = ''; // 마지막으로 계정에 올린 내용 (같으면 다시 올리지 않음)
   var pushedAt = 0;
+  var deleting = false;
   function push(d) {
-    if (!fb || !user) return Promise.resolve();
+    if (!fb || !user || deleting) return Promise.resolve();
+    // 다른 계정의 기록이거나 아직 계정 기록과 합치기 전 : 올리지 않음 (덮어쓰면 계정 기록이 사라짐)
+    if (!pulledFor[user.uid] || (d.owner && d.owner !== user.uid)) return Promise.resolve();
     var copy = JSON.parse(JSON.stringify(d));
     copy.game = null;
     copy.dailyGame = null;
@@ -339,12 +387,35 @@
     uploadTimer = window.setTimeout(flush, wait);
   }
   /* 기다리던 계정 저장을 지금 합니다 (앱을 닫거나 다른 앱으로 넘어갈 때도 부름) */
+  var flushing = false;
   function flush() {
     window.clearTimeout(uploadTimer);
     if (!user || syncing || !getData) return;
+    if (flushing) { // 올리는 중 : 끝난 뒤 한 번 더
+      uploadTimer = window.setTimeout(flush, UPLOAD_DELAY);
+      return;
+    }
+    flushing = true;
+    var uid = user.uid;
     push(getData()).then(function () {
+      flushing = false;
       emit('synced');
-    }).catch(saveError);
+    }, function (e) {
+      flushing = false;
+      saveError(e);
+      // 못 올린 기록은 잠시 뒤 다시 (한도가 다 찼으면 풀릴 때까지 기다림)
+      if (user && user.uid === uid) {
+        uploadTimer = window.setTimeout(flush, Math.max(RETRY_GAP, quotaUntil - Date.now()));
+      }
+    });
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    // 인터넷이 다시 연결됨 : 못 올린 기록을 올림 (처음 받아 오기를 못 했으면 그것부터)
+    window.addEventListener('online', function () {
+      if (!user || Date.now() < quotaUntil) return;
+      if (!pulledFor[user.uid]) pull();
+      else flush();
+    });
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', function () {
@@ -421,11 +492,14 @@
     var provider = makeProvider(user && (user.provider === 'facebook' || user.provider === 'kakao') ? user.provider : 'google');
     emit('busy');
     // 랭킹에 올린 닉네임과 기록도 함께 지웁니다 (js/ranking.js)
-    var forget = S.Ranking && S.Ranking.forget ? S.Ranking.forget(u.uid).catch(function () {}) : Promise.resolve();
+    // 지우는 동안에는 계정에 기록을 올리지 않음 (지운 기록이 되살아나지 않게)
+    deleting = true;
+    // 하나라도 못 지우면 멈추고 알려 줌 (로그인 계정은 남아 있으니 다시 누르면 이어서 지움)
+    var forget = S.Ranking && S.Ranking.forget ? S.Ranking.forget(u.uid) : Promise.resolve();
     return forget
       .then(function () {
         // 게임 알림 주소도 지웁니다 (js/remind.js)
-        return fb.db.collection('push').doc(u.uid).delete().catch(function () {});
+        return fb.db.collection('push').doc(u.uid).delete();
       })
       .then(function () {
         return fb.db.collection('users').doc(u.uid).delete();
@@ -441,10 +515,19 @@
         });
       })
       .then(function () {
+        // 이 기기의 기록은 남기되 지운 계정의 주인 표시는 뗌 (다음에 로그인하는 계정이 이어받을 수 있게)
+        var d = getData ? getData() : null;
+        if (d && d.owner === u.uid) {
+          d.owner = '';
+          S.Progress.save(d);
+        }
+        deleting = false;
         emit('deleted');
       })
       .catch(function (e) {
-        emit('error', '계정을 지우지 못했다냥. ' + message(e));
+        deleting = false;
+        var why = e && e.code && !/^auth\//.test(e.code) ? '인터넷 연결을 확인하고 다시 눌러 달라냥' : message(e);
+        emit('error', '계정을 지우지 못했다냥. ' + why);
       });
   }
 
@@ -498,6 +581,7 @@
     start: start,
     signIn: signIn,
     signOut: signOut,
+    deleting: function () { return deleting; },
     deleteAccount: deleteAccount,
     onChange: onChange,
     user: function () {

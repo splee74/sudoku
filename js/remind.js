@@ -56,6 +56,8 @@
     var u = S.Account && S.Account.user();
     if (!u) return Promise.resolve();
     var data = getData();
+    // 계정을 지우는 중이거나, 지금 기록이 이 계정 것이 아님(계정 기록과 합치기 전) : 다음에
+    if (S.Account.deleting() || !data || data.owner !== u.uid) return Promise.resolve();
     var today = S.Progress.dateKey();
     var att = data && data.attend ? data.attend.last || '' : '';
     var streak = data && data.attend ? Math.max(0, Math.min(1000000, data.attend.streak | 0)) : 0;
@@ -107,7 +109,8 @@
     dropOld();
     // 로그인이 되살아나면 적기 (켜 둔 사람만)
     if (S.Account && S.Account.onChange) {
-      S.Account.onChange(function (status) { if (status === 'in') sync(); });
+      // synced : 계정 기록과 합친 뒤 (그 전에는 적지 않음)
+      S.Account.onChange(function (status) { if (status === 'in' || status === 'synced') sync(); });
     }
   }
 

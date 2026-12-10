@@ -398,9 +398,17 @@
 }
 :root[data-skin] .tool img.tool-img,
 :root[data-skin] .tool svg { display: none; }
+/* 그림 아래 작은 이름표 (그림만으로는 무슨 단추인지 알기 어려워서). 메모 켜짐 · 남은 힌트는 방울로 보여 줌 */
+:root[data-skin] .tools { margin-bottom: calc(var(--tool-label, 12px) + 4px); }
 :root[data-skin] .tool > span {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%);
+  font-size: var(--tool-label, 12px); font-weight: 800; line-height: 1; white-space: nowrap;
+  color: #4a3b2c; text-shadow: 0 0 2px #ffffff, 0 0 3px #ffffff;
+  pointer-events: none;
 }
+:root[data-skin] .tool > span b { display: none; }
+:root[data-theme="dark"][data-skin] .tool > span { color: #f3e9d8; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+:root[data-font="l"][data-skin] .tools { --tool-label: 13px; }
 :root[data-skin] .tool-memo.on::after,
 :root[data-skin] .tool-hint::after {
   position: absolute; top: -7px; right: -9px;

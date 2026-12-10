@@ -35,6 +35,7 @@
   var LOAD_WAIT_MS = 15 * 1000; // 랭킹 받아 오기를 기다리는 시간 (넘으면 "다시 불러오기")
   var CREATE_MAX = 300000; // 처음 올릴 때 한 번에 올릴 수 있는 점수 (보안 규칙과 같게)
   var STEP_MAX = 60000; // 그 뒤로 한 번에 더할 수 있는 점수 (보안 규칙과 같게)
+  var BAD_REST_MS = 10 * 60 * 1000; // 올리기가 거절된 랭킹은 이만큼 쉬었다가 다시 시도
   var GAP_MS = 11000; // 같은 줄을 다시 올리려면 기다리는 시간 (보안 규칙은 10초)
   var STAIR_MAX = 1000; // 하루에 오를 수 있는 단계 수 (보안 규칙과 같게)
   var MONTHS_IN_HALL = 6; // 명예의 전당에 보여 줄 지난 달 수
@@ -67,7 +68,7 @@
     while (m < 1) { m += 12; y--; }
     return y + '-' + two(m);
   }
-  function dayKey() { return S.Progress.dateKey(); } // 오늘의 퍼즐과 같은 날짜 (이 기기 기준)
+  function dayKey() { return S.Progress.dateKey(); } // 오늘의 퍼즐과 같은 날짜 (한국 시간)
   function boardId(kind, key, g) {
     return (kind === 'day' ? 's_' : kind === 'fast' ? 'd_' : kind === 'week' ? 'w_' : 'm_') + key + (g == null ? '' : '_g' + g);
   }
@@ -117,6 +118,20 @@
     return d.rank;
   }
   function user() { return S.Account && S.Account.user(); }
+  /* 지금 기록이 로그인한 계정의 것인지 (계정 기록과 합치기 전이거나 다른 계정 기록이면 랭킹을 건드리지 않음) */
+  function ours(u) {
+    var d = D();
+    return !!(u && d && d.owner === u.uid);
+  }
+  /* 계정 기록과 합쳐질 때까지 기다림 (최대 15초). 반환 : 합쳐졌는지 */
+  var oursWait = [];
+  function whenOurs(u) {
+    if (ours(u)) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var t = window.setTimeout(function () { resolve(ours(u)); }, 15000);
+      oursWait.push(function () { window.clearTimeout(t); resolve(ours(u)); });
+    });
+  }
 
   /* 기간이 바뀌었으면 새로 셉니다 */
   function roll(r) {
@@ -265,14 +280,17 @@
   function mine(id) {
     if (Object.prototype.hasOwnProperty.call(server, id)) return Promise.resolve(server[id]);
     return rows(id).doc(user().uid).get().then(function (snap) {
-      server[id] = snap.exists ? { v: snap.get('v'), nick: snap.get('nick'), crown: snap.get('crown'), t: 0 } : null;
+      // t : 서버에 마지막으로 올린 시각 (보안 규칙이 10초 안에 다시 쓰는 것을 막아서, 그 전이면 조금 뒤에 올림)
+      var at = snap.exists ? snap.get('at') : null;
+      var t = at && at.toMillis ? at.toMillis() : 0;
+      server[id] = snap.exists ? { v: snap.get('v'), nick: snap.get('nick'), crown: snap.get('crown'), t: t } : null;
       return server[id];
     });
   }
 
   /* 판 하나에 내 값을 올립니다. 반환 : 더 올려야 할 것이 남았는지 */
   function push(id, kind, value, g) {
-    if (bad[id]) return Promise.resolve(false);
+    if (bad[id] && Date.now() < bad[id]) return Promise.resolve(false);
     var r = R(), u = user();
     return mine(id).then(function (cur) {
       var crown = r.crowns > 0;
@@ -298,7 +316,11 @@
         return kind !== 'day' && kind !== 'fast' && next < value;
       });
     }).catch(function (e) {
-      if (e && e.code === 'permission-denied') bad[id] = true;
+      // 거절됨 : 잠깐(10분) 쉬었다가 다시. 서버에 있는 내 줄을 다시 받아 오게 기억을 지움
+      if (e && e.code === 'permission-denied') {
+        bad[id] = Date.now() + BAD_REST_MS;
+        delete server[id];
+      }
       pushError(e);
       return false;
     });
@@ -337,10 +359,23 @@
     });
     return chain;
   }
+  /* 계정이 바뀌면 앞 계정의 서버 기억(내 줄, 거절, 기록 카드)을 비움 */
+  var forUid = '';
+  function sameUser(u) {
+    if (!u || u.uid === forUid) return;
+    forUid = u.uid;
+    server = {};
+    wroteAt = {};
+    bad = {};
+    cardSent = '';
+    cardAt = 0;
+    cardBad = false;
+  }
   function syncNow() {
     return Promise.resolve().then(function () {
       var u = user(), r = R(), d = D();
-      if (!u || !r.nick) return;
+      sameUser(u);
+      if (!u || !r.nick || !ours(u) || S.Account.deleting()) return;
       return db().then(function () {
         roll(r);
         var g = Math.max(0, d.reach || 0), jobs = [];
@@ -449,7 +484,14 @@
   /* 로그인하면 서버의 닉네임을 받아 옵니다 */
   function loadNick() {
     var u = user();
-    if (!u || nickLoaded === u.uid) return Promise.resolve();
+    if (!u || nickLoaded === u.uid) return Promise.resolve(true);
+    return whenOurs(u).then(function (ok) {
+      // 아직 계정 기록과 합치지 못함 (인터넷 문제 등) : 닉네임을 모르는 채로 두고, 합쳐지면('synced') 다시 불림
+      if (!ok || user() !== u) return false;
+      return loadNickNow(u);
+    });
+  }
+  function loadNickNow(u) {
     return db().then(function () {
       return fb.db.collection('players').doc(u.uid).get();
     }).then(function (snap) {
@@ -485,19 +527,37 @@
     });
   }
 
-  /* 계정을 지울 때 (account.js) : 닉네임과 이번 기간 랭킹 줄, 명예의 전당 이름을 지웁니다 */
+  /*
+   * 계정을 지울 때 (account.js) : 닉네임, 기록 카드, 명예의 전당, 지금까지 올린 모든 랭킹 줄을 지웁니다.
+   *   어느 판에 올렸는지 따로 적어 두지 않았으므로, 랭킹이 생긴 달(RANK_FROM)부터 오늘까지의
+   *   주간 · 월간 판, 오늘의 퍼즐을 한 날의 계단왕 · 번개냥 판을 등급 묶음(0 ~ 열린 등급)마다 모두 지웁니다.
+   *   (없는 줄을 지워도 오류가 아님) 하나라도 못 지우면 오류를 돌려줘서 계정 지우기를 멈춥니다.
+   */
+  var RANK_FROM = '2026-11-01';
+  function rankBoards() {
+    var d = D(), r = R(), ids = {}, k;
+    var top = Math.max(r.g || 0, d.reach || 0, (d.stats && d.stats.maxPromoted) || 0);
+    function add(kind, key) {
+      if (!key) return;
+      ids[boardId(kind, key)] = 1;
+      for (var g = 0; g <= top; g++) ids[boardId(kind, key, g)] = 1;
+    }
+    var from = Date.parse(RANK_FROM + 'T00:00:00+09:00');
+    for (var t = from; t <= Date.now() + 86400000; t += 86400000) {
+      add('week', weekKey(t));
+      add('month', monthKey(t));
+    }
+    var days = (d.daily && d.daily.days) || {};
+    for (k in days) { add('day', k); add('fast', k); }
+    add('week', r.wk); add('month', r.mk); add('day', r.sk); add('fast', r.dk);
+    if (d.daily && d.daily.last) { add('day', d.daily.last); add('fast', d.daily.last); }
+    return Object.keys(ids);
+  }
   function forget(uid) {
     return db().then(function () {
-      var r = R(), g = r.g >= 0 ? r.g : null, jobs = [];
-      jobs.push(fb.db.collection('players').doc(uid).delete());
-      jobs.push(fb.db.collection('cards').doc(uid).delete());
-      jobs.push(fb.db.collection('hall').doc(topGrade().id).collection('rows').doc(uid).delete());
-      [['week', r.wk], ['month', r.mk], ['day', r.sk], ['fast', r.dk]].forEach(function (b) {
-        if (!b[1]) return;
-        jobs.push(rows(boardId(b[0], b[1])).doc(uid).delete());
-        if (g != null) jobs.push(rows(boardId(b[0], b[1], g)).doc(uid).delete());
-      });
-      return Promise.all(jobs.map(function (p) { return p.catch(function () {}); }));
+      var paths = ['players/' + uid, 'cards/' + uid, 'hall/' + topGrade().id + '/rows/' + uid];
+      rankBoards().forEach(function (id) { paths.push('boards/' + id + '/rows/' + uid); });
+      return fb.db.deleteAll(paths);
     }).then(function () {
       var r = R();
       r.nick = '';
@@ -514,7 +574,7 @@
   function checkRewards() {
     if (checking) return checking;
     var u = user();
-    if (!u) return Promise.resolve([]);
+    if (!u || !ours(u)) return Promise.resolve([]);
     var r = R(), got = [], changed = false;
     var lastWeek = boardId('week', weekKey(Date.now() - 7 * 86400000));
     var lastMonth = boardId('month', monthBefore(monthKey(), 1));
@@ -1294,7 +1354,8 @@
     if (S.Account) {
       S.Account.onChange(function (st, u) {
         if (st === 'busy') markAsk(true); // 로그인 버튼을 누름
-        if (st === 'in' && u) loadNick().then(function () {
+        if (st === 'in' && u) loadNick().then(function (ok) {
+          if (ok === false) return markAsk(false);
           if (hooks.refresh) hooks.refresh();
           // 방금 로그인했는데 닉네임이 없으면 바로 정하게 합니다
           if (wantAsk() && !R().nick && $('nick').hidden) openNick(true);
@@ -1302,6 +1363,11 @@
         });
         if (st === 'error' || st === 'out') markAsk(false);
         if (st === 'out' || st === 'deleted') { server = {}; bad = {}; nickLoaded = ''; for (var id in cache) delete cache[id]; }
+        if (st === 'synced' || st === 'error') {
+          var w = oursWait;
+          oursWait = [];
+          w.forEach(function (f) { f(); });
+        }
         if (st === 'synced') {
           sync();
           checkRewards();

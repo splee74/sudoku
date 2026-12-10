@@ -22,8 +22,10 @@
     set: function (key, value) {
       try {
         root.localStorage.setItem(key, value);
+        return true;
       } catch (e) {
-        memory[key] = value;
+        memory[key] = value; // 이 기기에 저장하지 못함 (켜 있는 동안만 기억)
+        return false;
       }
     },
     remove: function (key) {
@@ -38,6 +40,8 @@
   function fresh() {
     return {
       version: 1,
+      owner: '', // 이 기록의 주인 계정(uid). 비어 있으면 아직 어느 계정과도 합친 적 없는 기록
+      savedAt: 0, // 마지막으로 이 기기에 저장한 시각 (두 기기의 기록을 합칠 때 더 최근 쪽을 고르는 데 씀)
       gradeIndex: 0, // 지금 등급 (0 = 하수)
       wins: 0, // 지금 등급에서 깬 판 수
       mission: freshMission(), // 지금 등급의 승급 미션 진행 (js/config.js 의 MISSIONS)
@@ -171,6 +175,8 @@
       if (raw) {
         var saved = JSON.parse(raw);
         if (saved && typeof saved === 'object') {
+          data.owner = typeof saved.owner === 'string' ? saved.owner : '';
+          data.savedAt = num(saved.savedAt, 0);
           data.gradeIndex = Math.min(num(saved.gradeIndex, 0), C.GRADES.length - 1);
           data.wins = num(saved.wins, 0);
           data.failStreak = num(saved.failStreak, 0);
@@ -298,11 +304,15 @@
   }
 
   function save(data) {
+    var ok = false;
     try {
-      Storage.set(SAVE_KEY, JSON.stringify(data));
+      data.savedAt = Date.now();
+      ok = Storage.set(SAVE_KEY, JSON.stringify(data));
     } catch (e) {
-      /* 저장 실패는 조용히 넘어갑니다 */
+      ok = false;
     }
+    // 이 기기에 저장하지 못함 (저장 공간이 가득 찼거나 브라우저가 막음) : 화면에서 한 번 알려 줌 (js/ui.js)
+    if (!ok && S.Progress.onSaveFail) S.Progress.onSaveFail();
     // 로그인해 있으면 계정에도 저장합니다 (js/account.js 가 연결)
     if (S.Progress.onSave) S.Progress.onSave(data);
   }
@@ -313,6 +323,30 @@
     giveStarter(d);
     giveGifts(d);
     return d;
+  }
+
+  /* 처음 시작하는 기록 (시작 선물 포함) : 이 기기에 저장된 것은 건드리지 않음 */
+  function blank() {
+    var d = fresh();
+    giveStarter(d);
+    giveGifts(d);
+    return d;
+  }
+
+  /*
+   * 계정별로 맡겨 두기 : 이 기기에서 다른 계정으로 로그인할 때, 앞 계정의 기록(하던 판 포함)을
+   * 'sudoku-save-v1@uid' 에 따로 맡겨 두었다가 그 계정으로 다시 로그인하면 꺼내 씁니다.
+   */
+  function stash(data) {
+    if (!data || !data.owner) return;
+    Storage.set(SAVE_KEY + '@' + data.owner, JSON.stringify(data));
+  }
+  function unstash(uid) {
+    var key = SAVE_KEY + '@' + uid;
+    var raw = uid ? Storage.get(key) : null;
+    if (!raw) return null;
+    Storage.remove(key);
+    return parse(raw);
   }
 
   /*
@@ -420,15 +454,29 @@
   function two(n) {
     return (n < 10 ? '0' : '') + n;
   }
-  /* 날짜 → '2026-11-13' (이 기기의 날짜 기준) */
+  /*
+   * 날짜 → '2026-11-13' : 늘 한국 시간(UTC+9) 기준.
+   *   휴대폰의 시간대가 달라도 같은 날짜 · 같은 오늘의 퍼즐 · 같은 밤 12시가 되게 합니다
+   *   (랭킹의 주간 · 월간 기간과 알림 보내는 프로그램도 한국 시간).
+   *   오늘의 퍼즐을 밤 12시 전에 시작해 넘어서 깨면 시작한 날의 기록으로 칩니다 (판에 날짜가 적혀 있음).
+   */
+  var KST_MS = 9 * 3600 * 1000;
+  function utcKey(d) {
+    return d.getUTCFullYear() + '-' + two(d.getUTCMonth() + 1) + '-' + two(d.getUTCDate());
+  }
   function dateKey(date) {
-    var d = date || new Date();
-    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+    var ms = date ? date.getTime() : Date.now();
+    return utcKey(new Date(ms + KST_MS));
+  }
+  /* 한국 시간으로 다음 밤 12시까지 남은 초 */
+  function secondsToMidnight() {
+    var day = 86400000;
+    return Math.max(0, Math.floor((day - ((Date.now() + KST_MS) % day)) / 1000));
   }
   /* 하루 전 날짜 */
   function dayBefore(key) {
     var p = key.split('-');
-    return dateKey(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) - 1));
+    return utcKey(new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) - 1)));
   }
   function dailyDone(data, key) {
     return data.daily.last === key;
@@ -436,7 +484,7 @@
   /* '2026-11-13' → 날짜 */
   function keyDate(key) {
     var p = key.split('-');
-    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
   }
   /* last 다음 날부터 today 전날까지 빠진 날 수 */
   function missedDays(last, today) {
@@ -622,9 +670,15 @@
     if (other.stats.best9 && (!out.stats.best9 || other.stats.best9 < out.stats.best9)) out.stats.best9 = other.stats.best9;
     out.daily.bestStreak = Math.max(num(out.daily.bestStreak, 0), num(other.daily.bestStreak, 0));
     // 신의 단 : 높은 쪽
+    // 지금 단 · 아이템 · 별 처럼 쓰면 줄어드는 것은 더 최근에 저장한 쪽을 따릅니다
+    //   (큰 쪽을 따르면 한 기기에서 쓴 아이템이 다른 기기의 옛 개수로 되살아남)
+    //   저장 시각이 없는 옛 기록끼리는 예전처럼 큰 쪽을 남깁니다
+    var ta = num(out.savedAt, 0), tb = num(other.savedAt, 0);
+    var newer = ta && tb ? (tb > ta ? other : out) : null;
     var od = other.dan || {};
     if (!out.dan) out.dan = { now: 0, best: 0 };
-    out.dan.now = Math.max(num(out.dan.now, 0), num(od.now, 0));
+    if (newer === other) out.dan.now = num(od.now, 0);
+    else if (!newer) out.dan.now = Math.max(num(out.dan.now, 0), num(od.now, 0));
     out.dan.best = Math.max(num(out.dan.best, 0), num(od.best, 0), out.dan.now);
     out.daily.bestStairs = Math.max(num(out.daily.bestStairs, 0), num(other.daily.bestStairs, 0));
     ['days', 'crowns'].forEach(function (f) {
@@ -657,12 +711,16 @@
     out.attend.best = Math.max(num(out.attend.best, 0), num(oa.best, 0));
     out.attend.total = Math.max(num(out.attend.total, 0), num(oa.total, 0));
     if (!out.items) out.items = freshItems();
-    for (k in other.items || {}) out.items[k] = Math.max(num(out.items[k], 0), num(other.items[k], 0));
+    if (newer === other) out.items = JSON.parse(JSON.stringify(other.items || freshItems()));
+    else if (!newer) for (k in other.items || {}) out.items[k] = Math.max(num(out.items[k], 0), num(other.items[k], 0));
     out.starterGiven = !!(out.starterGiven || other.starterGiven);
     out.itemsReset = Math.max(num(out.itemsReset, 0), num(other.itemsReset, 0));
     if (!out.gifts) out.gifts = {};
     for (k in other.gifts || {}) out.gifts[k] = 1;
-    out.stars = Math.max(num(out.stars, 0), num(other.stars, 0));
+    if (newer === other) out.stars = num(other.stars, 0);
+    else if (!newer) out.stars = Math.max(num(out.stars, 0), num(other.stars, 0));
+    out.owner = out.owner || other.owner || '';
+    out.savedAt = Math.max(ta, tb);
     // 랭킹 : 같은 기간이면 점수가 큰 쪽, 다른 기간이면 더 최근 기간
     var ra = cleanRank(out.rank), rb = cleanRank(other.rank);
     [['wk', 'ws'], ['mk', 'ms']].forEach(function (f) {
@@ -827,6 +885,9 @@
     load: load,
     save: save,
     reset: reset,
+    blank: blank,
+    stash: stash,
+    unstash: unstash,
     recordWin: recordWin,
     gradeName: gradeName,
     recordLoss: recordLoss,
@@ -835,6 +896,7 @@
     isUnlocked: isUnlocked,
     setGrade: setGrade,
     dateKey: dateKey,
+    secondsToMidnight: secondsToMidnight,
     dailyDone: dailyDone,
     dailyStreak: dailyStreak,
     recordDaily: recordDaily,
@@ -863,6 +925,7 @@
     itemTotal: itemTotal,
     stars: stars,
     addStars: addStars,
-    onSave: null
+    onSave: null,
+    onSaveFail: null
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -10,7 +10,7 @@
  * 새 파일(그림, js, css)을 추가했으면 아래 FILES 목록에도 한 줄 넣어 주세요.
  * 버전을 올릴 때는  python tools/bump_version.py  를 쓰면 CACHE, 화면 버전, index.html 의 ?v= 가 한 번에 바뀝니다.
  */
-var CACHE = 'sudoku-files-v128';
+var CACHE = 'sudoku-files-v129';
 var FILES = [
   './',
   'index.html',
@@ -113,10 +113,59 @@ var FILES = [
   'js/ui.js'
 ];
 
+/*
+ * 더 저장해 둘 그림 : 처음 화면에는 안 나오지만 인터넷 없이 승급했을 때 나오는 것
+ * (이야기 인물 · 배경, 아이템 · 미션 아이콘)
+ */
+var EXTRA = [
+  'img/story/bg-village.webp',
+  'img/story/bg-forest.webp',
+  'img/story/bg-summit.webp',
+  'img/story/c/hero_base.webp',
+  'img/story/c/hero_determined.webp',
+  'img/story/c/hero_surprise.webp',
+  'img/story/c/king_angry.webp',
+  'img/story/c/king_base.webp',
+  'img/story/c/king_confused.webp',
+  'img/story/c/king_smile.webp',
+  'img/story/c/king_surprise.webp',
+  'img/story/c/kkam_base.webp',
+  'img/story/c/kkam_shout.webp',
+  'img/story/c/kkam_side.webp',
+  'img/story/c/kkam_sulky.webp',
+  'img/story/c/kkam_think.webp',
+  'img/story/c/master_base.webp',
+  'img/story/c/master_calm.webp',
+  'img/story/c/master_stern.webp',
+  'img/story/c/trio_base.webp',
+  'img/story/c/trio_laugh.webp',
+  'img/story/c/trio_mixed.webp',
+  'img/icons/bell.webp',
+  'img/icons/cat-sudoku.webp',
+  'img/icons/crown.webp',
+  'img/icons/flag.webp',
+  'img/icons/paw-pink.webp',
+  'img/icons/paw.webp',
+  'img/icons/target.webp'
+];
+
+/*
+ * 꼭 필요한 파일(화면 · 코드 · 꾸밈 : html, js, css, json)은 하나라도 못 받으면 이번 설치를 멈춥니다
+ * (반쪽짜리 새 버전이 예전 버전 파일과 섞이지 않게, 예전 버전이 그대로 계속 돌아감).
+ * 그림 · 소리는 못 받아도 설치는 마치고, 나중에 인터넷이 될 때 받아 저장합니다.
+ */
+function isCore(f) {
+  return f === './' || /\.(html|js|css|json)$/.test(f);
+}
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(FILES);
+      return cache.addAll(FILES.filter(isCore)).then(function () {
+        var extra = FILES.filter(function (f) { return !isCore(f); }).concat(EXTRA);
+        return Promise.all(extra.map(function (f) {
+          return cache.add(f).catch(function () { /* 그림 · 소리 하나쯤은 없어도 됨 */ });
+        }));
+      });
     })
   );
   self.skipWaiting();
@@ -144,6 +193,10 @@ self.addEventListener('fetch', function (event) {
     // cache: 'no-cache' : 휴대폰 브라우저가 잠시 들고 있던 예전 파일 말고, 늘 서버에 새것인지 물어봅니다
     fetch(req, { cache: 'no-cache' })
       .then(function (res) {
+        // 서버가 잠깐 고장(500번대) : 저장해 둔 것이 있으면 그것을 (없으면 서버 답 그대로)
+        if (res && res.status >= 500) {
+          return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || res; });
+        }
         // 200 만 저장 (음악은 조각(206)으로 받아 와서 저장이 안 됨 → 위 FILES 로 미리 저장)
         if (res && res.status === 200) {
           var copy = res.clone();

@@ -780,8 +780,8 @@
     } else {
       // 로그인 완료 : 계정에 닉네임이 있으면 그대로 통과, 없으면 닉네임 창 (정하기 전에는 닫히지 않음)
       note = S.Ranking.isNickOpen() ? '' : '닉네임을 확인하는 중…';
-      S.Ranking.loadNick().then(function () {
-        if (!gateOpen()) return;
+      S.Ranking.loadNick().then(function (ok) {
+        if (!gateOpen() || ok === false) return; // 계정 기록을 아직 못 받아 옴 : '확인하는 중'으로 두고, 받아 오면 다시 그림
         if (S.Ranking.nick()) return passGate();
         $('gate-note').textContent = '';
         if (!S.Ranking.isNickOpen()) S.Ranking.openNick('must');
@@ -1280,8 +1280,7 @@
       if (calMonth === stairsDay.slice(0, 7)) calMonth = today.slice(0, 7);
       return renderStairs();
     }
-    var now = new Date();
-    var left = Math.max(0, Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 1000));
+    var left = Progress.secondsToMidnight(); // 한국 시간 밤 12시까지
     $('stairs-reset').textContent = '밤 12시에 1단계부터 다시 · ' +
       Math.floor(left / 3600) + ':' + pad2(Math.floor((left % 3600) / 60)) + ':' + pad2(left % 60) + ' 남음';
   }
@@ -3471,6 +3470,14 @@
   if (isAppMode()) document.documentElement.classList.add('is-app');
   // 새로 고침해도 늘 맨 위에서 시작 (브라우저가 예전 스크롤 위치로 옮기지 않게)
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  /* 이 기기에 기록을 저장하지 못함 (저장 공간이 가득 찼거나 브라우저가 막음) : 켤 때마다 한 번만 알림 */
+  var saveFailSaid = false;
+  Progress.onSaveFail = function () {
+    if (saveFailSaid) return;
+    saveFailSaid = true;
+    appToast('이 휴대폰에 기록을 저장하지 못했다냥.\n저장 공간을 확인해 달라냥 (로그인해 있으면 계정에는 저장된다냥)');
+  };
 
   /* 로그인 : 계정 기록과 합친 결과를 받으면 화면을 새로 그립니다 */
   S.Account.start(
