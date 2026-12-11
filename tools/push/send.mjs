@@ -64,10 +64,24 @@ function message(slot, doc, today) {
   return pick(slot === 'evening' ? EVENING : NOON);
 }
 
+const LATE_LIMIT_MIN = 120; // 이보다 늦게 돈 예약 실행은 보내지 않음 (분)
+
 async function main() {
   const slot = process.env.SLOT || (new Date().getUTCHours() < 6 ? 'noon' : 'evening');
   const dry = process.env.DRY === 'true';
   const today = kstDay();
+  // GitHub 예약 실행은 몇 시간씩 늦을 때가 있음 : 정해진 시각(한국 12:30 · 20:00)보다 2시간 넘게 늦으면 이번 회차는 건너뜀
+  //   (새벽에 '저녁 알림'이 가지 않게). 손으로 돌린 실행(workflow_dispatch)은 언제든 돔.
+  if (process.env.EVENT === 'schedule') {
+    const k = new Date(Date.now() + 9 * 3600 * 1000);
+    const nowMin = k.getUTCHours() * 60 + k.getUTCMinutes();
+    const due = slot === 'noon' ? 12 * 60 + 30 : 20 * 60;
+    const late = nowMin - due;
+    if (late > LATE_LIMIT_MIN || late < -60) {
+      console.log(`${today} ${slot} : 예약 시각보다 ${late}분 어긋나서 이번 회차는 건너뜀 (2시간 넘게 늦음)`);
+      return;
+    }
+  }
   if (!process.env.FIREBASE_SERVICE_ACCOUNT || !process.env.VAPID_PRIVATE_KEY) {
     throw new Error('비밀값이 없습니다 : GitHub 저장소 Settings → Secrets 에 FIREBASE_SERVICE_ACCOUNT, VAPID_PRIVATE_KEY 를 넣어 주세요');
   }
