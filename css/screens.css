@@ -449,32 +449,143 @@ body[data-screen="game"]::after {
 .login-note { margin: -4px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.45; }
 .login-note:empty { display: none; }
 
-.mode-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-top: 6px; }
-.mode-tab {
-  background: none; border: 0; padding: 10px 2px;
-  font-size: 19px; font-weight: 800; color: var(--ink-soft);
+/* 지금 내 등급 카드 : 등급 색(--c)을 살짝 깐 종이 위에 왕관 그림 · 승급 미션 막대 · 전체 요약 */
+.rec-hero {
+  position: relative; overflow: hidden;
+  border-radius: 20px; padding: 14px 16px 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 16%, #fffaf0), #fffaf0 62%);
+  border: 1.5px solid color-mix(in srgb, var(--c) 35%, #ecdcc0);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 22%, #e4d2b0);
 }
-.mode-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
-/* 하수 ~ 신 10개를 5개씩 두 줄로 (옆으로 밀지 않아도 한 화면에 다 보임) */
+.rec-hero-head { display: flex; align-items: center; gap: 12px; }
+.rec-hero-emblem { width: 76px; height: 76px; object-fit: contain; flex: none; filter: drop-shadow(0 3px 4px rgba(60, 40, 10, 0.25)); }
+.rec-hero-text { display: flex; flex-direction: column; min-width: 0; }
+.rec-hero-text span { font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+.rec-hero-text b { font-size: 34px; font-weight: 900; line-height: 1.1; color: var(--c); letter-spacing: -0.5px; }
+.rec-missions { margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
+.rec-missions-cap { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink-soft); }
+.rec-mission { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; }
+.rec-mission-t { font-size: 16px; line-height: 1.35; word-break: keep-all; }
+.rec-mission-n { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--c); }
+.rec-mission-bar { grid-column: 1 / -1; display: block; height: 8px; border-radius: 99px; background: rgba(90, 70, 40, 0.12); overflow: hidden; }
+.rec-mission-bar i { display: block; height: 100%; min-width: 0; border-radius: inherit; background: var(--c); transition: width 0.4s ease-out; }
+.rec-mission.done .rec-mission-t { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.rec-mission.done .rec-mission-n { color: #2f8a4c; }
+.rec-mission.done .rec-mission-bar i { background: #3aa35c; }
+.rec-sum {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed rgba(120, 90, 50, 0.25);
+}
+.rec-sum div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.rec-sum div + div { border-left: 1px solid rgba(120, 90, 50, 0.18); }
+.rec-sum b { font-size: 22px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rec-sum b small { font-size: 14px; font-weight: 800; margin-left: 1px; color: var(--ink-soft); }
+.rec-sum span { font-size: 14px; color: var(--ink-soft); }
+
+/* 승급전 · 오늘의 퍼즐 : 나무 받침 위의 두 칸 단추 */
+.mode-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; padding: 4px;
+  border-radius: 16px; background: #eadcc2; box-shadow: inset 0 2px 3px rgba(90, 60, 20, 0.18);
+}
+.mode-tab {
+  background: none; border: 0; border-radius: 12px; padding: 9px 4px;
+  font-size: 18px; font-weight: 800; color: #8a6d45;
+}
+.mode-tab[aria-selected="true"] { background: #fffaf0; color: var(--ink); box-shadow: 0 2px 0 #d2bb94; }
+/* 하수 ~ 신 10개를 5개씩 두 줄로 : 왕관 그림 + 이름 */
 .grade-chips {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 2px 0 6px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 2px 0 2px;
 }
 .grade-chips[hidden] { display: none; }
 .gchip {
   min-width: 0; white-space: nowrap; text-align: center;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 2px; font-size: 17px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: #fffaf0; border: 1.5px solid #ecdcc0; border-radius: 14px;
+  padding: 5px 2px 4px; font-size: 15px; font-weight: 800; color: var(--ink);
 }
-.gchip.on { background: var(--c); border-color: var(--c); color: #fff; }
-.rec-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.rec-card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-  padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+.gchip img { width: 34px; height: 34px; object-fit: contain; }
+.gchip.locked img { filter: grayscale(1); opacity: 0.45; }
+.gchip.locked span { color: var(--ink-soft); font-weight: 700; }
+.gchip.on {
+  background: color-mix(in srgb, var(--c) 14%, #fffaf0); border-color: var(--c); color: var(--c);
+  box-shadow: 0 2px 0 var(--c);
 }
-.rec-icon svg { width: 28px; height: 28px; fill: none; stroke: var(--user); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
-.rec-label { font-size: 16px; color: var(--ink-soft); line-height: 1.3; }
-.rec-val { font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: auto; }
-.screen-record .record-total { margin: 0; text-align: center; color: var(--ink-soft); font-size: 16px; }
+.gchip.on span { color: var(--c); }
+
+/* 기록 : 위 두 칸은 크게, 나머지는 장부처럼 한 줄씩 */
+.rec-book { display: flex; flex-direction: column; gap: 10px; }
+.rec-tops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rec-top {
+  min-width: 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center;
+  padding: 10px 12px; border-radius: 18px;
+  background: #fffaf0; border: 1.5px solid #ecdcc0; box-shadow: 0 3px 0 #e4d2b0;
+}
+.rec-top .rec-ico { grid-row: 1 / 3; width: 46px; height: 46px; }
+.rec-top-label { font-size: 15px; font-weight: 700; color: var(--ink-soft); line-height: 1.2; }
+.rec-top-val { font-size: 25px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--c); display: flex; gap: 4px; }
+.rec-top-val.empty, .rec-list b.empty { color: #b9a688; }
+.rec-top-val:has(.crown-n) { gap: 6px; }
+.crown-n { display: inline-flex; align-items: center; gap: 2px; font-size: 18px; color: var(--ink); }
+.crown-n i {
+  font-style: normal; font-size: 11px; font-weight: 900; color: #fff;
+  width: 17px; height: 17px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+}
+.crown-n.gold i { background: #d9a41c; }
+.crown-n.silver i { background: #9aa3ad; }
+.crown-n.bronze i { background: #b8743a; }
+.rec-ico { display: block; object-fit: contain; flex: none; }
+/* 좁은 휴대폰 : 큰 두 칸의 그림과 왕관 숫자를 조금 작게 (넘치지 않게) */
+@media (max-width: 400px) {
+  .rec-top { padding: 10px 8px; column-gap: 6px; }
+  .rec-top .rec-ico { width: 38px; height: 38px; }
+  .rec-top-val:has(.crown-n) { gap: 4px; }
+  .crown-n { font-size: 16px; gap: 1px; }
+  .crown-n i { width: 15px; height: 15px; font-size: 10px; }
+}
+.rec-list {
+  list-style: none; margin: 0; padding: 2px 14px;
+  border-radius: 18px; background: #fffaf0; border: 1.5px solid #ecdcc0;
+}
+.rec-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.rec-list li + li { border-top: 1.5px dashed rgba(120, 90, 50, 0.2); }
+.rec-list .rec-ico { width: 34px; height: 34px; }
+.rec-list-t { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; display: flex; flex-direction: column; line-height: 1.25; }
+.rec-list-t small { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.rec-list b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 내 기록 위쪽 로그인 : 같은 종이 느낌으로 */
+.screen-record .avatar { background-color: #f1e4cc; box-shadow: 0 0 0 3px #fffaf0, 0 0 0 4.5px #e2cfa9; }
+.screen-record .avatar svg { stroke: #8a6d45; }
+.screen-record .login-btn:not(.login-kakao):not(.login-facebook):not(.link) { background: #fffaf0; border: 1.5px solid #ecdcc0; box-shadow: 0 3px 0 #e4d2b0; }
+.screen-record .login-btn:not(.link):active { transform: translateY(2px); box-shadow: 0 1px 0 #e4d2b0; }
+
+/* 어두운 화면 */
+:root[data-theme="dark"] .screen-record .avatar { background-color: #3a3642; box-shadow: 0 0 0 3px #2a2731, 0 0 0 4.5px #4a4553; }
+:root[data-theme="dark"] .screen-record .avatar svg { stroke: #cbbda6; }
+:root[data-theme="dark"] .screen-record .login-btn:not(.login-kakao):not(.login-facebook):not(.link) { background: #2a2731; border-color: #3d3946; box-shadow: 0 3px 0 #17151c; }
+:root[data-theme="dark"] .rec-hero {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, #2a2731), #2a2731 62%);
+  border-color: color-mix(in srgb, var(--c) 45%, #3d3946); box-shadow: 0 3px 0 #17151c;
+}
+:root[data-theme="dark"] .rec-hero-text b,
+:root[data-theme="dark"] .rec-mission-n,
+:root[data-theme="dark"] .rec-top-val,
+:root[data-theme="dark"] .gchip.on span { color: color-mix(in srgb, var(--c) 45%, #fff); }
+:root[data-theme="dark"] .rec-mission-bar { background: rgba(255, 255, 255, 0.12); }
+:root[data-theme="dark"] .rec-sum { border-top-color: rgba(255, 255, 255, 0.18); }
+:root[data-theme="dark"] .rec-sum div + div { border-left-color: rgba(255, 255, 255, 0.12); }
+:root[data-theme="dark"] .mode-tabs { background: #1d1b22; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.4); }
+:root[data-theme="dark"] .mode-tab { color: #a99b85; }
+:root[data-theme="dark"] .mode-tab[aria-selected="true"] { background: #3a3642; color: #f3ead8; box-shadow: 0 2px 0 #121016; }
+:root[data-theme="dark"] .gchip,
+:root[data-theme="dark"] .rec-top,
+:root[data-theme="dark"] .rec-list { background: #2a2731; border-color: #3d3946; box-shadow: none; }
+:root[data-theme="dark"] .rec-top { box-shadow: 0 3px 0 #17151c; }
+:root[data-theme="dark"] .gchip.on { background: color-mix(in srgb, var(--c) 25%, #2a2731); border-color: color-mix(in srgb, var(--c) 60%, #fff); box-shadow: none; }
+:root[data-theme="dark"] .rec-list li + li { border-top-color: rgba(255, 255, 255, 0.12); }
+:root[data-theme="dark"] .rec-top-val.empty,
+:root[data-theme="dark"] .rec-list b.empty { color: #6e6878; }
+:root[data-theme="dark"] .crown-n { color: #f3ead8; }
 .screen-record #btn-reset { align-self: center; }
 
 /* ---------- 아래쪽 알림 ---------- */

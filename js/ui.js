@@ -472,22 +472,14 @@
   /* ---------------- 내 기록 화면 ---------------- */
   function renderRecord() {
     renderProfile();
-
-    // 전체 요약
-    var dailyGs = data.gradeStats.daily || {};
-    var done = data.totalGames + (dailyGs.played || 0);
-    var wins = data.totalWins + (dailyGs.won || 0);
-    fillStats($('record-summary'), [
-      ['끝낸 판', done ? formatScore(done) + '판' : '0판'],
-      ['성공률', done ? Math.round((wins / done) * 100) + '%' : '-'],
-      ['모은 점수', formatScore(data.totalScore)]
-    ]);
+    renderRecordHero();
 
     // 승급전 / 오늘의 퍼즐 탭
     var tabs = document.querySelectorAll('.mode-tab');
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-mode') === recordMode ? 'true' : 'false');
     }
+    // 등급 고르기 : 등급 왕관 그림 + 이름 (아직 못 연 등급은 흐리게)
     var chips = $('record-chips');
     chips.innerHTML = '';
     chips.hidden = recordMode !== 'grade';
@@ -496,89 +488,209 @@
       C.GRADES.forEach(function (g, idx) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.className = 'gchip' + (idx === gi ? ' on' : '');
+        b.className = 'gchip' + (idx === gi ? ' on' : '') + (Progress.isUnlocked(data, idx) ? '' : ' locked');
         b.setAttribute('data-rec-grade', idx);
         b.setAttribute('aria-pressed', idx === gi ? 'true' : 'false');
         b.style.setProperty('--c', g.color);
-        b.textContent = g.name;
+        var img = document.createElement('img');
+        img.src = gradeEmblem(idx);
+        img.alt = '';
+        img.draggable = false;
+        var name = document.createElement('span');
+        name.textContent = g.name;
+        b.appendChild(img);
+        b.appendChild(name);
         chips.appendChild(b);
       });
     }
 
-    var cards;
+    // 위 두 칸은 크게 (자랑할 기록), 나머지는 장부처럼 한 줄씩
+    var top, rows, tint;
     if (recordMode === 'grade') {
       var g = C.GRADES[gi];
       var gs = data.gradeStats[g.id] || {};
       var bt = data.bestTimes[g.id];
-      cards = [
-        ['grid', '깬 판', (gs.won || 0) + (gs.played ? ' / ' + gs.played : '')],
-        ['thumb', '완벽한 승리', gs.perfect || 0],
-        ['flag', '최다 연승', gs.best || 0],
-        ['clock', '최고 시간', typeof bt === 'number' ? formatTime(bt * 1000) : '-'],
-        ['star', '최고 점수', typeof data.bestScores[g.id] === 'number' ? formatScore(data.bestScores[g.id]) : '-'],
-        ['avg', '평균 시간', gs.won ? formatTime(Math.round(gs.sec / gs.won) * 1000) : '-']
+      tint = g.color;
+      top = [
+        ['trophy', '최고 점수', typeof data.bestScores[g.id] === 'number' ? formatScore(data.bestScores[g.id]) : '-'],
+        ['stopwatch', '최고 시간', typeof bt === 'number' ? formatTime(bt * 1000) : '-']
+      ];
+      rows = [
+        ['cat-sudoku', '깬 판', (gs.won || 0) + '판', gs.played ? '끝낸 ' + gs.played + '판 중' : ''],
+        ['heart', '완벽한 승리', (gs.perfect || 0) + '판', '한 번도 안 틀림'],
+        ['flag', '최다 연승', (gs.best || 0) + '연승', ''],
+        ['target', '평균 시간', gs.won ? formatTime(Math.round(gs.sec / gs.won) * 1000) : '-', '']
       ];
     } else {
       var today = Progress.dateKey();
       var dd = data.daily;
-      cards = [
-        ['grid', '푼 날', dd.total + '일'],
-        ['fire', '지금 연속', Progress.dailyStreak(data, today) + '일'],
-        ['flag', '가장 긴 연속', dd.bestStreak + '일'],
-        ['avg', '오늘 계단', Progress.stairs(data, today) + '단계'],
-        ['star', '최고 계단', (dd.bestStairs || 0) + '단계'],
-        ['clock', '오늘 가장 빠른 판', data.rank && data.rank.dk === today && data.rank.dv ? formatTime(data.rank.dv * 1000) : '-'],
-        ['clock', '역대 가장 빠른 판', dd.bestFast ? formatTime(dd.bestFast * 1000) : '-'],
-        ['thumb', '받은 왕관', (function (c) { return c[0] + c[1] + c[2] ? '금' + c[2] + ' 은' + c[1] + ' 동' + c[0] : '0'; })(Progress.crownCounts(data))]
+      var cc = Progress.crownCounts(data);
+      tint = '#c9781a';
+      top = [
+        ['calendar', '지금 연속', Progress.dailyStreak(data, today) + '일'],
+        ['crown', '받은 왕관', cc[0] + cc[1] + cc[2] ? '' : '0개', cc]
+      ];
+      rows = [
+        ['cat-sudoku', '푼 날', dd.total + '일', ''],
+        ['flag', '가장 긴 연속', dd.bestStreak + '일', ''],
+        ['paw', '오늘 계단', Progress.stairs(data, today) + '단계', ''],
+        ['medal', '최고 계단', (dd.bestStairs || 0) + '단계', '하루에 가장 높이'],
+        ['stopwatch', '오늘 가장 빠른 판', data.rank && data.rank.dk === today && data.rank.dv ? formatTime(data.rank.dv * 1000) : '-', ''],
+        ['trophy', '역대 가장 빠른 판', dd.bestFast ? formatTime(dd.bestFast * 1000) : '-', '']
       ];
     }
     var box = $('record-cards');
     box.innerHTML = '';
-    cards.forEach(function (c) {
+    box.style.setProperty('--c', tint);
+    var tops = document.createElement('div');
+    tops.className = 'rec-tops';
+    top.forEach(function (c) {
       var el = document.createElement('div');
-      el.className = 'rec-card';
-      var icon = document.createElement('span');
-      icon.className = 'rec-icon';
-      icon.innerHTML = ICONS[c[0]] || '';
+      el.className = 'rec-top';
+      el.appendChild(recIcon(c[0]));
       var label = document.createElement('span');
-      label.className = 'rec-label';
+      label.className = 'rec-top-label';
       label.textContent = c[1];
       var val = document.createElement('b');
-      val.className = 'rec-val';
-      val.textContent = c[2];
-      el.appendChild(icon);
+      val.className = 'rec-top-val';
+      if (c[3]) {
+        // 왕관 : 금 · 은 · 동 개수를 동그라미로
+        [['금', 2, 'gold'], ['은', 1, 'silver'], ['동', 0, 'bronze']].forEach(function (k) {
+          var m = document.createElement('span');
+          m.className = 'crown-n ' + k[2];
+          m.innerHTML = '<i>' + k[0] + '</i>' + c[3][k[1]];
+          val.appendChild(m);
+        });
+      } else {
+        val.textContent = c[2];
+      }
+      if (c[2] === '-') val.classList.add('empty');
       el.appendChild(label);
       el.appendChild(val);
-      box.appendChild(el);
+      tops.appendChild(el);
     });
+    box.appendChild(tops);
 
-    $('record-total').textContent = '지금 내 등급 ' + C.GRADES[data.gradeIndex].name + ' · ' + progressText();
+    var list = document.createElement('ul');
+    list.className = 'rec-list';
+    rows.forEach(function (c) {
+      var li = document.createElement('li');
+      li.appendChild(recIcon(c[0]));
+      var t = document.createElement('span');
+      t.className = 'rec-list-t';
+      t.textContent = c[1];
+      if (c[3]) {
+        var sub = document.createElement('small');
+        sub.textContent = c[3];
+        t.appendChild(sub);
+      }
+      var v = document.createElement('b');
+      v.textContent = c[2];
+      if (c[2] === '-') v.className = 'empty';
+      li.appendChild(t);
+      li.appendChild(v);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
   }
 
-  /* 기록 카드 아이콘 (선 그림) */
-  var ICONS = {
-    grid: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>',
-    thumb: '<svg viewBox="0 0 24 24"><path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1Zm0 0 4-7a2 2 0 0 1 2.6 2.3l-.8 3.7h5.4a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/></svg>',
-    flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2.5 4.5L16 13H5"/></svg>',
-    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>',
-    star: '<svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></svg>',
-    avg: '<svg viewBox="0 0 24 24"><path d="M4 19.5h16M6.5 16V11M11 16V6.5M15.5 16v-6M20 16V8.5"/></svg>',
-    fire: '<svg viewBox="0 0 24 24"><path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4.5-4-6.5-4.5-10.5-2.5 1.5-4 4-3.5 7-1.5-.5-2.5-2-2.5-3.5-1.5 1.5-2.5 4-2.5 7A6.5 6.5 0 0 0 12 21Z"/></svg>'
-  };
+  function recIcon(name) {
+    var img = document.createElement('img');
+    img.className = 'rec-ico';
+    img.src = 'img/icons/' + name + '.webp';
+    img.alt = '';
+    img.draggable = false;
+    return img;
+  }
 
-  function fillStats(box, items) {
+  /* 내 기록 맨 위 : 지금 내 등급 (왕관 그림) · 승급까지 남은 미션 (막대) · 전체 요약 세 가지 */
+  function renderRecordHero() {
+    var box = $('record-hero');
+    var g = C.GRADES[data.gradeIndex];
     box.innerHTML = '';
-    items.forEach(function (it) {
+    box.style.setProperty('--c', g.color);
+
+    var head = document.createElement('div');
+    head.className = 'rec-hero-head';
+    var em = document.createElement('img');
+    em.className = 'rec-hero-emblem';
+    em.src = gradeEmblem(data.gradeIndex);
+    em.alt = '';
+    em.draggable = false;
+    var txt = document.createElement('div');
+    txt.className = 'rec-hero-text';
+    var small = document.createElement('span');
+    small.textContent = '지금 내 등급';
+    var name = document.createElement('b');
+    name.textContent = Progress.gradeName(data);
+    txt.appendChild(small);
+    txt.appendChild(name);
+    head.appendChild(em);
+    head.appendChild(txt);
+    box.appendChild(head);
+
+    // 승급 미션 : 한 줄에 하나씩 막대로
+    var next = C.GRADES[data.gradeIndex + 1];
+    var ms = document.createElement('div');
+    ms.className = 'rec-missions';
+    if (next) {
+      var cap = document.createElement('p');
+      cap.className = 'rec-missions-cap';
+      cap.textContent = next.name + '(으)로 승급까지';
+      ms.appendChild(cap);
+      Progress.missions(data).forEach(function (m) {
+        var row = document.createElement('div');
+        row.className = 'rec-mission' + (m.done ? ' done' : '');
+        var t = document.createElement('span');
+        t.className = 'rec-mission-t';
+        t.textContent = m.text;
+        var n = document.createElement('span');
+        n.className = 'rec-mission-n';
+        n.textContent = m.done ? '완료' : m.have + ' / ' + m.need;
+        var bar = document.createElement('i');
+        bar.className = 'rec-mission-bar';
+        var fill = document.createElement('i');
+        fill.style.width = Math.min(100, Math.round((m.have / Math.max(1, m.need)) * 100)) + '%';
+        bar.appendChild(fill);
+        row.appendChild(t);
+        row.appendChild(n);
+        row.appendChild(bar);
+        ms.appendChild(row);
+      });
+    } else {
+      var top = document.createElement('p');
+      top.className = 'rec-missions-cap';
+      top.textContent = '가장 높은 등급이다냥 · 최고 ' + data.dan.best + '단';
+      ms.appendChild(top);
+    }
+    box.appendChild(ms);
+
+    // 전체 요약
+    var dailyGs = data.gradeStats.daily || {};
+    var done = data.totalGames + (dailyGs.played || 0);
+    var wins = data.totalWins + (dailyGs.won || 0);
+    var sum = document.createElement('div');
+    sum.className = 'rec-sum';
+    [
+      [done ? formatScore(done) : '0', '판', '끝낸 판'],
+      [done ? Math.round((wins / done) * 100) : '-', done ? '%' : '', '성공률'],
+      [formatScore(data.totalScore), '점', '모은 점수']
+    ].forEach(function (it) {
       var cell = document.createElement('div');
-      cell.className = 'stat';
       var v = document.createElement('b');
-      v.textContent = it[1];
+      v.textContent = it[0];
+      if (it[1]) {
+        var u = document.createElement('small');
+        u.textContent = it[1];
+        v.appendChild(u);
+      }
       var l = document.createElement('span');
-      l.textContent = it[0];
+      l.textContent = it[2];
       cell.appendChild(v);
       cell.appendChild(l);
-      box.appendChild(cell);
+      sum.appendChild(cell);
     });
+    box.appendChild(sum);
   }
 
   /* 게임한 시간 : 95분 → "1시간 35분" */

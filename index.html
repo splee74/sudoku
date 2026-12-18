@@ -14,15 +14,15 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="스도쿠 승급전">
-  <link rel="stylesheet" href="css/style.css?v=129">
-  <link rel="stylesheet" href="css/skins.css?v=129">
-  <link rel="stylesheet" href="css/screens.css?v=129">
-  <link rel="stylesheet" href="css/about.css?v=129">
-  <link rel="stylesheet" href="css/fx.css?v=129">
-  <link rel="stylesheet" href="css/story.css?v=129">
+  <link rel="stylesheet" href="css/style.css?v=130">
+  <link rel="stylesheet" href="css/skins.css?v=130">
+  <link rel="stylesheet" href="css/screens.css?v=130">
+  <link rel="stylesheet" href="css/about.css?v=130">
+  <link rel="stylesheet" href="css/fx.css?v=130">
+  <link rel="stylesheet" href="css/story.css?v=130">
   <link rel="preload" as="image" href="img/gate-dojo.webp">
   <link rel="preload" as="image" href="img/gate-cast.webp">
-  <link rel="stylesheet" href="css/dark.css?v=129">
+  <link rel="stylesheet" href="css/dark.css?v=130">
   <!-- 다크 모드와 스킨을 화면이 뜨기 전에 먼저 입힙니다 (밝은 화면이 번쩍이지 않게) -->
   <script>
     (function () {
@@ -254,16 +254,16 @@
       <div class="login-btns" id="login-btns"></div>
       <p class="login-note" id="login-note"></p>
 
-      <div class="stats" id="record-summary"></div>
+      <!-- 지금 내 등급 · 승급 미션 · 전체 요약 (js/ui.js renderRecord) -->
+      <div class="rec-hero" id="record-hero"></div>
 
       <div class="mode-tabs" role="tablist" aria-label="기록 종류">
         <button type="button" class="mode-tab" role="tab" data-mode="grade" aria-selected="true">승급전</button>
         <button type="button" class="mode-tab" role="tab" data-mode="daily" aria-selected="false">오늘의 퍼즐</button>
       </div>
       <div class="grade-chips" id="record-chips"></div>
-      <div class="rec-cards" id="record-cards"></div>
+      <div class="rec-book" id="record-cards"></div>
 
-      <p class="record-total" id="record-total"></p>
       <button type="button" class="link" id="btn-reset">기록 지우기</button>
     </section>
 
@@ -856,23 +856,23 @@
 
   <canvas id="confetti" hidden></canvas>
 
-  <script src="js/config.js?v=129"></script>
-  <script src="js/engine.js?v=129"></script>
-  <script src="js/game.js?v=129"></script>
-  <script src="js/progress.js?v=129"></script>
-  <script src="js/settings.js?v=129"></script>
-  <script src="js/skins.js?v=129"></script>
-  <script src="js/sound.js?v=129"></script>
-  <script src="js/music.js?v=129"></script>
-  <script src="js/effects.js?v=129"></script>
-  <script src="js/badges.js?v=129"></script>
-  <script src="js/shop.js?v=129"></script>
-  <script src="js/account.js?v=129"></script>
-  <script src="js/ranking.js?v=129"></script>
-  <script src="js/tutorial.js?v=129"></script>
-  <script src="js/story.js?v=129"></script>
-  <script src="js/hero.js?v=129"></script>
-  <script src="js/remind.js?v=129"></script>
-  <script src="js/ui.js?v=129"></script>
+  <script src="js/config.js?v=130"></script>
+  <script src="js/engine.js?v=130"></script>
+  <script src="js/game.js?v=130"></script>
+  <script src="js/progress.js?v=130"></script>
+  <script src="js/settings.js?v=130"></script>
+  <script src="js/skins.js?v=130"></script>
+  <script src="js/sound.js?v=130"></script>
+  <script src="js/music.js?v=130"></script>
+  <script src="js/effects.js?v=130"></script>
+  <script src="js/badges.js?v=130"></script>
+  <script src="js/shop.js?v=130"></script>
+  <script src="js/account.js?v=130"></script>
+  <script src="js/ranking.js?v=130"></script>
+  <script src="js/tutorial.js?v=130"></script>
+  <script src="js/story.js?v=130"></script>
+  <script src="js/hero.js?v=130"></script>
+  <script src="js/remind.js?v=130"></script>
+  <script src="js/ui.js?v=130"></script>
 </body>
 </html>
