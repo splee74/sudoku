@@ -3296,6 +3296,8 @@
       list.forEach(function (en) {
         var w = en.contentRect.width, h = en.contentRect.height;
         if (en.target === col) {
+          // 펼친 폴드 배치에서는 판 줄이 풀려(display: contents) 크기가 0 : 이때는 CSS 값(오른쪽 칸 너비)을 쓰게 지움
+          if (!w && !h) { col.style.removeProperty('--col-w'); col.style.removeProperty('--col-h'); return; }
           col.style.setProperty('--col-w', w + 'px');
           col.style.setProperty('--col-h', h + 'px');
         } else {

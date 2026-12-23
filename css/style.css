@@ -1379,3 +1379,83 @@ img.ico, img.tool-img, img.pill-ico, img.btn-ico, img.tab-ico { display: block; 
   width: clamp(120px, 40vw, 180px); height: auto; max-width: 100%;
   border-radius: 0;
 }
+
+/* ============================================================
+   펼친 폴드 (가로가 세로보다 긴 손가락 화면) : 판은 왼쪽에 꽉, 나머지는 오른쪽 칸에
+   - 폴드8 을 펼친 그대로 · 폴드7 / 폴드8 울트라 / 태블릿을 눕혔을 때
+   - 세로로 든 폴드 · 보통 휴대폰 · 마우스로 쓰는 PC 는 그대로
+   - 세로가 아주 짧은 화면(눕힌 보통 휴대폰)은 오른쪽 칸이 다 안 들어가서 빼고 (min-height: 560px)
+   HTML 은 그대로 두고, 판 줄(.board-col)과 오른쪽(.side)을 display: contents 로 풀어서
+   .game 의 칸(grid)에 캐릭터 · 막대 · 도구 · 숫자 · 새 게임을 오른쪽 한 줄로 쌓습니다
+   --side-w : 오른쪽 칸 너비 = 판이 세로를 다 쓰고 남는 너비 (너무 좁거나 넓지 않게 290~420px)
+   ============================================================ */
+@media (pointer: coarse) and (min-aspect-ratio: 1/1) and (min-height: 560px) {
+  html:has(body[data-screen="game"]) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body[data-screen="game"] {
+    height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    display: flex; flex-direction: column;
+  }
+  body[data-screen="game"] .site-head { flex: none; }
+  body[data-screen="game"] .site-head-in { min-height: clamp(44px, 7dvh, 56px); padding: 2px 16px; }
+  body[data-screen="game"] .page {
+    flex: 1 1 auto; min-height: 0; width: 100%; max-width: none;
+    display: flex; flex-direction: column;
+    padding: 6px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  html body[data-screen="game"] #screen-game { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body[data-screen="game"] .gradebar { flex: none; margin-bottom: 6px; flex-wrap: nowrap; }
+
+  body[data-screen="game"] #screen-game .game {
+    --side-w: clamp(290px, calc(100vw - 100dvh + 80px), 420px);
+    --hero-h: clamp(48px, 8.4dvh, 68px);
+    position: relative;
+    flex: 1 1 auto; min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--side-w);
+    /* 오른쪽 칸 : 위아래 빈칸(1fr) 사이에 캐릭터 · 막대 · 도구 · 숫자 · 새 게임 */
+    grid-template-rows: 1fr auto auto auto auto auto 1fr;
+    column-gap: clamp(12px, 2vw, 24px); row-gap: clamp(6px, 1.4dvh, 12px);
+    align-items: stretch;
+    touch-action: manipulation;
+  }
+  body[data-screen="game"] #screen-game .board-col,
+  body[data-screen="game"] #screen-game .side { display: contents; }
+  /* 판 : 왼쪽 칸 전체. 그 안에서 가로 · 세로 중 짧은 쪽에 맞춘 정사각형 (--fit 은 js/ui.js 의 fitBoard) */
+  body[data-screen="game"] #screen-game .board-fit {
+    grid-column: 1; grid-row: 1 / -1;
+    width: auto !important; margin: 0 !important;
+    min-width: 0; min-height: 0; contain: size;
+    display: flex; align-items: center; justify-content: center;
+  }
+  body[data-screen="game"] #screen-game .board-wrap { width: var(--fit, 100%); height: var(--fit, auto); flex: none; }
+  body[data-screen="game"] #screen-game .board,
+  body[data-screen="game"] #screen-game .board.small-pad { width: 100%; }
+  /* 오른쪽 칸 */
+  body[data-screen="game"] #screen-game .hero { grid-column: 2; grid-row: 2; height: var(--hero-h); width: 100%; }
+  body[data-screen="game"] #screen-game .hero-face { width: var(--hero-h); height: var(--hero-h); }
+  body[data-screen="game"] #screen-game .hero-bubble { font-size: clamp(14px, 2.4dvh, 18px); padding: 3px 12px; line-height: 1.25; }
+  body[data-screen="game"] #screen-game .info { grid-column: 2; grid-row: 3; width: 100%; }
+  body[data-screen="game"] #screen-game .tools { grid-column: 2; grid-row: 4; width: 100%; }
+  body[data-screen="game"] #screen-game .numpad { grid-column: 2; grid-row: 5; width: 100%; }
+  body[data-screen="game"] #screen-game #btn-new { grid-column: 2; grid-row: 6; width: 100%; min-height: clamp(44px, 7.4dvh, 58px); font-size: clamp(18px, 3dvh, 22px); padding: 4px 16px; }
+  body[data-screen="game"] #screen-game .hero,
+  body[data-screen="game"] #screen-game .info,
+  body[data-screen="game"] #screen-game .tools,
+  body[data-screen="game"] #screen-game .numpad,
+  body[data-screen="game"] #screen-game #btn-new { position: relative; z-index: 2; }
+  /* 스킨 · 밝기 · 글씨 크기 창 : 오른쪽 칸의 캐릭터 줄 바로 아래
+     (칸 안에서 위치를 정하는 창이라, 캐릭터 줄 다음 칸부터를 기준으로 맨 위에 붙임) */
+  body[data-screen="game"] #screen-game .view-pop { grid-column: 2; grid-row: 3 / -1; top: 4px; right: 0; width: min(330px, var(--side-w)); }
+  /* 도구 : 한 줄 4개 */
+  body[data-screen="game"] #screen-game .tool { min-height: clamp(48px, 8dvh, 66px); font-size: clamp(13px, 2.2dvh, 16px); }
+  /* 숫자 : 3 × 3 큰 단추 (4×4 판은 2 × 2) */
+  body[data-screen="game"] #screen-game .numpad {
+    display: grid; grid-template-columns: repeat(var(--pad-cols, 3), 1fr);
+    gap: clamp(6px, 1.2dvh, 10px);
+  }
+  :root body[data-screen="game"] #screen-game .numpad .num {
+    flex: none; width: auto; min-width: 0;
+    height: clamp(52px, 10.4dvh, 92px);
+    font-size: clamp(28px, 5.6dvh, 46px);
+  }
+}
