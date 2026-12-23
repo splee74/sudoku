@@ -629,12 +629,16 @@
 
 /* ---------- 펼친 폴드 (css/style.css 의 '펼친 폴드' 와 같은 조건) : 오른쪽 칸에 맞춘 스킨 ----------
    막대 · 캐릭터 크기는 판 줄 너비(--col-w)로 정하는데, 이때는 오른쪽 칸 너비(--side-w)로 */
-@media (pointer: coarse) and (min-aspect-ratio: 1/1) and (min-height: 560px) {
+@media (pointer: coarse) and (min-aspect-ratio: 1/1) and (min-height: 500px) {
   :root[data-skin] body[data-screen="game"] #screen-game .board-col { --col-w: var(--side-w); }
-  :root[data-skin] body[data-screen="game"] #screen-game .info { font-size: clamp(12px, calc(var(--side-w) * 0.043), 17px); }
+  :root[data-skin] body[data-screen="game"] #screen-game .info {
+    font-size: clamp(12px, calc(var(--side-w) * 0.043), 17px);
+    height: calc(var(--side-w) * 104 / 900); flex: none; /* 세로가 낮은 화면에서도 막대가 눌리지 않게 */
+  }
   :root[data-skin] body[data-screen="game"] #screen-game .tools {
     grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1.2dvh, 12px);
-    width: 100%; justify-self: center;
+    /* 단추 높이(너비 ÷ 1.6)가 화면 세로의 7% 를 넘지 않게 : 세로가 낮은 화면에서 오른쪽 칸이 넘치지 않게 */
+    width: min(100%, calc(56dvh + 48px)); justify-self: center;
   }
   :root[data-skin] body[data-screen="game"] #screen-game .tool { min-height: 0; }
   :root[data-skin] body[data-screen="game"] #screen-game .numpad { row-gap: clamp(6px, 1.2dvh, 10px); }

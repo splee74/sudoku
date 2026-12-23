@@ -1386,12 +1386,12 @@ img.ico, img.tool-img, img.pill-ico, img.btn-ico, img.tab-ico { display: block; 
    펼친 폴드 (가로가 세로보다 긴 손가락 화면) : 판은 왼쪽에 꽉, 나머지는 오른쪽 칸에
    - 폴드8 을 펼친 그대로 · 폴드7 / 폴드8 울트라 / 태블릿을 눕혔을 때
    - 세로로 든 폴드 · 보통 휴대폰 · 마우스로 쓰는 PC 는 그대로
-   - 세로가 아주 짧은 화면(눕힌 보통 휴대폰)은 오른쪽 칸이 다 안 들어가서 빼고 (min-height: 560px)
+   - 세로가 아주 짧은 화면(눕힌 보통 휴대폰)은 오른쪽 칸이 다 안 들어가서 빼고 (min-height: 500px)
    HTML 은 그대로 두고, 판 줄(.board-col)과 오른쪽(.side)을 display: contents 로 풀어서
    .game 의 칸(grid)에 캐릭터 · 막대 · 도구 · 숫자 · 새 게임을 오른쪽 한 줄로 쌓습니다
    --side-w : 오른쪽 칸 너비 = 판이 세로를 다 쓰고 남는 너비 (너무 좁거나 넓지 않게 290~420px)
    ============================================================ */
-@media (pointer: coarse) and (min-aspect-ratio: 1/1) and (min-height: 560px) {
+@media (pointer: coarse) and (min-aspect-ratio: 1/1) and (min-height: 500px) {
   html:has(body[data-screen="game"]) { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body[data-screen="game"] {
     height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none;
@@ -1408,7 +1408,7 @@ img.ico, img.tool-img, img.pill-ico, img.btn-ico, img.tab-ico { display: block; 
   body[data-screen="game"] .gradebar { flex: none; margin-bottom: 6px; flex-wrap: nowrap; }
 
   body[data-screen="game"] #screen-game .game {
-    --side-w: clamp(290px, calc(100vw - 100dvh + 80px), 420px);
+    --side-w: clamp(290px, calc(100vw - 100dvh + 80px), min(420px, 42vw));
     --hero-h: clamp(48px, 8.4dvh, 68px);
     position: relative;
     flex: 1 1 auto; min-height: 0;
@@ -1457,7 +1457,7 @@ img.ico, img.tool-img, img.pill-ico, img.btn-ico, img.tab-ico { display: block; 
   }
   :root body[data-screen="game"] #screen-game .numpad .num {
     flex: none; width: auto; min-width: 0;
-    height: clamp(52px, 10.4dvh, 92px);
-    font-size: clamp(28px, 5.6dvh, 46px);
+    height: clamp(38px, 9.4dvh, 92px);
+    font-size: clamp(22px, 5.6dvh, 46px);
   }
 }
