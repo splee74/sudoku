@@ -200,12 +200,15 @@
 .rb-undo  { background: #e9f2fd; border-color: #b6d2f4; }
 .rb-erase { background: #fdeaf1; border-color: #f5bdd0; }
 .rb-memo  { background: #e6f6ec; border-color: #a8dcbd; }
+.rb-smart { grid-column: 1 / -1; background: #e3f4fd; border-color: #9fd3f2; } /* 스마트메모 : 한 줄 전체 */
+.rb-tool img { grid-row: span 2; width: 34px; height: auto; align-self: center; }
 .rb-hint  { background: #fff5d6; border-color: #f0d282; }
 :root[data-theme="dark"] .rb-tool { color: var(--ink); }
 :root[data-theme="dark"] .rb-tool span { color: var(--ink-soft); }
 :root[data-theme="dark"] .rb-undo  { background: #1e2d42; border-color: #355478; }
 :root[data-theme="dark"] .rb-erase { background: #3b232e; border-color: #6e3c52; }
 :root[data-theme="dark"] .rb-memo  { background: #1d3729; border-color: #36694c; }
+:root[data-theme="dark"] .rb-smart { background: #17344a; border-color: #2d6a92; }
 :root[data-theme="dark"] .rb-hint  { background: #3a3218; border-color: #776222; }
 .rb-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
 .rb-row-i { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 21px; }

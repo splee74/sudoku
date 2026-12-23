@@ -17,6 +17,9 @@
   var sel = -1; // 고른 칸 번호
   var hl = 0; // 강조할 숫자
   var memo = false; // 메모 켜짐/꺼짐
+  // 스마트메모 : 숫자를 먼저 하나 정해 두고, 칸을 누를 때마다 그 숫자를 메모했다 지웠다 합니다
+  var smart = false; // 스마트메모 켜짐/꺼짐
+  var smartD = 0;    // 스마트메모로 정해 둔 숫자 (0 = 아직 안 정함)
   var paused = false; // 잠시 멈춤
   var cellEls = [];
   var numEls = [];
@@ -1225,6 +1228,8 @@
     sel = -1;
     hl = 0;
     memo = false;
+    smart = false;
+    smartD = 0;
     ending = false;
     said = {};
     setPaused(false);
@@ -1783,7 +1788,7 @@
           var sp = noteEl.children[d - 1];
           var has = (mask & (1 << (d - 1))) !== 0;
           sp.textContent = has ? d : '';
-          sp.className = showSame && has && d === hl ? 'hl' : '';
+          sp.className = (showSame || smart) && has && d === hl ? 'hl' : '';
         }
       }
       el.setAttribute('aria-label',
@@ -1805,6 +1810,10 @@
     $('btn-memo').classList.toggle('on', memo);
     $('btn-memo').setAttribute('aria-pressed', memo ? 'true' : 'false');
     $('memo-onoff').textContent = memo ? '켜짐' : '꺼짐';
+    $('btn-smart').classList.toggle('on', smart);
+    $('btn-smart').setAttribute('aria-pressed', smart ? 'true' : 'false');
+    $('btn-smart').setAttribute('data-d', smart ? (smartD || '?') : ''); // 그림 단추의 작은 방울 : 정한 숫자 (css/skins.css)
+    $('smart-pick').textContent = smart && smartD ? smartD : '';
     $('game-score').textContent = formatScore(game.score);
     $('game-score-wrap').classList.toggle('x2', !!game.double);
     $('game-score-wrap').classList.toggle('guard', !!game.comboGuard);
@@ -1827,7 +1836,8 @@
     // 숫자 버튼 : 다 채운 숫자는 흐리게
     for (var k = 1; k <= n; k++) {
       var b = numEls[k - 1];
-      b.classList.toggle('on', showSame && hl === k);
+      b.classList.toggle('on', (showSame || smart) && hl === k);
+      b.classList.toggle('smart-pick', smart && smartD === k); // 스마트메모로 정해 둔 숫자
       var leftN = Math.max(0, n - Game.placedCount(game, k));
       b.classList.toggle('done', leftN === 0);
       b.disabled = leftN === 0; // 다 채운 숫자는 눌리지 않음 (되돌리기 등으로 빈자리가 생기면 다시 눌림)
@@ -2045,9 +2055,22 @@
     return game && game.status === 'playing' && !ending && !paused;
   }
 
-  function selectCell(idx) {
+  // tap : 손가락이나 마우스로 칸을 눌렀을 때 (키보드 화살표로 옮길 때는 false)
+  function selectCell(idx, tap) {
     if (!playing()) return;
     sel = idx;
+    if (smart) {
+      // 스마트메모 : 정해 둔 숫자를 이 칸에 메모하거나 지웁니다 (숫자가 들어간 칸은 그냥 고르기만)
+      hl = smartD;
+      if (tap && smartD && Game.toggleNote(game, idx, smartD)) {
+        persist();
+        S.Sound.play('note');
+      } else if (tap && !smartD) {
+        toast('메모할 숫자를 먼저 골라라냥!');
+      }
+      renderGame();
+      return;
+    }
     hl = game.cells[idx] || 0;
     renderGame();
   }
@@ -2055,6 +2078,14 @@
   function pressDigit(d) {
     if (!playing() || d < 1 || d > game.size) return;
     if (Game.placedCount(game, d) >= game.size) return; // 다 채운 숫자 (키보드로 눌러도 무시)
+    // 스마트메모 : 숫자는 칸에 넣지 않고 '메모할 숫자'로 정해 둡니다 (같은 숫자를 다시 누르면 정한 것을 풂)
+    if (smart) {
+      smartD = smartD === d ? 0 : d;
+      hl = smartD;
+      S.Sound.play('note');
+      renderGame();
+      return;
+    }
     // 칸을 고르지 않았거나 바꿀 수 없는 칸이면 → 같은 숫자 강조만
     if (sel < 0 || !Game.isEditable(game, sel)) {
       hl = hl === d ? 0 : d;
@@ -2106,7 +2137,7 @@
     if (!playing() || sel < 0) return;
     if (Game.erase(game, sel)) {
       S.Sound.play('erase');
-      hl = 0;
+      hl = smart ? smartD : 0; // 스마트메모 중이면 정해 둔 숫자는 계속 빛나게
       persist();
       renderGame();
     }
@@ -2116,7 +2147,8 @@
     if (!playing()) return;
     if (Game.undo(game)) {
       S.Sound.play('undo');
-      if (sel >= 0) hl = game.cells[sel] || 0;
+      if (smart) hl = smartD; // 스마트메모 중이면 정해 둔 숫자는 계속 빛나게
+      else if (sel >= 0) hl = game.cells[sel] || 0;
       persist();
       renderGame();
     }
@@ -2125,7 +2157,24 @@
   function pressMemo() {
     if (!playing()) return;
     memo = !memo;
+    if (memo) { smart = false; smartD = 0; } // 메모와 스마트메모는 함께 켜지지 않게
     S.Sound.play(memo ? 'memoOn' : 'memoOff');
+    renderGame();
+  }
+
+  /* 스마트메모 : 켜면 숫자를 하나 골라 두고, 칸을 누를 때마다 그 숫자를 메모합니다 */
+  function pressSmart() {
+    if (!playing()) return;
+    smart = !smart;
+    smartD = 0;
+    if (smart) {
+      memo = false;
+      hl = 0;
+      toast('메모할 숫자를 골라라냥!');
+    } else if (sel >= 0) {
+      hl = game.cells[sel] || 0;
+    }
+    S.Sound.play(smart ? 'memoOn' : 'memoOff');
     renderGame();
   }
 
@@ -2251,6 +2300,8 @@
     window.setTimeout(function () {
       ending = false;
       memo = false;
+      smart = false;
+      smartD = 0;
       renderGame();
       renderGradeBar();
       renderResult(won, finished, before, res);
@@ -3100,6 +3151,7 @@
   $('btn-undo').addEventListener('click', pressUndo);
   $('btn-erase').addEventListener('click', pressErase);
   $('btn-memo').addEventListener('click', pressMemo);
+  $('btn-smart').addEventListener('click', pressSmart);
   $('btn-hint').addEventListener('click', pressHint);
   $('home-attend').addEventListener('click', openAttend);
 
@@ -3313,14 +3365,14 @@
 
   $('board').addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('.cell') : null;
-    if (el) selectCell(Number(el.getAttribute('data-idx')));
+    if (el) selectCell(Number(el.getAttribute('data-idx')), true);
   });
   $('numpad').addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('.num') : null;
     if (el) pressDigit(Number(el.getAttribute('data-d')));
   });
 
-  /* PC 키보드 : 숫자, 화살표, 지우기(Backspace), 메모(M), 되돌리기(Z), 멈춤(P) */
+  /* PC 키보드 : 숫자, 화살표, 지우기(Backspace), 메모(M), 스마트메모(S, 칸은 화살표로 옮기고 Enter), 되돌리기(Z), 멈춤(P) */
   document.addEventListener('keydown', function (e) {
     if (S.Story.isOpen()) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -3369,6 +3421,10 @@
       pressErase();
     } else if (key === 'm' || key === 'M' || key === 'ㅡ') {
       pressMemo();
+    } else if (key === 's' || key === 'S' || key === 'ㄴ') {
+      pressSmart();
+    } else if ((key === 'Enter' || key === ' ') && smart && sel >= 0) {
+      selectCell(sel, true); // 스마트메모 : 키보드로는 화살표로 옮기고 Enter 로 메모
     } else if (key === 'z' || key === 'Z' || key === 'ㅋ') {
       pressUndo();
     } else if (key.indexOf('Arrow') === 0 && sel >= 0) {

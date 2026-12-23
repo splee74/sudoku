@@ -49,6 +49,7 @@
 :root[data-theme="dark"] .tool-erase { background: #3b232e; border-color: #6e3c52; }
 :root[data-theme="dark"] .tool-memo  { background: #1d3729; border-color: #36694c; }
 :root[data-theme="dark"] .tool-hint  { background: #3a3218; border-color: #776222; }
+:root[data-theme="dark"] .tool-smart { background: #17344a; border-color: #2d6a92; }
 :root[data-theme="dark"] .tool.on { background: #2e6cbd; border-color: #2e6cbd; color: #fff; }
 
 /* ---------- 파스텔 6가지 : 스킨 색(--tint)을 섞은 어두운 판 ---------- */

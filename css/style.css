@@ -389,7 +389,7 @@ button.chip:disabled { cursor: default; }
 }
 
 /* 도구 버튼 */
-.tools { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tools { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; } /* 되돌리기 · 지우개 · 힌트 · 메모 · 스마트메모 */
 .tool {
   min-height: 62px;
   background: var(--surface);
@@ -409,6 +409,7 @@ button.chip:disabled { cursor: default; }
 .tool-erase { background: #fdeaf1; border-color: #f5bdd0; }
 .tool-memo  { background: #e6f6ec; border-color: #a8dcbd; }
 .tool-hint  { background: #fff5d6; border-color: #f0d282; }
+.tool-smart { background: #e3f4fd; border-color: #9fd3f2; }
 .tool, .tool:disabled { color: #2b2a26; }
 .tool:active { filter: brightness(0.94); }
 .tool.on { background: var(--user); border-color: var(--user); color: #fff; }
@@ -429,6 +430,7 @@ button.chip:disabled { cursor: default; }
 .numpad.few .num { flex: 1 1 0; height: 68px; }
 .num:active { transform: translateY(2px); box-shadow: none; }
 .num.on { background: var(--same); }
+.num.on.smart-pick { background: #cdebfd; border-color: #1f8ee0; } /* 스마트메모로 정해 둔 숫자 */
 .num.done { opacity: 0.3; }
 .num { position: relative; }
 .num .left {
@@ -1446,7 +1448,7 @@ img.ico, img.tool-img, img.pill-ico, img.btn-ico, img.tab-ico { display: block; 
   /* 스킨 · 밝기 · 글씨 크기 창 : 오른쪽 칸의 캐릭터 줄 바로 아래
      (칸 안에서 위치를 정하는 창이라, 캐릭터 줄 다음 칸부터를 기준으로 맨 위에 붙임) */
   body[data-screen="game"] #screen-game .view-pop { grid-column: 2; grid-row: 3 / -1; top: 4px; right: 0; width: min(330px, var(--side-w)); }
-  /* 도구 : 한 줄 4개 */
+  /* 도구 : 한 줄 5개 */
   body[data-screen="game"] #screen-game .tool { min-height: clamp(48px, 8dvh, 66px); font-size: clamp(13px, 2.2dvh, 16px); }
   /* 숫자 : 3 × 3 큰 단추 (4×4 판은 2 × 2) */
   body[data-screen="game"] #screen-game .numpad {

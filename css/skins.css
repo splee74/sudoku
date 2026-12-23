@@ -364,6 +364,9 @@
 :root[data-skin] .num:active { transform: translateY(2px) scale(0.96); }
 :root[data-skin] .num.on,
 :root[data-skin][data-theme="dark"] .num.on { color: #c2185b; filter: drop-shadow(0 0 5px #ffd23f) drop-shadow(0 0 2px #ffb300) brightness(1.04); }
+/* 스마트메모로 정해 둔 숫자 : 스마트메모 단추와 같은 하늘빛으로 */
+:root[data-skin] .num.on.smart-pick,
+:root[data-skin][data-theme="dark"] .num.on.smart-pick { color: #0b6fc2; filter: drop-shadow(0 0 6px #4fc3ff) drop-shadow(0 0 2px #1f8ee0) brightness(1.05); }
 /* 남은 개수 : 키 그림 바깥, 단추 오른쪽 위 빈자리 */
 :root[data-skin] .num .left,
 :root[data-skin] #screen-game .num .left {
@@ -382,7 +385,7 @@
    그림에 아이콘이 있어서 원래 아이콘과 글자는 숨기고 (글자는 화면 읽기 프로그램용으로 남김),
    메모 켜짐 · 남은 힌트 수만 오른쪽 위 작은 방울로 보여 줍니다 */
 :root[data-skin] .tools {
-  grid-template-columns: repeat(4, var(--tool-w, 52px));
+  grid-template-columns: repeat(5, var(--tool-w, 52px));
   justify-content: center;
   gap: clamp(12px, 5vw, 26px);
 }
@@ -410,6 +413,7 @@
 :root[data-theme="dark"][data-skin] .tool > span { color: #f3e9d8; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
 :root[data-font="l"][data-skin] .tools { --tool-label: 13px; }
 :root[data-skin] .tool-memo.on::after,
+:root[data-skin] .tool-smart.on::after,
 :root[data-skin] .tool-hint::after {
   position: absolute; top: -7px; right: -9px;
   min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
@@ -419,12 +423,15 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 :root[data-skin] .tool-memo.on::after { content: "ON"; background: #2fa84f; }
+/* 스마트메모 : 정해 둔 숫자를 방울에 (아직 안 정했으면 ?) */
+:root[data-skin] .tool-smart.on::after { content: attr(data-d); background: #1f8ee0; font-size: 12px; }
 :root[data-skin] .tool-hint::after { content: attr(data-left); }
 :root[data-skin] .tool-hint.ticket::after { background: #e3a700; }
 :root[data-skin] .tool-undo  { background-image: url("../img/cat-skin/bt01.webp"); }
 :root[data-skin] .tool-erase { background-image: url("../img/cat-skin/bt02.webp"); }
 :root[data-skin] .tool-memo  { background-image: url("../img/cat-skin/bt03.webp"); }
 :root[data-skin] .tool-hint  { background-image: url("../img/cat-skin/bt04.webp"); }
+:root[data-skin] .tool-smart { background-image: url("../img/cat-skin/bt05.webp"); } /* img/하늘빛 스마트폰 버튼.png 를 잘라 줄임 */
 :root[data-skin] .tool:active:not(:disabled) { transform: translateY(2px) scale(0.95); filter: brightness(0.95); }
 :root[data-skin] .tool.on { filter: brightness(1.08) drop-shadow(0 0 6px #fff3a0); }
 /* 다크 모드에서도 단추 그림 그대로 (css/dark.css 의 어두운 단추 색보다 앞서게) */
@@ -433,6 +440,7 @@
 :root[data-skin][data-theme="dark"] .tool-erase { background-image: url("../img/cat-skin/bt02.webp"); }
 :root[data-skin][data-theme="dark"] .tool-memo  { background-image: url("../img/cat-skin/bt03.webp"); }
 :root[data-skin][data-theme="dark"] .tool-hint  { background-image: url("../img/cat-skin/bt04.webp"); }
+:root[data-skin][data-theme="dark"] .tool-smart { background-image: url("../img/cat-skin/bt05.webp"); }
 :root[data-skin] .tool-hint.ticket,
 :root[data-skin][data-theme="dark"] .tool-hint.ticket { background-color: transparent; box-shadow: none; }
 
@@ -625,8 +633,8 @@
   :root[data-skin] body[data-screen="game"] #screen-game .board-col { --col-w: var(--side-w); }
   :root[data-skin] body[data-screen="game"] #screen-game .info { font-size: clamp(12px, calc(var(--side-w) * 0.043), 17px); }
   :root[data-skin] body[data-screen="game"] #screen-game .tools {
-    grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 1.6dvh, 16px);
-    width: 88%; justify-self: center;
+    grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1.2dvh, 12px);
+    width: 100%; justify-self: center;
   }
   :root[data-skin] body[data-screen="game"] #screen-game .tool { min-height: 0; }
   :root[data-skin] body[data-screen="game"] #screen-game .numpad { row-gap: clamp(6px, 1.2dvh, 10px); }
