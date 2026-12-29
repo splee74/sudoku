@@ -218,3 +218,14 @@ Google로 로그인하고 닉네임을 정하면 시작할 수 있어요. 휴대
 - 앱 서명 열쇠의 SHA-1 지문은 Firebase 에 넣지 않아도 됩니다. (안드로이드 전용 로그인 방식이 아니라 웹 방식으로 로그인하기 때문)
 - 로그인하지 않은 사람에게는 **승급할 때마다** (승급 축하 창을 닫은 뒤) 로그인을 권하는 창이 뜹니다. "다음에 할게요" 로 넘길 수 있습니다.
   `js/config.js` 의 `FIREBASE` 가 비어 있으면 이 창은 뜨지 않습니다.
+
+## 게임 알림 예약 (cron-job.org)
+
+하루 두 번 cron-job.org 가 GitHub Actions 의 "게임 알림"을 실행시킵니다. (GitHub 자체 예약은 몇 시간씩 늦어서 뺐습니다)
+
+- GitHub 토큰 : Fine-grained token, 저장소는 sudoku 하나만, 권한은 Actions = Read and write 하나만. 토큰은 저장소에 적지 않습니다.
+- 예약 두 개 : 매일 12:30 (slot 은 noon), 매일 20:00 (slot 은 evening), 시간대 Asia/Seoul
+- URL : `https://api.github.com/repos/splee74/sudoku/actions/workflows/push.yml/dispatches`, 방식 POST
+- 헤더 : `Authorization: Bearer 토큰`, `Accept: application/vnd.github+json`, `Content-Type: application/json`
+- 본문 : `{"ref":"main","inputs":{"slot":"noon","dry":"false"}}`
+- 401 이 나오면 토큰이 틀렸거나 만료된 것 : 새로 만들어 두 예약의 Authorization 을 바꿉니다.
