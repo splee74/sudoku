@@ -70,7 +70,7 @@
   }
   function missionShort() {
     var mc = Progress.missionCount(data);
-    return '승급 미션 ' + mc.done + '/' + mc.total;
+    return '미션 ' + mc.done + '/' + mc.total;
   }
 
   function progressText() {
@@ -1207,7 +1207,7 @@
     $('btn-new').textContent = '새 게임';
     $('btn-new').classList.remove('back');
     if (next) {
-      $('grade-text').textContent = missionShort();
+      $('grade-text').textContent = '승급 ' + missionShort();
       renderDots($('grade-dots'));
     } else {
       $('grade-text').textContent = '최고 ' + data.dan.best + '단';

@@ -9,8 +9,8 @@
 
   S.Config = {
     // 화면 오른쪽 위에 작게 보이는 버전 (휴대폰에 새 파일이 들어왔는지 확인용)
-    // 고칠 때마다  python tools/bump_version.py  로 올립니다 (sw.js 의 CACHE, index.html 의 ?v= 도 함께) : sudoku-files-v134 → 'v134'
-    VERSION: 'v134',
+    // 고칠 때마다  python tools/bump_version.py  로 올립니다 (sw.js 의 CACHE, index.html 의 ?v= 도 함께) : sudoku-files-v135 → 'v135'
+    VERSION: 'v135',
 
     FAILS_TO_DEMOTE: 3, // (쓰지 않음 : 강등은 없앴습니다)
     MAX_MISTAKES: 3, // 한 판에서 틀릴 수 있는 횟수
@@ -31,15 +31,15 @@
      * 미션 수는 진행 동그라미 개수가 됩니다. 등급이 바뀌면(승급·강등) 미션은 처음부터 다시 셉니다.
      */
     MISSIONS: {
-      hasu: [{ type: 'win', n: 3 }, { type: 'perfect', n: 1 }],
-      pyeongmin: [{ type: 'win', n: 3 }, { type: 'perfect', n: 1 }, { type: 'nohint', n: 1 }],
-      jungsu: [{ type: 'win', n: 4 }, { type: 'perfect', n: 1 }, { type: 'fast', n: 1, min: 15 }],
-      gosu: [{ type: 'win', n: 4 }, { type: 'perfect', n: 2 }, { type: 'nohint', n: 2 }],
-      hero: [{ type: 'win', n: 5 }, { type: 'streak', n: 3 }, { type: 'fast', n: 1, min: 12 }],
-      jijon: [{ type: 'win', n: 5 }, { type: 'perfect', n: 2 }, { type: 'nohint', n: 3 }],
-      choin: [{ type: 'win', n: 5 }, { type: 'streak', n: 3 }, { type: 'fast', n: 1, min: 15 }],
-      paewang: [{ type: 'win', n: 6 }, { type: 'perfect', n: 3 }, { type: 'nohint', n: 3 }],
-      daewang: [{ type: 'win', n: 6 }, { type: 'streak', n: 4 }, { type: 'perfect', n: 3 }, { type: 'fast', n: 1, min: 15 }]
+      hasu: [{ type: 'win', n: 3 }, { type: 'perfect', n: 2 }],
+      pyeongmin: [{ type: 'win', n: 4 }, { type: 'perfect', n: 2 }, { type: 'nohint', n: 2 }],
+      jungsu: [{ type: 'win', n: 5 }, { type: 'perfect', n: 2 }, { type: 'fast', n: 2, min: 15 }],
+      gosu: [{ type: 'win', n: 6 }, { type: 'perfect', n: 3 }, { type: 'nohint', n: 3 }],
+      hero: [{ type: 'win', n: 7 }, { type: 'streak', n: 4 }, { type: 'fast', n: 2, min: 12 }],
+      jijon: [{ type: 'win', n: 8 }, { type: 'perfect', n: 4 }, { type: 'nohint', n: 4 }],
+      choin: [{ type: 'win', n: 8 }, { type: 'streak', n: 5 }, { type: 'nohint', n: 3 }, { type: 'fast', n: 2, min: 15 }],
+      paewang: [{ type: 'win', n: 10 }, { type: 'perfect', n: 5 }, { type: 'nohint', n: 5 }],
+      daewang: [{ type: 'win', n: 12 }, { type: 'streak', n: 6 }, { type: 'perfect', n: 5 }, { type: 'nohint', n: 5 }, { type: 'fast', n: 3, min: 15 }]
     },
 
     /*

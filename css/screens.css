@@ -360,8 +360,8 @@ body[data-screen="game"]::after {
 .hstrip-t small[hidden] { display: none; }
 /* 승급 미션 진행 : 노란 글씨 + 작은 동그라미 (깬 미션은 색칠) */
 .hstrip-mission { color: #ffe08a !important; }
-.hstrip-mission .dots { display: inline-flex; gap: 3px; margin-left: 4px; }
-.hstrip-mission .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #ffd640; background: transparent; }
+.hstrip-mission .dots { display: inline-flex; gap: 2px; margin-left: 4px; }
+.hstrip-mission .dot { width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #ffd640; background: transparent; }
 .hstrip-mission .dot.on { background: #ffd640; box-shadow: 0 0 4px rgba(255, 214, 64, 0.8); }
 .hstrip-cont .hstrip-t b { font-size: 21px; color: #fff; -webkit-text-stroke-color: #0b3320; }
 /* 볼록한 단추 : 승급전 하러 가기 (노랑) · 계속 (초록) */
